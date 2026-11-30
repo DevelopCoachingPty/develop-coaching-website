@@ -20,14 +20,20 @@ class SeoFollowupTests(unittest.TestCase):
         # qualified sources (never fire on developcoaching.com.au).
         hosts = ('https://develop-coaching.com', 'https://www.develop-coaching.com')
         paths = {'/my-story', '/case-study', '/contact-2', '/contact-2/'}
-        self.assertEqual(len(rules), 8)
+        trades = {'/trades', '/trades-pipeline-diagnostic'}
+        paths.update(trades)
+        self.assertEqual(len(rules), len(hosts) * len(paths))
         self.assertEqual({r['source'] for r in rules}, {h + p for h in hosts for p in paths})
         manual = json.loads((ROOT / 'export/manual-redirects.json').read_text())
         for rule in rules:
             path = rule['source'].split('.com', 1)[1]
             expected = '/contact/' if path.startswith('/contact-2') else '/about-greg-wilkes/'
+            if path in trades:
+                expected = '/schedule-a-call/'
+                self.assertEqual(rule['statusCode'], 301)
+            else:
+                self.assertIs(rule['permanent'], True)
             self.assertEqual(rule['destination'], expected)
-            self.assertIs(rule['permanent'], True)
             self.assertIs(rule['caseSensitive'], True)
             self.assertIs(rule['preserveQueryParams'], True)
             if path.startswith('/contact-2'):

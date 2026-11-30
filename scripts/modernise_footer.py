@@ -74,9 +74,7 @@ def add_priority_home_links(html: str, relative_path: str) -> str:
     if 'href="/blog/"' not in html:
         html = html.replace(
             links_anchor,
-            links_anchor
-            + '\n      <a href="/blog/">Blog</a>'
-            + '\n      <a href="/trades-pipeline-diagnostic/">Pipeline Diagnostic</a>',
+            links_anchor + '\n      <a href="/blog/">Blog</a>',
             1,
         )
     terms_anchor = '<a href="/corporate-structure-notice/">Corporate Structure Notice</a>'

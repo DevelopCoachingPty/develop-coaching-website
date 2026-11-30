@@ -107,7 +107,8 @@ class ModerniseFooterTests(unittest.TestCase):
         internal = modernise_footer(
             LEGACY.replace("BODY_CLASSES", "page"), "contact/index.html"
         )
-        for href in ("/blog/", "/trades-pipeline-diagnostic/", "/terms-conditions/"):
+        self.assertNotIn('href="/trades-pipeline-diagnostic/"', home)
+        for href in ("/blog/", "/terms-conditions/"):
             self.assertIn(f'href="{href}"', home)
             self.assertNotIn(f'href="{href}"', internal)
 

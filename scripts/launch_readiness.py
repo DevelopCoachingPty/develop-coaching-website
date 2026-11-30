@@ -112,7 +112,7 @@ redirect_samples = [
     ("/the-5-pillars-attract/", "/5-pillars-free-trainings/attract/"),
     ("/blog/page/3/", "/blog/"),
     ("/services/mastermind-course/", "/courses/mastermind-course/"),
-    ("/trades/", "/trades-pipeline-diagnostic/"),
+    ("/trades/", "/schedule-a-call/"),
 ]
 for src, expect in redirect_samples:
     s, _, h = get(BASE + src, follow_redirects=False)

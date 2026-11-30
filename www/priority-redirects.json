@@ -54,5 +54,33 @@
     "permanent": true,
     "caseSensitive": true,
     "preserveQueryParams": true
+  },
+  {
+    "source": "https://develop-coaching.com/trades",
+    "destination": "/schedule-a-call/",
+    "statusCode": 301,
+    "caseSensitive": true,
+    "preserveQueryParams": true
+  },
+  {
+    "source": "https://develop-coaching.com/trades-pipeline-diagnostic",
+    "destination": "/schedule-a-call/",
+    "statusCode": 301,
+    "caseSensitive": true,
+    "preserveQueryParams": true
+  },
+  {
+    "source": "https://www.develop-coaching.com/trades",
+    "destination": "/schedule-a-call/",
+    "statusCode": 301,
+    "caseSensitive": true,
+    "preserveQueryParams": true
+  },
+  {
+    "source": "https://www.develop-coaching.com/trades-pipeline-diagnostic",
+    "destination": "/schedule-a-call/",
+    "statusCode": 301,
+    "caseSensitive": true,
+    "preserveQueryParams": true
   }
 ]

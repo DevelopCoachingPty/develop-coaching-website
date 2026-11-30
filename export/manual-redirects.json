@@ -1790,9 +1790,14 @@
   "permanent": true
  },
  {
+  "source": "/trades-pipeline-diagnostic",
+  "destination": "/schedule-a-call/",
+  "statusCode": 301
+ },
+ {
   "source": "/trades",
-  "destination": "/trades-pipeline-diagnostic/",
-  "permanent": true
+  "destination": "/schedule-a-call/",
+  "statusCode": 301
  },
  {
   "source": "/10795",
