@@ -42,9 +42,16 @@ JSON-LD, tracking and navigation that must match the rest of the site.
       "category": "Convert"
     }' | python3 scripts/publish_page.py
 
-It writes `www/<slug>/index.html` and updates the sitemap and search index. It
-refuses to replace an existing page unless you pass `--overwrite`, which is
-deliberate.
+It writes `www/<slug>/index.html`, updates the sitemap and search index, and
+links the new article from `/blog/`, its category hub, and 3 or 4 related
+posts. Funnel, download, webinar and booking pages, retired, redirected and
+noindex pages are not linked; add `"link": false` to skip linking for any
+other page. Linking never fails a publish: problems are warnings on stderr.
+It refuses to replace an existing page unless you pass `--overwrite`, which
+is deliberate.
+
+Pages kept out of the sitemap, search and the linker are listed once, in
+`EXCLUDED_PATHS` in `scripts/site_indexability.py`.
 
 ## Editing an existing page
 
