@@ -5265,9 +5265,19 @@
    "permanent": true
   },
   {
+   "source": "/trades-pipeline-diagnostic",
+   "destination": "/schedule-a-call/",
+   "statusCode": 301
+  },
+  {
+   "source": "/trades-pipeline-diagnostic/",
+   "destination": "/schedule-a-call/",
+   "statusCode": 301
+  },
+  {
    "source": "/trades",
-   "destination": "/trades-pipeline-diagnostic/",
-   "permanent": true
+   "destination": "/schedule-a-call/",
+   "statusCode": 301
   },
   {
    "source": "/2019/06/24/",
@@ -7111,8 +7121,8 @@
   },
   {
    "source": "/trades/",
-   "destination": "/trades-pipeline-diagnostic/",
-   "permanent": true
+   "destination": "/schedule-a-call/",
+   "statusCode": 301
   },
   {
    "source": "/wp-content/uploads/:path(.*\\.(?:mp3|mp4|mov))",
