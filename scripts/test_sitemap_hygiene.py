@@ -25,6 +25,12 @@ class SitemapHygieneTests(unittest.TestCase):
     def test_ahrefs_noindex_pages_are_not_in_sitemaps_or_search(self):
         noindex_paths = {
             "/5-steps-to-5-million-events/",
+            "/5-steps-to-5-million-edinburgh/",
+            "/5-steps-to-5-million-edinburgh-registration-2/",
+            "/5-steps-to-5-million-in-2024-manchester-registration/",
+            "/5-steps-to-5-million-london-uk-registration/",
+            "/5-steps-to-5-million-manchester/",
+            "/5-steps-to-5-million-navigation/",
             "/5-steps-to-5-million-london-uk/",
             "/build-your-future/",
             "/podcast-transcript/podcast-2-test-trans/",
