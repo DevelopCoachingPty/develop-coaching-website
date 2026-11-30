@@ -43,15 +43,18 @@ class SeoFollowupTests(unittest.TestCase):
                                     r['destination'] == rule['destination']
                                     for r in existing))
 
-    def test_about_redirects_skip_trailing_slash_hop(self):
+    def test_redirects_skip_trailing_slash_hop(self):
         for filename in ('export/manual-redirects.json', 'www/vercel.json'):
             data = json.loads((ROOT / filename).read_text())
             rules = data['redirects'] if isinstance(data, dict) else data
-            for slug in ('my-story', 'case-study'):
+            for slug, destination in (('my-story', '/about-greg-wilkes/'),
+                                      ('case-study', '/about-greg-wilkes/'),
+                                      ('trades', '/schedule-a-call/'),
+                                      ('trades-pipeline-diagnostic', '/schedule-a-call/')):
                 for suffix in ('', '/'):
                     matching = [r for r in rules if r['source'] == '/' + slug + suffix]
                     self.assertEqual(len(matching), 1, (filename, slug, suffix))
-                    self.assertEqual(matching[0]['destination'], '/about-greg-wilkes/')
+                    self.assertEqual(matching[0]['destination'], destination)
 
     def test_priority_podcast_links(self):
         page = (ROOT / 'www/podcast/index.html').read_text()

@@ -10,6 +10,13 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class RenderFivePillarsHubTests(unittest.TestCase):
+    def test_phone_footer_has_clearance_for_chat(self):
+        for path in ('content/_five-pillars-hub.css', 'www/5-pillars-free-trainings/index.html'):
+            with self.subTest(path=path):
+                css = (ROOT / path).read_text()
+                self.assertRegex(css, r'@media \(max-width: 767px\)\s*\{[^@]*'
+                                      r'\.fp-footer\s*\{\s*padding-bottom: 80px;\s*\}')
+
     def test_renderer_removes_shared_footer_added_earlier_in_build(self):
         legacy = """<html><head></head><body class="page">
 <main><p>Legacy hub</p></main>

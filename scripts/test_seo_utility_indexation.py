@@ -54,7 +54,7 @@ class Metadata(HTMLParser):
         if tag == 'meta' and attrs.get('name') == 'robots':
             self.robots.append(attrs.get('content', ''))
 
-RETIRED = ('annual-growth-calculator', 'contact-2', 'how-we-work')
+RETIRED = ('annual-growth-calculator', 'contact-2', 'how-we-work', 'trades-pipeline-diagnostic')
 
 def redirect_rules():
     """Every deployed and source-of-truth redirect, as (file, rule) pairs."""
