@@ -7,6 +7,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
+# Inline the shared stylesheet, including phone clearance for the fixed chat button.
 SHARED_CSS = (ROOT / "content/_shared-footer.css").read_text(encoding="utf-8")
 STYLE = f'<style id="dc-modern-footer">\n{SHARED_CSS}\n</style>'
 STYLE_RE = re.compile(r'<style id="dc-modern-footer">.*?</style>', re.S | re.I)

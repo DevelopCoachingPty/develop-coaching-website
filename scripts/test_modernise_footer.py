@@ -33,6 +33,14 @@ class ModerniseFooterTests(unittest.TestCase):
         )
         self.assertNotIn("Old footer", result)
 
+    def test_phone_footer_clears_the_fixed_chat_button(self):
+        result = modernise_footer(LEGACY, "contact/index.html")
+        css = footer_module.STYLE_RE.search(result).group()
+        desktop, phone = css.split("@media (max-width: 767px)", 1)
+        rule = ".dc-site-footer { padding-bottom: 80px; }"
+        self.assertNotIn(rule, desktop)
+        self.assertIn(rule, phone.split("@media", 1)[0])
+
     def test_general_sales_page_gets_compact_footer_only(self):
         html = LEGACY.replace("BODY_CLASSES", "page-template-default page")
         result = modernise_footer(html, "contact/index.html")
