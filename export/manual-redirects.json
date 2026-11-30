@@ -1792,12 +1792,22 @@
  {
   "source": "/trades-pipeline-diagnostic",
   "destination": "/schedule-a-call/",
-  "statusCode": 301
+  "permanent": true
+ },
+ {
+  "source": "/trades-pipeline-diagnostic/",
+  "destination": "/schedule-a-call/",
+  "permanent": true
  },
  {
   "source": "/trades",
   "destination": "/schedule-a-call/",
-  "statusCode": 301
+  "permanent": true
+ },
+ {
+  "source": "/trades/",
+  "destination": "/schedule-a-call/",
+  "permanent": true
  },
  {
   "source": "/10795",
