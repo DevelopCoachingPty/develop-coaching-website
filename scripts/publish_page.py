@@ -9,7 +9,10 @@ and a handful of WordPress leftovers that carry the template's post id.
 
 Reads JSON on stdin (or --json FILE), writes www/<slug>/index.html, updates
 post-sitemap.xml plus search-index.json, and links the article from /blog/,
-its category hub, and 3 or 4 related posts. Prints a JSON result on stdout.
+its category hub, and 3 or 4 related posts. Funnel, download, webinar and
+booking pages are not linked; "link": false in the payload skips linking too.
+Linking is best effort: a skip or failure is a warning on stderr, never a
+failed publish. Prints a JSON result on stdout.
 
     {
       "title": "...",
@@ -466,6 +469,43 @@ def update_search_index(title: str, slug: str, body_html: str, kind: str = "post
     return True
 
 
+def warn(message: str) -> None:
+    print(f"publish_page: warning, {message}", file=sys.stderr)
+
+
+def link_new_article(slug: str, payload: dict, date: str) -> dict:
+    """Link the new page from /blog/, its hub and related posts, best effort.
+
+    The page, sitemap and search index are already written by now, and the SEO
+    engine reads this script's JSON and commits www/, so nothing here may stop
+    the publish. Every skip or failure is reported on stderr and in the
+    "internal_links" field instead.
+    """
+    if payload.get("link") is False:
+        warn('internal linking skipped: payload has "link": false')
+        return {"blog": False, "hub": None, "sources": [], "skipped": 'payload "link": false'}
+    try:
+        from link_published_article import link_published_article
+
+        result = link_published_article(
+            WWW, slug, title=payload["title"].strip(), category=payload.get("category"), date=date
+        )
+    except (Exception, SystemExit) as exc:  # the page is published either way
+        warn(f"page published but internal linking failed: {exc}")
+        return {"blog": False, "hub": None, "sources": [], "error": str(exc) or type(exc).__name__}
+    if result.get("skipped"):
+        warn(f"internal linking skipped for /{slug}/: {result['skipped']}")
+        return result
+    if not result.get("blog"):
+        warn("not added to /blog/ (no blog page or no place to put the list)")
+    if not result.get("hub"):
+        warn(f"no category hub for {payload.get('category') or 'this page'!r}, hub list not updated")
+    sources = result.get("sources") or []
+    if len(sources) < 3:
+        warn(f"only {len(sources)} related post(s) found for /{slug}/")
+    return result
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--json", help="payload file (default: stdin)")
@@ -497,6 +537,10 @@ def main() -> None:
             f"publish_page: \"overwrite\" must be JSON true or false, got {payload['overwrite']!r}"
         )
     overwrite = args.overwrite or payload.get("overwrite") is True
+    if "link" in payload and not isinstance(payload["link"], bool):
+        raise SystemExit(
+            f"publish_page: \"link\" must be JSON true or false, got {payload['link']!r}"
+        )
 
     # Replacing a live page is destructive and irreversible here, so it needs
     # saying out loud rather than happening as a side effect of a reused slug.
@@ -518,8 +562,7 @@ def main() -> None:
         open(out_file, "w", encoding="utf-8").write(html)
         update_sitemap(slug, date)
         update_search_index(payload["title"], slug, payload["body_html"])
-        from link_published_article import link_published_article
-        internal_links = link_published_article(WWW, slug, title=payload["title"].strip(), category=payload.get("category"), date=date)
+        internal_links = link_new_article(slug, payload, date)
 
     print(
         json.dumps(

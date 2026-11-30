@@ -1,8 +1,12 @@
+import sys
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
-import scripts.modernise_footer as footer_module
-from scripts.modernise_footer import modernise_footer
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import scripts.modernise_footer as footer_module  # noqa: E402
+from scripts.modernise_footer import modernise_footer  # noqa: E402
 
 
 LEGACY = """<!doctype html><html><head></head><body class="BODY_CLASSES">

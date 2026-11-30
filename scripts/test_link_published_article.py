@@ -26,7 +26,7 @@ ORPHANS = linker.ORPHAN_SLUGS
 FUNNEL = linker.FUNNEL
 
 
-def page(title, category, date, body="Post body.", book=True):
+def page(title, category, date, body="Post body.", book=True, head=""):
     chip = ""
     if category:
         hub = linker.category_hub(category)
@@ -36,7 +36,8 @@ def page(title, category, date, body="Post body.", book=True):
     award = '<section class="dc-book-award">award</section>' if book else ""
     return f"""<!DOCTYPE html>
 <html><head><title>{title}</title>
-<meta property="article:section" content="{category or ""}" />
+<meta property="og:type" content="article" />
+<meta property="article:section" content="{category or ""}" />{head}
 <meta property="article:published_time" content="{date}T00:00:00+00:00" />
 </head><body>
 <div class="elementor-widget-theme-post-content">{body}</div>
@@ -249,7 +250,7 @@ class FixtureTests(unittest.TestCase):
         )
         self.assertNotIn("construction-site-set-up-plan", marketing["sources"])
 
-    def test_refuses_unsafe_slugs_and_funnel_pages(self):
+    def test_refuses_unsafe_slugs(self):
         before = snapshot(self.www)
         for slug in (
             "../etc/passwd",
@@ -257,15 +258,142 @@ class FixtureTests(unittest.TestCase):
             "has space",
             "developcoaching",
             "evil.com.au",
-            "a/b",
             "markup_vs_margin",
             "",
-            "fill-the-order-book",
+            "a//b",
         ):
             with self.subTest(slug=slug):
                 with self.assertRaises(SystemExit):
                     linker.link_published_article(self.www, slug)
         self.assertEqual(snapshot(self.www), before)
+
+    def add_post(self, slug, html):
+        write(self.www / slug / "index.html", html)
+        sitemap = self.www / "post-sitemap.xml"
+        loc = f"<url><loc>https://develop-coaching.com/{slug}/</loc><lastmod>2026-11-20</lastmod></url>"
+        write(sitemap, sitemap.read_text(encoding="utf-8").replace("</urlset>", loc + "</urlset>"))
+
+    def assert_skipped(self, slug, reason_part):
+        before = snapshot(self.www)
+        result = linker.link_published_article(self.www, slug)
+        self.assertEqual(result["sources"], [])
+        self.assertFalse(result["blog"])
+        self.assertIsNone(result["hub"])
+        self.assertIn(reason_part, result["skipped"])
+        self.assertEqual(snapshot(self.www), before)
+
+    def test_skips_funnel_webinar_download_and_booking_pages(self):
+        self.assert_skipped("fill-the-order-book", "funnel page")
+        self.add_post("new-2026-webinar", page("New Webinar", "Convert", "2026-11-20"))
+        self.assert_skipped("new-2026-webinar", "webinar")
+        self.add_post("pricing-guide-download", page("Pricing Guide", "Convert", "2026-11-20"))
+        self.assert_skipped("pricing-guide-download", "download")
+        self.add_post(
+            "speak-to-greg",
+            page("Speak to Greg", "Convert", "2026-11-20",
+                 body='<iframe src="https://link.flow-build.com/widget/booking/abc"></iframe>'),
+        )
+        self.assert_skipped("speak-to-greg", "booking")
+        self.add_post("landing-offer", page("Landing Offer", "", "2026-11-20"))
+        self.assert_skipped("landing-offer", "not an article")
+
+    def test_skips_nested_excluded_noindex_and_redirected_targets(self):
+        write(self.www / "courses" / "test-course" / "index.html", page("Course", "Convert", "2026-11-20"))
+        self.assert_skipped("courses/test-course", "nested path")
+        self.add_post("test-page", page("Test Page", "Convert", "2026-11-20"))
+        self.assert_skipped("test-page", "EXCLUDED_PATHS")
+        self.add_post(
+            "hidden-pricing",
+            page("Hidden Pricing", "Convert", "2026-11-20", head="<meta content='noindex, follow' name='robots'>"),
+        )
+        self.assert_skipped("hidden-pricing", "noindex")
+        self.add_post("old-pricing", page("Old Pricing", "Convert", "2026-11-20"))
+        write(self.www / "vercel.json", json.dumps({"redirects": [
+            {"source": "/old-pricing{/}?", "destination": "/markup-vs-margin/", "statusCode": 301},
+            {"source": "/old-quotes", "has": [{"type": "host", "value": "example.org"}], "destination": "/"},
+        ]}))
+        self.assert_skipped("old-pricing", "redirected")
+        self.add_post("older-pricing", page("Older Pricing", "Convert", "2026-11-20"))
+        write(self.www / "priority-redirects.json", json.dumps([
+            {"source": "https://develop-coaching.com/older-pricing", "destination": "/", "permanent": True},
+        ]))
+        self.assert_skipped("older-pricing", "redirected")
+        self.assert_skipped("not-on-disk", "page not found")
+
+    def test_excluded_noindex_and_redirected_pages_are_never_sources(self):
+        self.add_post("test-page", page("Markup Test Page", "Convert", "2026-01-01"))
+        self.add_post(
+            "markup-pricing-hidden",
+            page("Markup Pricing Hidden", "Convert", "2026-01-01", head='<meta name="robots" content="noindex">'),
+        )
+        self.add_post("markup-pricing-old", page("Markup Pricing Old", "Convert", "2026-01-01"))
+        write(self.www / "vercel.json", json.dumps({"redirects": [
+            {"source": "/markup-pricing-old/", "destination": "/markup-vs-margin/", "permanent": True},
+        ]}))
+        result = linker.link_published_article(self.www, "markup-vs-margin")
+        for slug in ("test-page", "markup-pricing-hidden", "markup-pricing-old"):
+            self.assertNotIn(slug, result["sources"])
+            self.assertNotIn(b"data-dc-related", (self.www / slug / "index.html").read_bytes())
+
+    def test_retired_article_links_are_dropped_on_the_next_run(self):
+        first = linker.link_published_article(self.www, "markup-vs-margin")
+        self.assertTrue(first["sources"])
+        # Retire it the way retire_article.py does: redirect and delete the page.
+        write(self.www / "vercel.json", json.dumps({"redirects": [
+            {"source": "/markup-vs-margin/", "destination": "/how-to-price-construction-work/", "permanent": True},
+        ]}))
+        shutil.rmtree(self.www / "markup-vs-margin")
+        self.add_post(
+            "construction-cost-estimating",
+            page("Construction Cost Estimating", "Convert", "2026-11-25"),
+        )
+        linker.link_published_article(self.www, "construction-cost-estimating")
+        for path in self.www.rglob("index.html"):
+            text = path.read_text(encoding="utf-8")
+            with self.subTest(path=path.relative_to(self.www).as_posix()):
+                self.assertNotIn("markup-vs-margin", text)
+        blog = (self.www / "blog" / "index.html").read_text(encoding="utf-8")
+        self.assertIn('data-dc-published-slug="construction-cost-estimating"', blog)
+        after = snapshot(self.www)
+        linker.link_published_article(self.www, "construction-cost-estimating")
+        self.assertEqual(snapshot(self.www), after)
+
+    def test_existing_style_block_is_updated_in_place(self):
+        linker.link_published_article(self.www, "markup-vs-margin")
+        blog_path = self.www / "blog" / "index.html"
+        old = blog_path.read_text(encoding="utf-8").replace(linker.STYLE, '<style id="dc-published-links-style">.old{}</style>')
+        blog_path.write_text(old, encoding="utf-8")
+        linker.link_published_article(self.www, "markup-vs-margin")
+        blog = blog_path.read_text(encoding="utf-8")
+        self.assertEqual(blog.count('id="dc-published-links-style"'), 1)
+        self.assertIn(linker.STYLE, blog)
+        self.assertNotIn(".old{}", blog)
+
+    def test_title_override_refreshes_title_tokens(self):
+        library = linker.Library(self.www)
+        library.link("markup-vs-margin", title="Snagging Handover Checklist", write=False)
+        self.assertEqual(library.pages["markup-vs-margin"].title_tokens, linker.significant("Snagging Handover Checklist"))
+
+    def test_blog_list_sits_below_the_hero_heading_and_moves_there_once(self):
+        hero = (
+            '<div class="elementor-element e-flex e-con e-parent"><div class="e-con-inner">'
+            "<h2>Develop Coaching BLOG</h2><h1>Articles</h1></div></div>"
+        )
+        loop = '<div class="elementor-element e-con e-parent"><div class="elementor-loop">ELEMENTOR-LOOP</div></div>'
+        legacy = linker.section_html("blog", "Latest articles", [])
+        write(
+            self.www / "blog" / "index.html",
+            "<!DOCTYPE html><html><head><title>Blog</title></head><body>"
+            f'<div class="page-content">\n{legacy}<div class="elementor">{hero}{loop}</div></div></body></html>',
+        )
+        linker.link_published_article(self.www, "markup-vs-margin")
+        blog = (self.www / "blog" / "index.html").read_text(encoding="utf-8")
+        self.assertEqual(blog.count('data-dc-published-index="blog"'), 1)
+        self.assertLess(blog.index("<h1>"), blog.index('data-dc-published-index="blog"'))
+        self.assertLess(blog.index('data-dc-published-index="blog"'), blog.index("ELEMENTOR-LOOP"))
+        after = snapshot(self.www)
+        linker.link_published_article(self.www, "markup-vs-margin")
+        self.assertEqual(snapshot(self.www), after)
 
 
 class PublishPageTests(unittest.TestCase):
@@ -337,6 +465,73 @@ class PublishPageTests(unittest.TestCase):
             hub.index("elementor-widget-archive-posts"),
         )
         self.assertTrue((Path(www) / "publisher-link-check" / "index.html").is_file())
+
+    def publish(self, www, slug, **extra):
+        payload = {
+            "title": f"Publisher {slug}",
+            "slug": slug,
+            "meta_description": "Publisher check.",
+            "category": "Convert",
+            "date": "2026-11-18",
+            "body_html": "<p>Published regardless.</p>",
+        }
+        payload.update(extra)
+        result, stderr = self.run_publisher(www, payload)
+        self.assertTrue((Path(www) / slug / "index.html").is_file())
+        self.assertTrue(result["created"])
+        return result, stderr
+
+    def test_publisher_still_publishes_a_funnel_page_without_linking_it(self):
+        www = self.site(with_blog=True)
+        blog_before = (Path(www) / "blog" / "index.html").read_bytes()
+        for slug in ("webinar", "spring-2027-webinar"):
+            with self.subTest(slug=slug):
+                result, stderr = self.publish(www, slug)
+                self.assertIn("funnel page", result["internal_links"]["skipped"])
+                self.assertIn("internal linking skipped", stderr)
+        self.assertEqual((Path(www) / "blog" / "index.html").read_bytes(), blog_before)
+
+    def test_publisher_still_publishes_a_nested_page(self):
+        www = self.site(with_blog=True)
+        result, stderr = self.publish(www, "courses/test-course")
+        self.assertIn("nested path", result["internal_links"]["skipped"])
+        self.assertIn("internal linking skipped", stderr)
+
+    def test_publisher_reports_a_missing_hub_and_no_related_posts(self):
+        www = self.site(with_blog=True)
+        result, stderr = self.publish(www, "publisher-odd-category", category="Gardening")
+        self.assertTrue(result["internal_links"]["blog"])
+        self.assertIsNone(result["internal_links"]["hub"])
+        self.assertEqual(result["internal_links"]["sources"], [])
+        self.assertIn("no category hub", stderr)
+        self.assertIn("only 0 related post(s)", stderr)
+
+    def test_publisher_survives_any_linker_failure(self):
+        www = self.site(with_blog=True)
+        real = linker.link_published_article
+        for error in (RuntimeError("disk on fire"), SystemExit("link_published_article: refused"), linker.LinkError("no head")):
+            with self.subTest(error=repr(error)):
+                def boom(*_args, **_kwargs):
+                    raise error
+                linker.link_published_article = boom
+                try:
+                    result, stderr = self.publish(www, f"publisher-failure-{type(error).__name__.lower()}")
+                finally:
+                    linker.link_published_article = real
+                self.assertEqual(result["internal_links"]["error"], str(error))
+                self.assertIn("page published but internal linking failed", stderr)
+
+    def test_publisher_honours_link_false(self):
+        www = self.site(with_blog=True)
+        blog_before = (Path(www) / "blog" / "index.html").read_bytes()
+        result, stderr = self.publish(www, "publisher-no-link", link=False)
+        self.assertIn("link", result["internal_links"]["skipped"])
+        self.assertEqual((Path(www) / "blog" / "index.html").read_bytes(), blog_before)
+        with self.assertRaises(SystemExit):
+            self.run_publisher(www, {
+                "title": "Bad", "slug": "publisher-bad-link", "body_html": "<p>x</p>", "link": "false",
+            })
+        self.assertFalse((Path(www) / "publisher-bad-link").exists())
 
     def test_publisher_does_not_create_a_missing_blog(self):
         www = self.site(with_blog=False)
@@ -410,6 +605,13 @@ class RealSiteTests(unittest.TestCase):
                     self.assertNotEqual(source, slug)
                     self.assertNotIn("develop-coaching.com.au", pages[path])
                     self.assertNotIn("developcoaching.com.au", pages[path])
+
+        index = linker.Indexability(WWW)
+        for path, text in pages.items():
+            for slug in re.findall(r'data-dc-(?:published|related)-slug="([^"]+)"', text):
+                with self.subTest(page=path.relative_to(WWW).as_posix(), link=slug):
+                    self.assertIsNone(index.reason(slug))
+                    self.assertIsNone(linker.funnel_reason(slug, index.html(slug)))
 
         funnel = pages[WWW / "fill-the-order-book" / "index.html"]
         self.assertNotIn("data-dc-related", funnel)

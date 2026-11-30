@@ -6,12 +6,18 @@ stops. /blog/ and the category hubs are frozen Elementor lists, so a new
 article is an orphan until something links to it. This module adds those
 links without rewriting the article body or touching funnel pages:
 
-  * a "Latest articles" list on www/blog/index.html
+  * a "Latest articles" list on www/blog/index.html, below the page heading
   * a "Latest {Category} articles" list on the matching category hub,
     placed before the Elementor archive widget
   * a "Related articles" aside on 3 or 4 existing posts
 
 Links are root-relative (/slug/ only). Running the linker again is a no-op.
+
+A page that is not a linkable article (funnel, download, webinar or booking
+page, nested path, retired, redirected or noindex) is skipped with a reason
+rather than raising, so publish_page.py never fails because of the linker.
+Links already recorded to a page that has since been retired are dropped the
+next time the linker runs.
 
     python3 scripts/link_published_article.py          # JSON plan, writes nothing
     python3 scripts/link_published_article.py --apply  # link the audited orphan articles
@@ -20,7 +26,11 @@ import argparse
 import html as htmllib
 import json
 import re
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from site_indexability import Indexability  # noqa: E402
 
 
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
@@ -47,6 +57,22 @@ FUNNEL = frozenset({
     "greg-testimonial",
     "greg-wilkes-media",
 })
+# Slug words that mark a funnel, download, webinar or booking page.
+FUNNEL_WORDS = frozenset({
+    "webinar", "webinars", "download", "downloads", "booking", "bookings",
+    "workshop", "workshops", "masterclass", "thank", "thankyou", "register",
+    "registration", "signup", "optin", "vsl", "giveaway", "event", "events",
+})
+NESTED_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*(?:/[a-z0-9]+(?:-[a-z0-9]+)*)+$")
+BOOKING_EMBED_RE = re.compile(
+    r"""<iframe\b[^>]*\bsrc=["'][^"']*(?:/widget/booking|calendly\.com|/widget/survey)""",
+    re.I,
+)
+OG_TYPE_RE = re.compile(
+    r"""<meta\b[^>]*\bproperty=["']og:type["'][^>]*\bcontent=["']([^"']*)""", re.I
+)
+CATEGORY_CHIP_RE = re.compile(r'class="elementor-post-info__terms-list-item"')
+POST_CONTENT_RE = re.compile(r"elementor-widget-theme-post-content")
 # Audited orphans from the 18 Nov 2026 crawl, plus the articles published
 # after it and before this linker was merged (re-audited 1 Dec 2026).
 # Applied oldest published date first.
@@ -111,14 +137,21 @@ TOPIC = {
 }
 SOURCE_CAP = 5
 STYLE = """<style id="dc-published-links-style">
-.dc-published-index,.dc-published-related{box-sizing:border-box;margin:0;padding:28px 20px;background:#F6F5F2;color:#25262a;font-family:"Source Sans Pro",Arial,sans-serif}
+.dc-published-index,.dc-published-related{box-sizing:border-box;width:100%;max-width:100%;flex:0 0 100%;align-self:stretch;margin:0;padding:28px 20px;background:#F6F5F2;color:#25262a;font-family:"Source Sans Pro",Arial,sans-serif}
 .dc-published-index ul,.dc-published-related ul{max-width:1120px;margin:0 auto;padding:0;list-style:none}
 .dc-published-index h2,.dc-published-related h2{max-width:1120px;margin:0 auto 14px;color:#2C67AC;font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
 .dc-published-index a,.dc-published-related a{color:#25262a;font-weight:700;text-decoration:none}
 .dc-published-index a:hover,.dc-published-related a:hover{color:#2C67AC}
 .dc-published-index li,.dc-published-related li{margin:0;padding:10px 0;border-top:1px solid #E4E2DC}
 .dc-published-index li:first-child,.dc-published-related li:first-child{border-top:0}
+.dc-published-index[data-dc-published-index^="category-"]{margin-bottom:24px}
 </style>"""
+STYLE_RE = re.compile(r'<style\b[^>]*\bid="dc-published-links-style"[^>]*>.*?</style>', re.S | re.I)
+PARENT_OPEN_RE = re.compile(
+    r'<div\b(?=[^>]*\bclass="[^"]*\be-parent\b)[^>]*>|<section\b(?=[^>]*\bclass="[^"]*\belementor-top-section\b)[^>]*>',
+    re.I,
+)
+H1_RE = re.compile(r"<h1\b", re.I)
 
 PAGE_CONTENT_RE = re.compile(
     r'<div\b(?=[^>]*\bclass="[^"]*\bpage-content\b)[^>]*>',
@@ -133,18 +166,42 @@ FOOTER_RE = re.compile(r"<footer\b", re.I)
 BODY_END_RE = re.compile(r"</body>", re.I)
 HEAD_END_RE = re.compile(r"</head>", re.I)
 # Retired or hidden pages never become related-post sources.
-NOINDEX_RE = re.compile(r'<meta\b[^>]*\bname="robots"[^>]*\bnoindex', re.I)
-TITLE_SUFFIX_RE =re.compile(r"\s+[|\-]\s+Develop Coaching\s*$")
+TITLE_SUFFIX_RE = re.compile(r"\s+[|\-]\s+Develop Coaching\s*$")
 
 
 def refuse_slug(slug: str) -> None:
-    """Reject path tricks, the other domain, and pages that must never be edited."""
+    """Reject path tricks and the other domain. These are errors, not skips."""
     text = (slug or "").strip()
     lowered = text.lower()
     if "com.au" in lowered or "developcoaching" in lowered:
         raise SystemExit(f"link_published_article: refused {slug!r}")
-    if not SLUG_RE.fullmatch(text) or text in FUNNEL:
+    if not (SLUG_RE.fullmatch(text) or NESTED_RE.fullmatch(text)):
         raise SystemExit(f"link_published_article: refused {slug!r}")
+
+
+def funnel_reason(slug: str, html: str):
+    """Why this page is a funnel, download, webinar or booking page, or None.
+
+    The static FUNNEL list covers the known pages. New ones are caught by their
+    slug words, by an embedded booking or survey widget, or by lacking the
+    article signals every blog post carries (og:type article, a category chip
+    and the post content widget).
+    """
+    if slug in FUNNEL:
+        return "funnel page"
+    words = FUNNEL_WORDS & raw_tokens(slug)
+    if words:
+        return f"funnel page (slug word {sorted(words)[0]!r})"
+    if BOOKING_EMBED_RE.search(html):
+        return "funnel page (booking or survey widget)"
+    og_type = OG_TYPE_RE.search(html)
+    if not og_type or og_type.group(1).strip().lower() != "article":
+        return "not an article (og:type)"
+    if not CATEGORY_CHIP_RE.search(html):
+        return "not an article (no category)"
+    if not POST_CONTENT_RE.search(html):
+        return "not an article (no post content)"
+    return None
 
 
 def category_hub(category: str) -> str:
@@ -243,19 +300,68 @@ def aside_html(records) -> str:
 
 
 def ensure_style(html: str) -> str:
-    if 'id="dc-published-links-style"' in html:
-        return html
+    """Add the shared style block, or bring an existing one up to date."""
+    if STYLE_RE.search(html):
+        return STYLE_RE.sub(lambda _match: STYLE, html, count=1)
     match = HEAD_END_RE.search(html)
     if not match:
-        raise SystemExit("link_published_article: closing head tag not found")
+        raise LinkError("closing head tag not found")
     return html[:match.start()] + STYLE + "\n" + html[match.start():]
 
 
-def replace_section(html: str, index_id: str, section: str):
-    pattern = re.compile(
+class LinkError(Exception):
+    """A page could not be edited safely. The caller decides whether to stop."""
+
+
+def remove_block(html: str, pattern) -> str:
+    """Drop a block and the newline the linker wrote after it."""
+    match = pattern.search(html)
+    if not match:
+        return html
+    end = match.end()
+    if html[end:end + 1] == "\n":
+        end += 1
+    return html[:match.start()] + html[end:]
+
+
+def balanced_end(html: str, start: int, tag: str) -> int:
+    """End offset of the element whose opening tag starts at `start`."""
+    token = re.compile(rf"<{tag}\b[^>]*>|</{tag}>", re.I)
+    depth = 0
+    for match in token.finditer(html, start):
+        depth += -1 if match.group(0).startswith("</") else 1
+        if depth == 0:
+            return match.end()
+    return -1
+
+
+def after_heading_container(html: str):
+    """Offset just after the top-level Elementor container holding the H1."""
+    heading = H1_RE.search(html)
+    if not heading:
+        return None
+    opener = None
+    for match in PARENT_OPEN_RE.finditer(html, 0, heading.start()):
+        opener = match
+    if not opener:
+        return None
+    tag = "section" if opener.group(0).lower().startswith("<section") else "div"
+    end = balanced_end(html, opener.start(), tag)
+    return end if end > heading.start() else None
+
+
+def section_pattern(index_id: str):
+    return re.compile(
         rf'<section\b[^>]*\bdata-dc-published-index="{re.escape(index_id)}"[^>]*>.*?</section>',
         re.S | re.I,
     )
+
+
+ASIDE_RE = re.compile(r'<aside\b[^>]*\bdata-dc-published-related\b[^>]*>.*?</aside>', re.S | re.I)
+
+
+def replace_section(html: str, index_id: str, section: str):
+    pattern = section_pattern(index_id)
     if pattern.search(html):
         return pattern.sub(lambda _match: section, html, count=1), True
     return html, False
@@ -335,6 +441,7 @@ def read_category(html: str):
 class Library:
     def __init__(self, www):
         self.www = Path(www)
+        self.index = Indexability(self.www)
         self.html = {}
         self.dirty = set()
         self.pages = {}
@@ -343,6 +450,7 @@ class Library:
         self.hub_items = {}
         self.hub_headings = {}
         self.related = {}
+        self._linkable = {}
         self._load()
 
     def read(self, path: Path) -> str:
@@ -364,16 +472,19 @@ class Library:
                 r"<loc>https://develop-coaching.com/([^/<]+)/</loc>(?:\s*<lastmod>([^<]*)</lastmod>)?",
                 text,
             ):
+                if not SLUG_RE.fullmatch(loc):
+                    continue
                 slugs.append(loc)
                 if lastmod:
                     self.sitemap_dates[loc] = normal_date(lastmod)
         for slug in slugs:
-            if slug in FUNNEL:
-                continue
             path = self.www / slug / "index.html"
-            if not path.is_file() or NOINDEX_RE.search(self.read(path)):
+            if not path.is_file():
                 continue
-            self.pages[slug] = self._page(slug, self.read(path))
+            html = self.read(path)
+            if self.index.reason(slug, html) or funnel_reason(slug, html):
+                continue
+            self.pages[slug] = self._page(slug, html)
             related = parse_related(self.read(path))
             if related:
                 self.related[slug] = dict(related)
@@ -401,9 +512,27 @@ class Library:
         if slug not in self.pages:
             path = self.www / slug / "index.html"
             if not path.is_file():
-                raise SystemExit(f"link_published_article: page not found: {slug}")
+                raise LinkError(f"page not found: {slug}")
             self.pages[slug] = self._page(slug, self.read(path))
         return self.pages[slug]
+
+    def skip_reason(self, slug: str):
+        """Why this slug must not be linked to, or None when it may."""
+        if NESTED_RE.fullmatch(slug):
+            return "nested path, not a blog article"
+        reason = self.index.reason(slug)
+        if reason:
+            return reason
+        return funnel_reason(slug, self.index.html(slug))
+
+    def linkable(self, slug: str) -> bool:
+        if slug in self.pages:
+            return True
+        if not SLUG_RE.fullmatch(slug):
+            return False
+        if slug not in self._linkable:
+            self._linkable[slug] = self.skip_reason(slug) is None
+        return self._linkable[slug]
 
     def source_allowed(self, slug: str) -> bool:
         if slug not in self.pages or slug in FUNNEL:
@@ -429,7 +558,7 @@ class Library:
         return self.sitemap_dates.get(slug, "")
 
     def records(self, items: dict):
-        return [(slug, items[slug], self.title_of(slug)) for slug in items]
+        return [(slug, items[slug], self.title_of(slug)) for slug in items if self.linkable(slug)]
 
     def update_blog(self, slug: str, date: str) -> bool:
         path = self.www / "blog" / "index.html"
@@ -438,14 +567,30 @@ class Library:
         html = self.read(path)
         self.blog_items[slug] = date or self.blog_items.get(slug, "")
         section = section_html("blog", "Latest articles", self.records(self.blog_items))
-        html, replaced = replace_section(html, "blog", section)
-        if not replaced:
-            match = PAGE_CONTENT_RE.search(html)
-            if not match:
-                return False
-            html = html[:match.end()] + "\n" + section + html[match.end():]
+        html = self.place_blog_section(html, section)
+        if html is None:
+            return False
         self.remember(path, ensure_style(html))
         return True
+
+    def place_blog_section(self, html: str, section: str):
+        """Put the list after the hero holding the H1, above the frozen loop."""
+        pattern = section_pattern("blog")
+        current = pattern.search(html)
+        if current and section:
+            at = after_heading_container(html)
+            if at is not None and at <= current.start() and not html[at:current.start()].strip():
+                return html[:current.start()] + section + html[current.end():]
+        html = remove_block(html, pattern)
+        if not section:
+            return html
+        at = after_heading_container(html)
+        if at is not None:
+            return html[:at] + "\n" + section + "\n" + html[at:]
+        match = PAGE_CONTENT_RE.search(html)
+        if not match:
+            return None
+        return html[:match.end()] + "\n" + section + html[match.end():]
 
     def update_hub(self, slug: str, date: str, hub: str, label: str):
         if not hub or not SLUG_RE.fullmatch(hub):
@@ -470,28 +615,60 @@ class Library:
         return hub
 
     def place_aside(self, html: str, aside: str) -> str:
-        pattern = re.compile(
-            r'<aside\b[^>]*\bdata-dc-published-related\b[^>]*>.*?</aside>',
-            re.S | re.I,
-        )
-        if pattern.search(html):
-            return pattern.sub(lambda _match: aside, html, count=1)
+        if not aside:
+            return remove_block(html, ASIDE_RE)
+        if ASIDE_RE.search(html):
+            return ASIDE_RE.sub(lambda _match: aside, html, count=1)
         for finder in (BOOK_RE, FOOTER_RE, BODY_END_RE):
             match = finder.search(html)
             if match:
                 return html[:match.start()] + aside + "\n" + html[match.start():]
-        raise SystemExit("link_published_article: no insertion point for related articles")
+        raise LinkError("no insertion point for related articles")
 
     def apply_related(self, source: str) -> None:
         if source in FUNNEL:
-            raise SystemExit(f"link_published_article: refused {source!r}")
+            raise LinkError(f"refused related source {source!r}")
         path = self.www / source / "index.html"
         if not path.is_file():
-            raise SystemExit(f"link_published_article: related source not found: {source}")
+            raise LinkError(f"related source not found: {source}")
         items = self.related.get(source, {})
-        aside = aside_html((slug, items[slug], self.title_of(slug)) for slug in items)
-        html = ensure_style(self.place_aside(self.read(path), aside))
-        self.remember(path, html)
+        records = [(slug, items[slug], self.title_of(slug)) for slug in items if self.linkable(slug)]
+        aside = aside_html(records) if records else ""
+        html = self.place_aside(self.read(path), aside)
+        self.remember(path, ensure_style(html) if aside else html)
+
+    def prune(self) -> list:
+        """Re-render blocks that still list a retired, redirected or noindex page."""
+        pruned = []
+        if self.has_blog and any(not self.linkable(slug) for slug in self.blog_items):
+            self.blog_items = {s: d for s, d in self.blog_items.items() if self.linkable(s)}
+            path = self.www / "blog" / "index.html"
+            section = section_html("blog", "Latest articles", self.records(self.blog_items)) if self.blog_items else ""
+            html = self.place_blog_section(self.read(path), section)
+            if html is not None:
+                self.remember(path, html)
+                pruned.append("blog")
+        for hub, items in list(self.hub_items.items()):
+            if all(self.linkable(slug) for slug in items):
+                continue
+            self.hub_items[hub] = {s: d for s, d in items.items() if self.linkable(s)}
+            path = self.www / "category" / hub / "index.html"
+            html = self.read(path)
+            if self.hub_items[hub]:
+                heading = self.hub_headings.get(hub) or f"Latest {hub.capitalize()} articles"
+                html, _ = replace_section(html, f"category-{hub}", section_html(
+                    f"category-{hub}", heading, self.records(self.hub_items[hub])))
+            else:
+                html = remove_block(html, section_pattern(f"category-{hub}"))
+            self.remember(path, html)
+            pruned.append(f"category/{hub}")
+        for source, items in list(self.related.items()):
+            if all(self.linkable(slug) for slug in items):
+                continue
+            self.related[source] = {s: d for s, d in items.items() if self.linkable(s)}
+            self.apply_related(source)
+            pruned.append(source)
+        return pruned
 
     def incoming(self, slug: str):
         return sorted(source for source, items in self.related.items() if slug in items and source != slug)
@@ -587,9 +764,16 @@ class Library:
 
     def link(self, slug: str, title=None, category=None, date=None, write=True):
         refuse_slug(slug)
+        reason = self.skip_reason(slug)
+        if reason:
+            pruned = self.prune()
+            if write:
+                self.flush()
+            return {"blog": False, "hub": None, "sources": [], "skipped": reason, "pruned": pruned}
         page = self.ensure_page(slug)
         if title and str(title).strip():
             page.title = TITLE_SUFFIX_RE.sub("", str(title).strip()).strip()
+            page.title_tokens = significant(page.title)
         if category and str(category).strip():
             page.label = category_label(str(category))
             page.hub = category_hub(str(category))
@@ -602,9 +786,10 @@ class Library:
         for source in sources:
             self.related.setdefault(source, {})[slug] = page.date
             self.apply_related(source)
+        pruned = self.prune()
         if write:
             self.flush()
-        return {"blog": blog, "hub": hub, "sources": sources}
+        return {"blog": blog, "hub": hub, "sources": sources, "skipped": None, "pruned": pruned}
 
     def flush(self) -> int:
         written = 0
@@ -619,8 +804,8 @@ class Library:
 
     def orphan_order(self, slugs):
         def key(slug):
-            page = self.ensure_page(slug)
-            return (page.date or "9999-99-99", slug)
+            page = self.pages.get(slug)
+            return ((page.date if page else "") or "9999-99-99", slug)
         return sorted(slugs, key=key)
 
 
@@ -638,7 +823,12 @@ def plan_articles(www, slugs, write: bool):
     articles = []
     for slug in library.orphan_order(slugs):
         result = library.link(slug, write=write)
-        articles.append({"slug": slug, "hub": result["hub"], "sources": result["sources"]})
+        articles.append({
+            "slug": slug,
+            "hub": result["hub"],
+            "sources": result["sources"],
+            "skipped": result["skipped"],
+        })
     return articles
 
 

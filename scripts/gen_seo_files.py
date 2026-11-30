@@ -37,73 +37,9 @@ for root, dirs, files in os.walk(OUT):
         p = "/" + os.path.relpath(root, OUT).replace(os.sep, "/")
         built.add("/" if p == "/." else p.rstrip("/") + "/")
 
-# Pages that are deliberately kept noindex or served only as redirects.
-# Match full paths so a valid page such as /testimonial/ is never mistaken for
-# a test page by a broad prefix check.
-EXCLUDED_PATHS = {
-    "/trades-pipeline-diagnostic/",
-    "/blog_2/",
-    "/contact-2/",
-    "/annual-growth-calculator/",
-    "/how-we-work/",
-    "/5-profit-leaks-bonus/",
-    "/the-build-and-scale-summit-2025/",
-    "/build-your-future-event-page/",
-    "/5-steps-to-5-million-2/",
-    "/5-steps-to-5-million-in-2024-vip/",
-    "/upgradelondonvip/",
-    "/the-perfect-project/",
-    "/the-5m-builder-game-plan-workshop/",
-    "/valy-testimonial/",
-    "/mike-and-nick-testimonial/",
-    "/dan-testimonial/",
-    "/dale-testimonial/",
-    "/james-wilcock-testimonial/",
-    "/bradley-testimonial/",
-    "/dave-testimonial/",
-    "/stephen-and-salina-testimonial/",
-    "/richard-abrahams-testimonial/",
-    "/geoff-testimonial/",
-    "/lukas-testimonial/",
-    "/sam-and-nathan-testimonial/",
-    "/james-overton-testimonial/",
-    "/george-testimonial/",
-    "/sophie-and-neil-testimonial/",
-    "/dominic-testimonial/",
-    "/richard-jenkinson-testimonial/",
-    "/schedule-a-call-book/",
-    "/schedule-a-call-subscribe/",
-    "/before-your-scale-session-2/",
-    "/thank-you-built-to-cash-out/",
-    "/thankyou/",
-    "/thank-you-build-scale-summit/",
-    "/thank-you/",
-    "/thank-you-subscribe-2/",
-    "/10795-2/",
-    "/thank-you-5m-builder-gameplan/",
-    "/5-steps-to-5-million-events/",
-    "/5-steps-to-5-million-edinburgh/",
-    "/5-steps-to-5-million-edinburgh-registration-2/",
-    "/5-steps-to-5-million-in-2024-manchester-registration/",
-    "/5-steps-to-5-million-london-uk-registration/",
-    "/5-steps-to-5-million-manchester/",
-    "/5-steps-to-5-million-navigation/",
-    "/5-steps-to-5-million-london-uk/",
-    "/build-your-future/",
-    "/courses/test/",
-    "/podcast-transcript/podcast-2-test-trans/",
-    "/podcast-transcript/test-podcast-v1-transcript/",
-    "/scale/",
-    "/scale-hub-page/",
-    "/sample-page/",
-    "/stephen-and-salina-testimonial-2/",
-    "/systems-and-processes-subcategory-page/",
-    "/test-page/",
-    "/test-landing-page/",
-    "/test/",
-    "/testimonial/",
-    "/testing-sop/",
-}
+# Pages that are deliberately kept noindex or served only as redirects. The
+# list lives in site_indexability.py so search and the linker share it.
+from site_indexability import EXCLUDED_PATHS  # noqa: E402
 
 
 def entries_for(post_type):
