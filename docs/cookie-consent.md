@@ -32,7 +32,7 @@ page type in headless Chrome with no clicks (before and after, same script).
 | ActiveCampaign (account 27070320) | inline `vgo` loader | 405 | yes |
 | Cabin | static `<script src>` | 382 | yes |
 | GA4 G-PXT2VCVFLW on its own `ga4EventLayer` | inline loader on `/5-pillars-free-trainings/*` and `/schedule-a-call/`, and written into pages by `publish_designed_page.py` | 8 | yes |
-| GA4 G-EX5H3P27NP and Meta Pixel 1934173480574455 | static gtag.js plus inline pixel | Pixel on 7 `/software/*` pages. gtag on those 7 plus `/5-profit-leaks-workshop/`, its thank-you page and `/book-a-call/` | yes |
+| GA4 G-PXT2VCVFLW and Meta Pixel 1934173480574455 | static gtag.js plus inline pixel | Pixel on 7 `/software/*` pages. gtag on those 7 plus `/5-profit-leaks-workshop/`, its thank-you page and `/book-a-call/` | yes |
 | GA4 G-PXT2VCVFLW, static gtag.js | static `<script src>` | `/fill-the-order-book/` and its thank-you page | yes |
 | `booking-tracking.js` event push | dataLayer only, already honours GPC and DNT | 61 | no network call of its own; now also checks consent |
 

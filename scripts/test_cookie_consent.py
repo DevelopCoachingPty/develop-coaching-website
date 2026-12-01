@@ -29,7 +29,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 </body></html>"""
 
 SOFTWARE = """<html><head>
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-EX5H3P27NP"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-PXT2VCVFLW"></script>
 <script>window.dataLayer=[];function gtag(){dataLayer.push(arguments)}</script>
 </head><body>
 <footer class="footer">
@@ -55,7 +55,7 @@ class InstallerTests(unittest.TestCase):
         out = install(PAGE)
         self.assertIn('<script type="text/plain" data-dc-category="analytics" data-no-optimize="1" async src="https://scripts.withcabin.com/hello.js"></script>', out)
         out = install(SOFTWARE)
-        self.assertIn('<script type="text/plain" data-dc-category="analytics" async src="https://www.googletagmanager.com/gtag/js?id=G-EX5H3P27NP"></script>', out)
+        self.assertIn('<script type="text/plain" data-dc-category="analytics" async src="https://www.googletagmanager.com/gtag/js?id=G-PXT2VCVFLW"></script>', out)
         ads = install('<head></head><script async src="https://www.googletagmanager.com/gtag/js?id=AW-123"></script>')
         self.assertIn('data-dc-category="advertising"', ads)
 
@@ -96,6 +96,11 @@ class SiteTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.pages = {p: p.read_bytes().decode("utf-8") for p in sorted(WWW.rglob("*.html"))}
+
+    def test_peakspan_measurement_id_absent_from_site(self):
+        for path in WWW.rglob("*"):
+            if path.is_file():
+                self.assertFalse(b"G-EX5H3P27NP" in path.read_bytes(), str(path.relative_to(WWW)))
 
     def test_every_tracker_page_is_gated(self):
         tracked = 0
