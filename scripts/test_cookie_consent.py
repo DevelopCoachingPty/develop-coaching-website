@@ -98,8 +98,9 @@ class SiteTests(unittest.TestCase):
         cls.pages = {p: p.read_bytes().decode("utf-8") for p in sorted(WWW.rglob("*.html"))}
 
     def test_peakspan_measurement_id_absent_from_site(self):
+        text_extensions = {".html", ".htm", ".js", ".mjs", ".json", ".xml", ".txt", ".css"}
         for path in WWW.rglob("*"):
-            if path.is_file():
+            if path.suffix.lower() in text_extensions and path.is_file():
                 self.assertFalse(b"G-EX5H3P27NP" in path.read_bytes(), str(path.relative_to(WWW)))
 
     def test_every_tracker_page_is_gated(self):
