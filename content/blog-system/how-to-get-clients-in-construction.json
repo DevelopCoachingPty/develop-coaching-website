@@ -63,6 +63,10 @@
     {
       "find": "src=\"/wp-content/uploads/2023/01/image.webp\" alt=\"\"",
       "replace": "src=\"/wp-content/uploads/2023/01/image.webp\" alt=\"A construction business winning new client work\""
+    },
+    {
+      "find": "tap into their client base.</p>",
+      "replace": "tap into their client base. Our <a href=\"/construction-marketing/\">construction marketing</a> guide shows how to build those partnerships into a steady source of enquiries.</p>"
     }
   ]
 }
