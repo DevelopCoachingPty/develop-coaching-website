@@ -1,0 +1,39 @@
+.coach-guide {
+  color: #192f39;
+  font: 1.125rem/1.65 "Source Sans Pro", Arial, sans-serif;
+}
+.coach-guide h1, .coach-guide h2, .coach-guide h3, .coach-guide h4 {
+  color: inherit;
+  font-family: inherit;
+  font-weight: 700;
+  line-height: 1.12;
+  text-wrap: balance;
+  margin: 1.4em 0 .45em;
+}
+.coach-guide h1 { font-size: clamp(2.25rem, 4vw, 4rem); margin-top: 0; }
+.coach-guide h2 { font-size: clamp(1.75rem, 3vw, 2.65rem); margin-top: 0; }
+.coach-guide h3 { font-size: 1.4rem; }
+.coach-guide p, .coach-guide ul, .coach-guide ol { margin: 0 0 1em; }
+.coach-guide li { margin-bottom: .4em; }
+.coach-guide section { padding: clamp(2rem, 5vw, 4rem) max(5vw, calc((100% - 800px)/2)); }
+.coach-guide section:nth-child(odd) { background: #f3f6f5; }
+.coach-guide img { display: block; max-width: 100%; height: auto; border-radius: .5rem; margin: 1.5rem 0; }
+.coach-guide section.coach-hero {
+  background: #13343e;
+  color: white;
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(1rem, 4vw, 4rem);
+  padding-inline: max(5vw, calc((100% - 1180px)/2));
+}
+.coach-guide .coach-hero img { margin: .4rem 0 0; width: 100%; }
+.coach-guide a { color: #075d70; text-decoration: underline; }
+.coach-guide .coach-hero a { color: white; }
+.coach-guide a.coach-cta {
+  display: inline-block; background: #ffca42; color: #172f39; padding: .6em 1em;
+  border-radius: .3rem; font-weight: 700; text-decoration: none; margin: .4rem 0;
+}
+@media (max-width: 720px) {
+  .coach-guide section.coach-hero { grid-template-columns: 1fr; }
+}

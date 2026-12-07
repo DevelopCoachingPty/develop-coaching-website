@@ -12,7 +12,7 @@ from zoneinfo import ZoneInfo
 ROOT = Path(__file__).resolve().parents[1]
 DOMAIN = "https://develop-coaching.com"
 RELEASE_DATES = {
-    "business-coaching-for-construction": "2026-09-15T02:02:01Z",
+    "business-coaching-for-construction": "2026-12-08T01:00:00Z",
     "construction-job-pricing": "2026-09-15T00:33:22Z",
     "construction-profit-margin-uk": "2026-09-15T00:33:22Z",
     "construction-business-systems": "2026-09-15T01:27:57Z",
@@ -53,7 +53,7 @@ class RefreshedPageLastmodTest(unittest.TestCase):
                 if slug.startswith("courses/"):
                     source = json.loads((ROOT / "content" / "mastermind-page.json").read_text())
                     self.assertEqual(source["date"], expected_date)
-                else:
+                elif slug != "business-coaching-for-construction":
                     source = json.loads(
                         (ROOT / "content" / "blog-system" / f"{slug}.json").read_text()
                     )

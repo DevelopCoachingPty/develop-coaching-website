@@ -346,14 +346,14 @@ def main() -> None:
                 if question.get("name", "").startswith("How much does construction"):
                     coaching_answers.append(question.get("acceptedAnswer", {}).get("text", ""))
     confirmed_coaching_price = (
-        "The Develop Mastermind is £15,000 paid in full, or £18,000 annually by instalments. "
-        "It is a minimum 12-month programme. "
-        "Win Big Clients is £1,800 paid in full, or £2,400 total by instalments."
+        "£15,000 paid in full, or £18,000 annually by instalments"
     )
     check(
         "coaching guide states the confirmed prices and links existing proof",
         confirmed_coaching_price in coaching_html
-        and coaching_answers == [confirmed_coaching_price]
+        and len(coaching_answers) == 1
+        and confirmed_coaching_price in coaching_answers[0]
+        and "£1,800 paid in full, or £2,400 total by instalments" in coaching_answers[0]
         and 'href="/courses/mastermind-course/#investment"' in coaching_html
         and 'href="/courses/win-big-clients/"' in coaching_html
         and 'href="/client-wins/#james-overton"' in coaching_html

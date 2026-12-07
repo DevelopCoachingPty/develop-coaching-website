@@ -122,7 +122,7 @@ function pageMarkup(items) {
     <div class="cw-wrap cw-intro__inner">
       <p class="cw-kicker">Where do you recognise yourself?</p>
       <h2 id="client-stories-heading">Find the story closest to where your business is now.</h2>
-      <p>Maybe you are still carrying too much yourself. Perhaps the leads are inconsistent, the margins are too tight, the team needs more structure or the business has grown without giving you more freedom. These owners started with familiar problems and explain what they changed next.</p>
+      <p>Maybe you are still carrying too much yourself. Perhaps the leads are inconsistent, the margins are too tight, the team needs more structure or the business has grown without giving you more freedom. These owners started with familiar problems and explain what they changed next. See how a <a href="/business-coaching-for-construction/">construction business coach</a> works with established firms.</p>
     </div>
   </section>
 
