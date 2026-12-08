@@ -3207,12 +3207,12 @@
   {
    "source": "/how-to-use-social-media-for-your-construction-business-in-2023/",
    "destination": "/best-social-media-platforms-for-construction-companies/",
-   "permanent": true
+   "statusCode": 301
   },
   {
    "source": "/how-to-use-social-media-for-your-construction-business-in-2023",
    "destination": "/best-social-media-platforms-for-construction-companies/",
-   "permanent": true
+   "statusCode": 301
   },
   {
    "source": "/social-media-construction-company/",
@@ -4117,7 +4117,7 @@
   {
    "source": "/blog/2023/06/27/how-to-use-social-media-for-your-construction-business-in-2023",
    "destination": "/best-social-media-platforms-for-construction-companies/",
-   "permanent": true
+   "statusCode": 301
   },
   {
    "source": "/blog/2022/05/03/win-back-time-construction-business",
@@ -5962,7 +5962,7 @@
   {
    "source": "/blog/2023/06/27/how-to-use-social-media-for-your-construction-business-in-2023/",
    "destination": "/best-social-media-platforms-for-construction-companies/",
-   "permanent": true
+   "statusCode": 301
   },
   {
    "source": "/blog/2022/05/03/win-back-time-construction-business/",
