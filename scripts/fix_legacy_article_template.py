@@ -16,6 +16,9 @@ the site became static:
     band. Articles that have related links get them from the "Related
     articles" aside written by link_published_article.py, which anchors on the
     book and award section, not on this block.
+  * The Free Trainings Hub card. Two list items were exported with a Unicode
+    line separator (U+2028) where a space belongs, which browsers render as
+    "Online Coursesand More". Each is replaced with a normal space.
 
 The CSS half of the template fix (phone heading overlap and hero spacing)
 lives in www/wp-content/uploads/elementor/css/post-4666.css, which every page
@@ -45,6 +48,12 @@ RELATED_POSTS_OPEN = re.compile(
 DIV_TAG = re.compile(r"<div\b[^>]*>|</div>", re.I)
 SECTION_TAG = re.compile(r"<section\b[^>]*>|</section>", re.I)
 TRAILING_NEWLINE = re.compile(r"[ \t]*\r?\n")
+# Exact exported strings in the Free Trainings Hub card, mapped to clean text.
+LINE_SEPARATOR = "\u2028"
+CARD_TEXT_FIXES = (
+    (f"<p>Featuring:{LINE_SEPARATOR}</p>", "<p>Featuring: </p>"),
+    (f"<li>Online Courses{LINE_SEPARATOR}and More</li>", "<li>Online Courses and More</li>"),
+)
 
 
 def _matching_close(html: str, start: int, tags: re.Pattern, what: str) -> int:
@@ -70,11 +79,13 @@ def _remove_block(html: str, opener: re.Pattern, tags: re.Pattern, what: str) ->
 
 
 def fix_legacy_article_template(html: str) -> str:
-    """Return html with the broken template blocks removed. Idempotent."""
+    """Return html with the broken template blocks and card text fixed. Idempotent."""
     if TEMPLATE_MARKER not in html:
         return html
     html, _ = _remove_block(html, STEP_CARDS_OPEN, DIV_TAG, "step cards container")
     html, _ = _remove_block(html, RELATED_POSTS_OPEN, SECTION_TAG, "related posts section")
+    for broken, clean in CARD_TEXT_FIXES:
+        html = html.replace(broken, clean)
     return html
 
 

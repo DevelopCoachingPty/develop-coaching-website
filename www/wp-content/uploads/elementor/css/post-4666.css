@@ -48,3 +48,7 @@
 .elementor-4666 .elementor-element.elementor-element-3af3e78 .bigfont{font-size:30px;line-height:1.1;}
 @media(max-width:1024px){.elementor-4666 .elementor-element.elementor-element-3af3e78 .bigfont{font-size:21px;}}
 @media(max-width:767px){.elementor-4666 .elementor-element.elementor-element-3af3e78 .bigfont{font-size:22px;}}
+/* "How it Works" and "Ready to Get Started?" are both gold bands. With the placeholder
+   step cards removed they sit back to back, and their 70px paddings stacked into a 140px
+   gold gap. Drop the CTA's top padding when it directly follows the steps band. */
+.elementor-4666 .elementor-element.elementor-element-7ba18d8 + .elementor-element.elementor-element-515a7e8{--padding-top:0px;}
