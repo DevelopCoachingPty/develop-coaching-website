@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<script src="/dc-consent.js" data-dc-consent></script>
+<script src="/enquiry-attribution.js" data-enquiry-attribution></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>The Quote Chaser | Develop Coaching</title>
+<meta name="description" content="Sent a quote and heard nothing? Answer a few quick questions and get the follow-up messages to send that client.">
+<link rel="canonical" href="https://develop-coaching.com/quote-chaser/">
+
+<!-- Google tag (consent-gated, same pattern as /vsl/) -->
+<script type="text/plain" data-dc-category="analytics" async src="https://www.googletagmanager.com/gtag/js?id=G-PXT2VCVFLW"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-PXT2VCVFLW');
+</script>
+
+<!-- Meta Pixel 454680953864989 (same pattern as /vsl/).
+     On load: PageView + ViewContent.
+     Lead: only when the sign-up is saved AND turnover is £750k or more.
+     Under £750k fires the custom event QuoteChaserUnder750k instead. -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '454680953864989');
+fbq('track', 'PageView');
+fbq('track', 'ViewContent', {content_name: 'Quote Chaser'});
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f7f7; --surface:#ffffff; --ink:#1a1a1a; --muted:#6a6a6c;
+  --border:#e5e5e5; --gold:#face35; --gold-dark:#b58900; --gold-light:#ffe88a; --radius:18px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased}
+.app{max-width:680px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding:0 16px}
+header{padding:22px 0 14px;border-bottom:4px solid var(--gold)}
+.eyebrow{font:700 12px/1 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-dark)}
+h1{font:900 clamp(26px,6vw,36px)/1.05 Archivo,sans-serif;margin:8px 0 6px;letter-spacing:-.01em}
+header p{margin:0;color:var(--muted);font-size:15px}
+.chat{flex:1;padding:20px 0 12px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:88%;padding:12px 15px;border-radius:16px;font-size:16px;white-space:pre-wrap;overflow-wrap:anywhere;animation:in .25s ease both}
+.bot{background:var(--surface);border:1px solid var(--border);border-bottom-left-radius:4px;align-self:flex-start}
+.me{background:var(--ink);color:#fff;border-bottom-right-radius:4px;align-self:flex-end}
+.hint{display:block;color:var(--muted);font-size:13.5px;margin-top:4px}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.msg,.card,.next{animation:none}}
+.composer{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 18%);padding:14px 0 18px}
+.row{display:flex;gap:8px;align-items:stretch}
+.field{flex:1;display:flex;align-items:center;background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:0 14px}
+.field:focus-within{border-color:var(--ink)}
+.suffix{color:var(--muted);font-weight:600}
+.field input{flex:1;border:0;outline:0;background:transparent;font:500 16px Inter,sans-serif;color:var(--ink);padding:14px 6px;min-width:0}
+.btn{font:800 15px Archivo,sans-serif;letter-spacing:.02em;border:0;border-radius:14px;padding:0 20px;min-height:50px;background:var(--gold);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.btn:hover{background:var(--gold-light)}
+.btn.dark{background:var(--ink);color:#fff}
+.btn.dark:hover{background:#333}
+.btn.line{background:transparent;border:1.5px solid var(--ink)}
+.btn.wide{width:100%}
+.err{color:#b3261e;font-size:13.5px;margin:6px 4px 0;min-height:18px}
+.card{align-self:stretch;background:var(--surface);border:1px solid var(--border);border-top:4px solid var(--gold);border-radius:var(--radius);padding:20px;animation:in .3s ease both}
+.card h2{font:800 20px/1.2 Archivo,sans-serif;margin:0 0 6px}
+.card p.sub{margin:0 0 14px;color:var(--muted);font-size:15px}
+.gate label{display:block;font:600 14px Inter,sans-serif;margin:12px 0 5px}
+.gate input[type=text],.gate input[type=email],.gate input[type=tel],.gate select{width:100%;font:500 16px Inter,sans-serif;color:var(--ink);background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:13px 12px}
+.gate input:focus,.gate select:focus{outline:0;border-color:var(--ink)}
+.gate label.consent{display:flex;gap:10px;align-items:flex-start;margin:16px 0 4px;font:400 13.5px/1.45 Inter,sans-serif;color:var(--ink)}
+.consent input{margin-top:3px;width:18px;height:18px;flex:none}
+.tag{display:inline-block;font:700 11.5px/1 Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;background:var(--gold);padding:6px 9px;border-radius:6px;margin-bottom:8px}
+.tag.grey{background:#ececec;color:var(--muted)}
+.letter{margin-top:10px;background:var(--bg);border:1px dashed #c9c9c9;border-radius:12px;padding:14px;white-space:pre-wrap;font-size:16px;overflow-wrap:anywhere}
+.note{margin:10px 0 0;color:var(--muted);font-size:14px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.actions .btn{flex:1 1 150px}
+.step{padding:16px 0;border-top:1px solid var(--border)}
+.step:first-of-type{border-top:0;padding-top:4px}
+.why{margin-top:16px;padding:14px;background:var(--gold-light);border-radius:12px;font-size:15px}
+.next{align-self:stretch;background:var(--ink);color:#fff;border-radius:var(--radius);padding:22px 20px;animation:in .3s ease both}
+.next h2{font:800 21px/1.2 Archivo,sans-serif;margin:0 0 8px}
+.next p{margin:0 0 14px;color:#d6d6d6;font-size:15.5px}
+footer{padding:6px 0 22px;color:var(--muted);font-size:12.5px;text-align:center}
+footer a,.small a{color:inherit}
+.small{color:var(--muted);font-size:12.5px;margin:10px 0 0}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.btn[disabled]{opacity:.6;cursor:default}
+.btn.skip{background:transparent;border:1.5px solid var(--border);color:var(--muted);padding:0 14px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="eyebrow">Develop Coaching · Free tool</div>
+    <h1>The Quote Chaser</h1>
+    <p>Sent a quote and heard nothing? Answer a few quick questions and get the messages to send that client, starting today.</p>
+  </header>
+
+  <main class="chat" id="chat" aria-live="polite"></main>
+
+  <div class="composer" id="composer">
+    <form class="row" id="form" novalidate>
+      <label class="field">
+        <input id="input" autocomplete="off" aria-label="Your answer" maxlength="300">
+        <span class="suffix" id="suffix"></span>
+      </label>
+      <button class="btn skip" type="button" id="skip" hidden>Skip</button>
+      <button class="btn" type="submit">Next</button>
+    </form>
+    <div class="err" id="err" role="alert"></div>
+  </div>
+
+  <footer>Messages are a starting point. Read each one and make it sound like you before you send it.<br>
+  <a href="/privacy/">Privacy Policy</a> · <a href="#" class="cky-banner-element dc-cookie-settings">Cookie settings</a></footer>
+</div>
+
+<script>
+/* ---------- Settings ---------- */
+var API_URL = "/api/quote-chaser";
+// Must match TURNOVER_BANDS in /api/quote-chaser.js and the Flow Build field "Lead magnet turnover band".
+var TURNOVER_BANDS = ["Under £750k", "£750k to £1m", "£1m to £5m", "£5m+"];
+var NOT_QUALIFIED = "Under £750k";
+var CONSENT_TEXT = "I'm happy for Develop Coaching to contact me about my enquiry by email, phone, SMS or WhatsApp, including calls using an AI voice assistant. I can opt out at any time.";
+var SHOW_GREG_EXAMPLE = true;   // Greg's £200k slide example. Needs his OK before the page is advertised.
+var NEXT_STEP = {               // Hidden until url is set. Greg to pick the video.
+  heading: "That's one quote chased.",
+  body: "",
+  button: "Watch the video",
+  url: ""
+};
+
+/* ---------- Questions ---------- */
+var steps = [
+  { key:"client", q:"What's the client's first name?", max:40,
+    check:function(v){ return /^[A-Za-z\u00C0-\u024F][A-Za-z\u00C0-\u024F'-]{0,19}( [A-Za-z\u00C0-\u024F][A-Za-z\u00C0-\u024F'-]{0,19})?$/.test(v) || "Just their first name, letters only."; } },
+  { key:"job", q:"What's the job?", max:60,
+    hint:"A couple of words, how you'd say it to them. For example: extension, loft conversion, new kitchen.",
+    clean:function(v){ return v.replace(/^(the|a|an|my|their|your)\s+/i, "").replace(/[.\s]+$/, ""); },
+    check:function(v){ return (v.length >= 3 && /^[A-Za-z0-9\u00C0-\u024F][A-Za-z0-9\u00C0-\u024F '&,-]*$/.test(v) && !/\d{3,}/.test(v)) || "A couple of plain words, like: loft conversion."; } },
+  { key:"days", number:true, suffix:"days ago",
+    q:"How many days ago did the quote go out?",
+    hint:"A rough number is fine.",
+    check:function(v){ return (Number.isInteger(v) && v >= 0 && v <= 730) || "Enter a whole number of days."; } },
+  { key:"notes", optional:true, max:300,
+    q:"Anything worth knowing about this one?",
+    hint:"Optional. For example: they said the price was a stretch, they're waiting on planning, they're getting other quotes. Tap Skip if not.",
+    check:function(){ return true; } },
+  { key:"me", q:"And what's your first name?", max:40,
+    check:function(v){ return /^[A-Za-z\u00C0-\u024F][A-Za-z\u00C0-\u024F'-]{0,19}( [A-Za-z\u00C0-\u024F][A-Za-z\u00C0-\u024F'-]{0,19})?$/.test(v) || "Just your first name, letters only."; } }
+];
+
+var $ = function(id){ return document.getElementById(id); };
+var chat = $("chat"), form = $("form"), input = $("input"), err = $("err"), skip = $("skip");
+var a = {}, i = -1, lead = null, started = false;
+
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+function fmtDate(d){ return d.toLocaleDateString("en-GB", {weekday:"short", day:"numeric", month:"short"}); }
+function addDays(n){ var d = new Date(); d.setDate(d.getDate() + n);
+  if (d.getDay() === 6) d.setDate(d.getDate() + 2);   // Saturday moves to Monday
+  if (d.getDay() === 0) d.setDate(d.getDate() + 1);   // Sunday moves to Monday
+  return d; }
+
+function say(text, who, hint){
+  var d = document.createElement("div");
+  d.className = "msg " + who;
+  d.textContent = text;
+  if (hint){ var h = document.createElement("span"); h.className = "hint"; h.textContent = hint; d.appendChild(h); }
+  chat.appendChild(d);
+  d.scrollIntoView({block:"end", behavior:"smooth"});
+  return d;
+}
+
+function ask(){
+  i++;
+  var s = steps[i];
+  if (!s) return lead ? send() : gate();
+  say(s.q, "bot", s.hint);
+  err.textContent = "";
+  $("suffix").textContent = s.suffix || "";
+  skip.hidden = !s.optional;
+  input.value = "";
+  input.maxLength = s.max || 6;
+  input.inputMode = s.number ? "numeric" : "text";
+  input.focus({preventScroll:true});
+}
+
+function answer(raw, skipped){
+  var s = steps[i];
+  if (!s) return;
+  var v = String(raw).trim();
+  if (s.optional && (skipped || v === "")){ a[s.key] = ""; say("Skip", "me"); return ask(); }
+  if (s.number){
+    if (v === "" || isNaN(Number(v))){ err.textContent = "Enter a number."; return; }
+    v = Number(v);
+  }
+  if (s.clean) v = s.clean(v);
+  var ok = s.check(v);
+  if (ok !== true){ err.textContent = ok; return; }
+  a[s.key] = v;
+  say(s.number ? v + " " + s.suffix : v, "me");
+  if (!started){ started = true;
+    if (window.gtag) gtag("event", "quote_chaser_start");
+    if (window.fbq) fbq("trackCustom", "QuoteChaserStart"); }
+  ask();
+}
+form.addEventListener("submit", function(e){ e.preventDefault(); answer(input.value); });
+skip.addEventListener("click", function(){ answer("", true); });
+
+/* ---------- Sign-up step ---------- */
+function gate(){
+  $("composer").style.display = "none";
+  say("Got it. Last step, then I'll write your messages for " + a.client + ".", "bot");
+  var g = document.createElement("section");
+  g.className = "card gate";
+  g.id = "gateCard";
+  g.innerHTML =
+    '<h2>Get your messages</h2>' +
+    '<p class="sub">Tell us who you are and you\'ll see them on the next screen.</p>' +
+    '<form id="gateForm" novalidate>' +
+      '<label for="g_turnover">Your yearly turnover</label>' +
+      '<select id="g_turnover" required><option value="">Choose one</option>' +
+        TURNOVER_BANDS.map(function(b){ return "<option>" + esc(b) + "</option>"; }).join("") + '</select>' +
+      '<label for="g_name">Full name</label>' +
+      '<input id="g_name" type="text" autocomplete="name" maxlength="80" required>' +
+      '<label for="g_email">Email</label>' +
+      '<input id="g_email" type="email" autocomplete="email" inputmode="email" maxlength="120" required>' +
+      '<label for="g_phone">Mobile number</label>' +
+      '<input id="g_phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" required>' +
+      '<div class="hp" aria-hidden="true"><label for="g_ref">Leave this empty</label><input id="g_ref" name="qc-ref-code" type="text" tabindex="-1" autocomplete="off"></div>' +
+      '<label class="consent"><input id="g_consent" type="checkbox"><span>' + esc(CONSENT_TEXT) + '</span></label>' +
+      '<div class="err" id="gateErr" role="alert"></div>' +
+      '<button class="btn wide" type="submit" id="gateBtn">Show my messages</button>' +
+      '<p class="small">We use your details to contact you about your enquiry. Some of your details are shared with Meta. See our <a href="/privacy/">Privacy Policy</a>.</p>' +
+    '</form>';
+  chat.appendChild(g);
+  g.scrollIntoView({block:"start", behavior:"smooth"});
+
+  $("gateForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var l = {
+      turnover: $("g_turnover").value,
+      name: $("g_name").value.trim(),
+      email: $("g_email").value.trim(),
+      phone: $("g_phone").value.trim(),
+      consent: $("g_consent").checked
+    };
+    var ge = $("gateErr");
+    if (!l.turnover) return ge.textContent = "Choose your turnover.";
+    if (!/^[A-Za-z\u00C0-\u024F][A-Za-z\u00C0-\u024F '-]+$/.test(l.name)) return ge.textContent = "Enter your name, letters only.";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(l.email)) return ge.textContent = "Enter a valid email address.";
+    if (l.phone.replace(/\D/g, "").length < 10) return ge.textContent = "Enter a UK mobile number, starting 07.";
+    if (!l.consent) return ge.textContent = "Please tick the box to continue.";
+    ge.textContent = "";
+    send(l, $("g_ref").value);
+  });
+}
+
+/* ---------- Ask the server for the plan ---------- */
+var busy = false, savedOnce = false, GENERIC = "That didn't go through. Check your connection and try again.";
+function send(newLead, trap){
+  if (busy) return;
+  busy = true;
+  var useLead = newLead || lead;
+  var eventId = "qc-" + Date.now() + "-" + Math.random().toString(36).slice(2, 10);
+  var btn = $("gateBtn"), ge = $("gateErr");
+  if (btn){ btn.disabled = true; btn.textContent = "Writing your messages..."; }
+  var wait = newLead ? null : say("Writing your messages for " + a.client + "...", "bot");
+  if (!newLead) $("composer").style.display = "none";
+
+  var ctrl = window.AbortController ? new AbortController() : null;
+  var timer = setTimeout(function(){ if (ctrl) ctrl.abort(); }, 35000);
+  fetch(API_URL, {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    signal: ctrl ? ctrl.signal : undefined,
+    body: JSON.stringify({
+      client: a.client, job: a.job, days: a.days, notes: a.notes || "", me: a.me,
+      lead: useLead, repeat: savedOnce, ref_code: trap || "", event_id: eventId,
+      attribution: window.dcAttribution ? window.dcAttribution.params() : {}
+    })
+  }).then(function(r){ return r.json().then(function(j){ return {ok: r.ok, j: j}; }, function(){ return {ok: false, j: null}; }); })
+    .then(function(res){
+      if (!res.ok || !res.j || !Array.isArray(res.j.plan) || res.j.plan.length !== 3){
+        var er = new Error("server"); er.shown = (res.j && typeof res.j.error === "string") ? res.j.error : ""; er.field = res.j && res.j.field; throw er;
+      }
+      lead = useLead;
+      if (res.j.saved && !savedOnce){ savedOnce = true; track(useLead, eventId); }
+      var card = $("gateCard"); if (card) card.remove();
+      if (wait) wait.remove();
+      finish(res.j);
+    })
+    .catch(function(e){
+      // Only words the server chose are shown. Browser error text never is.
+      var msg = (e && e.shown) || GENERIC;
+      var chatField = e && /^(client|job|days|me)$/.test(e.field || "");
+      if (btn){ btn.disabled = false; btn.textContent = "Show my messages"; }
+      if (ge && !chatField) ge.textContent = msg;
+      else {
+        var card = $("gateCard"); if (card) card.remove();
+        if (wait) wait.remove();
+        say(msg, "bot");
+        if (chatField) againButton(); else retryButton();
+      }
+    })
+    .then(function(){ clearTimeout(timer); busy = false; });
+}
+
+function againButton(){
+  var b = document.createElement("button");
+  b.className = "btn"; b.type = "button"; b.textContent = "Start again";
+  b.onclick = function(){ b.remove(); start(true); };
+  chat.appendChild(b);
+}
+
+function retryButton(){
+  var b = document.createElement("button");
+  b.className = "btn"; b.type = "button"; b.textContent = "Try again";
+  b.onclick = function(){ b.remove(); send(); };
+  chat.appendChild(b);
+}
+
+// Called once, and only for a lead that actually reached the CRM.
+function track(l, eventId){
+  var notQualified = l.turnover === NOT_QUALIFIED;
+  if (window.fbq){
+    if (notQualified) fbq("trackCustom", "QuoteChaserUnder750k");
+    else fbq("track", "Lead", {content_name: "Quote Chaser"}, {eventID: eventId});
+  }
+  if (window.gtag) gtag("event", "event_button_click", {button_name: notQualified ? "quote_chaser_under_750k" : "quote_chaser_lead"});
+  if (window.dcAttribution) window.dcAttribution.lead({form_id: "quote-chaser", form_name: "Quote Chaser", lead_type: notQualified ? "tool_not_qualified" : "tool"});
+}
+
+/* ---------- Show the plan ---------- */
+function finish(res){
+  var p = res.plan.slice(0, 3).map(function(m){
+    var off = Math.max(0, Math.min(400, parseInt(m.off, 10) || 0));
+    return { name: String(m.name || ""), text: String(m.text || ""), note: String(m.note || ""),
+             when: off === 0 ? "Send today" : "If no reply, send " + fmtDate(addDays(off)) };
+  });
+  var r = document.createElement("section");
+  r.className = "card";
+  r.innerHTML = '<h2>Your follow-up for ' + esc(a.client) + '</h2>' +
+    '<p class="sub">The quote went out ' + (a.days === 0 ? 'today' : a.days + ' day' + (a.days === 1 ? '' : 's') + ' ago') + '. Here\'s what to send and when. Stop as soon as they reply.</p>' +
+    p.map(function(m, k){ return '' +
+    '<div class="step">' +
+      '<span class="tag ' + (k ? 'grey' : '') + '">' + esc(m.when) + '</span>' +
+      '<div style="font:700 16px Archivo,sans-serif">' + esc(m.name) + '</div>' +
+      '<div class="letter" data-msg="' + k + '"></div>' +
+      '<p class="note">' + esc(m.note) + '</p>' +
+      '<div class="actions">' +
+        '<button class="btn ' + (k ? 'line' : '') + '" data-copy="' + k + '" type="button">Copy message</button>' +
+        (k === 0 ? '<a class="btn dark" data-wa target="_blank" rel="noopener">Send on WhatsApp</a>' : '') +
+      '</div>' +
+    '</div>'; }).join("") +
+    (SHOW_GREG_EXAMPLE ? '<div class="why"><strong>Quiet is not no.</strong> Say you price 32 jobs a year at £200,000 each. 8 sign, 12 say no and 12 go quiet. Win back just 2 of the quiet ones and that\'s £400,000 more work, from quotes you\'ve already priced.</div>' : '') +
+    '<div class="actions" style="margin-top:16px"><button class="btn line" data-again type="button">Chase another quote</button></div>';
+  chat.appendChild(r);
+  p.forEach(function(m, k){ r.querySelector('[data-msg="' + k + '"]').textContent = m.text; });
+  r.querySelector("[data-wa]").href = "https://wa.me/?text=" + encodeURIComponent(p[0].text);
+  Array.prototype.forEach.call(r.querySelectorAll("[data-copy]"), function(b){ b.onclick = function(){
+    var t = p[+b.dataset.copy].text;
+    var done = function(){ b.textContent = "Copied"; setTimeout(function(){ b.textContent = "Copy message"; }, 1800); };
+    var old = function(){ var x = document.createElement("textarea"); x.value = t; document.body.appendChild(x); x.select(); document.execCommand("copy"); x.remove(); done(); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, old); else old();
+    if (window.gtag) gtag("event", "quote_chaser_copy", {message: +b.dataset.copy + 1});
+  }; });
+  r.querySelector("[data-again]").onclick = function(){ this.disabled = true; start(true); };
+
+  if (NEXT_STEP.url){
+    var n = document.createElement("section");
+    n.className = "next";
+    n.innerHTML = '<h2>' + esc(NEXT_STEP.heading) + '</h2><p>' + esc(NEXT_STEP.body) + '</p><a class="btn" href="' + esc(NEXT_STEP.url) + '">' + esc(NEXT_STEP.button) + '</a>';
+    chat.appendChild(n);
+  }
+  r.scrollIntoView({block:"start", behavior:"smooth"});
+}
+
+function start(again){
+  var keepName = again && a.me;
+  a = keepName ? {me: a.me} : {}; i = -1;
+  if (!again) chat.innerHTML = "";
+  $("composer").style.display = "";
+  say(again ? "Next one. Same questions." : "Let's get that quote chased. A few quick questions, takes about a minute.", "bot");
+  ask();
+}
+// Second time round we already know the builder's name, so that question is skipped.
+var _ask = ask;
+ask = function(){ if (steps[i + 1] && steps[i + 1].key === "me" && a.me){ i++; } return _ask(); };
+start(false);
+</script>
+</body>
+</html>
