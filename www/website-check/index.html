@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<script src="/dc-consent.js" data-dc-consent></script>
+<script src="/enquiry-attribution.js" data-enquiry-attribution></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>The Website Check | Develop Coaching</title>
+<meta name="description" content="See your website the way a client with a big job sees it, with the top three fixes. About 60 seconds, no sign-up.">
+<link rel="canonical" href="https://develop-coaching.com/website-check/">
+
+<!-- Google tag (consent-gated, same pattern as /vsl/) -->
+<script type="text/plain" data-dc-category="analytics" async src="https://www.googletagmanager.com/gtag/js?id=G-PXT2VCVFLW"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-PXT2VCVFLW');
+</script>
+
+<!-- Meta Pixel 454680953864989 (same pattern as /vsl/).
+     On load: PageView + ViewContent.
+     Lead: only when the sign-up is saved AND turnover is £750k or more.
+     Under £750k fires the custom event WebsiteCheckUnder750k instead.
+     The free result fires the custom event WebsiteCheckResult. -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '454680953864989');
+fbq('track', 'PageView');
+fbq('track', 'ViewContent', {content_name: 'Website Check'});
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f7f7; --surface:#ffffff; --ink:#1a1a1a; --muted:#6a6a6c;
+  --border:#e5e5e5; --gold:#face35; --gold-dark:#b58900; --gold-light:#ffe88a; --radius:18px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased}
+.app{max-width:680px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding:0 16px}
+header{padding:22px 0 14px;border-bottom:4px solid var(--gold)}
+.eyebrow{font:700 12px/1 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-dark)}
+h1{font:900 clamp(26px,6vw,36px)/1.05 Archivo,sans-serif;margin:8px 0 6px;letter-spacing:-.01em}
+header p{margin:0;color:var(--muted);font-size:15px}
+.chat{flex:1;padding:20px 0 12px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:88%;padding:12px 15px;border-radius:16px;font-size:16px;white-space:pre-wrap;overflow-wrap:anywhere;animation:in .25s ease both}
+.bot{background:var(--surface);border:1px solid var(--border);border-bottom-left-radius:4px;align-self:flex-start}
+.me{background:var(--ink);color:#fff;border-bottom-right-radius:4px;align-self:flex-end}
+.hint{display:block;color:var(--muted);font-size:13.5px;margin-top:4px}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.msg,.card,.next{animation:none}}
+.composer{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 18%);padding:14px 0 18px}
+.row{display:flex;gap:8px;align-items:stretch}
+.field{flex:1;display:flex;align-items:center;background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:0 14px}
+.field:focus-within{border-color:var(--ink)}
+.suffix{color:var(--muted);font-weight:600}
+.field input{flex:1;border:0;outline:0;background:transparent;font:500 16px Inter,sans-serif;color:var(--ink);padding:14px 6px;min-width:0}
+.btn{font:800 15px Archivo,sans-serif;letter-spacing:.02em;border:0;border-radius:14px;padding:0 20px;min-height:50px;background:var(--gold);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.btn:hover{background:var(--gold-light)}
+.btn.dark{background:var(--ink);color:#fff}
+.btn.dark:hover{background:#333}
+.btn.line{background:transparent;border:1.5px solid var(--ink)}
+.btn.wide{width:100%}
+.err{color:#b3261e;font-size:13.5px;margin:6px 4px 0;min-height:18px}
+.card{align-self:stretch;background:var(--surface);border:1px solid var(--border);border-top:4px solid var(--gold);border-radius:var(--radius);padding:20px;animation:in .3s ease both}
+.card h2{font:800 20px/1.2 Archivo,sans-serif;margin:0 0 6px}
+.card p.sub{margin:0 0 14px;color:var(--muted);font-size:15px}
+.gate label{display:block;font:600 14px Inter,sans-serif;margin:12px 0 5px}
+.gate input[type=text],.gate input[type=email],.gate input[type=tel],.gate select{width:100%;font:500 16px Inter,sans-serif;color:var(--ink);background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:13px 12px}
+.gate input:focus,.gate select:focus{outline:0;border-color:var(--ink)}
+.gate label.consent{display:flex;gap:10px;align-items:flex-start;margin:16px 0 4px;font:400 13.5px/1.45 Inter,sans-serif;color:var(--ink)}
+.consent input{margin-top:3px;width:18px;height:18px;flex:none}
+.tag{display:inline-block;font:700 11.5px/1 Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;background:var(--gold);padding:6px 9px;border-radius:6px;margin-bottom:8px}
+.tag.grey{background:#ececec;color:var(--muted)}
+.letter{margin-top:10px;background:var(--bg);border:1px dashed #c9c9c9;border-radius:12px;padding:14px;white-space:pre-wrap;font-size:16px;overflow-wrap:anywhere}
+.note{margin:10px 0 0;color:var(--muted);font-size:14px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.actions .btn{flex:1 1 150px}
+.step{padding:16px 0;border-top:1px solid var(--border)}
+.step:first-of-type{border-top:0;padding-top:4px}
+.why{margin-top:16px;padding:14px;background:var(--gold-light);border-radius:12px;font-size:15px}
+.next{align-self:stretch;background:var(--ink);color:#fff;border-radius:var(--radius);padding:22px 20px;animation:in .3s ease both}
+.next h2{font:800 21px/1.2 Archivo,sans-serif;margin:0 0 8px}
+.next p{margin:0 0 14px;color:#d6d6d6;font-size:15.5px}
+footer{padding:6px 0 22px;color:var(--muted);font-size:12.5px;text-align:center}
+footer a,.small a{color:inherit}
+.small{color:var(--muted);font-size:12.5px;margin:10px 0 0}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.btn[disabled]{opacity:.6;cursor:default}
+.btn.skip{background:transparent;border:1.5px solid var(--border);color:var(--muted);padding:0 14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;animation:in .25s ease both}
+.chip{font:600 15px Inter,sans-serif;color:var(--ink);background:var(--surface);border:1.5px solid var(--ink);border-radius:999px;padding:10px 16px;cursor:pointer;min-height:44px}
+.chip:hover{background:var(--gold-light)}
+.chip.gold{background:var(--gold);border-color:var(--gold)}
+.badge{float:right;font:700 11.5px/1 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:6px 9px;border-radius:6px;margin:0 0 6px 10px}
+.badge.ok{background:#dff3e3;color:#17602a}
+.badge.no{background:#fbe3e1;color:#9a1c14}
+.badge.grey{background:#ececec;color:var(--muted)}
+.seen{margin:8px 0 0;font-size:15.5px}
+.note.dark{color:var(--ink);font-size:15.5px}
+.num{float:left;width:30px;height:30px;border-radius:50%;background:var(--gold);font:800 15px/30px Archivo,sans-serif;text-align:center;margin:-3px 10px 0 0}
+.step{clear:both}
+.group{font:700 12px/1 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-dark);margin:18px 0 8px}
+.tick{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--border);font-size:15px}
+.tick input{margin-top:3px;width:20px;height:20px;flex:none}
+ul.plain{margin:0;padding-left:20px}
+ul.plain li{margin:4px 0}
+.gate #codeForm input{width:100%;font:700 22px Inter,sans-serif;letter-spacing:.3em;text-align:center;border:1.5px solid var(--border);border-radius:12px;padding:13px 12px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="eyebrow">Develop Coaching · Free tool</div>
+    <h1>The Website Check</h1>
+    <p>On £100,000 to £1 million jobs, your client will look you up before they ever ring you. See your website the way they do. About 60 seconds, no sign-up.</p>
+  </header>
+
+  <main class="chat" id="chat" aria-live="polite"></main>
+
+  <div class="composer" id="composer">
+    <form class="row" id="form" novalidate>
+      <label class="field">
+        <input id="input" autocomplete="url" inputmode="url" autocapitalize="none" spellcheck="false" aria-label="Your website address" placeholder="yourbuild.co.uk" maxlength="200">
+      </label>
+      <button class="btn" type="submit">Check it</button>
+    </form>
+    <div class="err" id="err" role="alert"></div>
+  </div>
+
+  <footer>We read your public home page and up to two pages it links to. Nothing is saved unless you sign up.<br>
+  <a href="/privacy/">Privacy Policy</a> · <a href="#" class="cky-banner-element dc-cookie-settings">Cookie settings</a></footer>
+</div>
+
+<script>
+/* ---------- Settings ---------- */
+var API_URL = "/api/website-check";
+var TURNOVER_BANDS = ["Under £750k", "£750k to £1m", "£1m to £5m", "£5m+"];
+var NOT_QUALIFIED = "Under £750k";
+var JOB_SIZES = ["Under £100k", "£100k to £250k", "£250k to £500k", "£500k to £1m", "Over £1m"];
+var WORK_TYPES = ["Extensions", "Refurbishments", "New builds", "Loft conversions", "Commercial", "A mix"];
+// DRAFT. Greg asked for the old line (WhatsApp and AI voice assistant) to be replaced. Needs his OK before go-live.
+var CONSENT_TEXT = "I'm happy for Develop Coaching to contact me about my website check by email, phone and text. I can opt out at any time.";
+var NEXT_STEP = {   // Wording needs Greg's OK.
+  qualified: { heading: "Want a site that wins the jobs you want?", body: "Book a free 15-minute Scale Session. We'll look at where your enquiries come from now and what's stopping the bigger jobs.", button: "Book a Scale Session", url: "/vsl/book/" },
+  other: { heading: "Next: attract the clients you want", body: "Watch Greg's free training, The Client Magnet. The first two minutes cover who your website should be talking to.", button: "Watch the free training", url: "/the-client-magnet/" }
+};
+var OTHER_TOOLS = [   // Each result links to the other free tools. Add "Why You Lost It" here when it is built.
+  { line: "Got a quote that's gone quiet?", name: "Quote Chaser", url: "/quote-chaser/" }
+];
+var STATUS = { in_place: ["In place", "ok"], missing: ["Missing", "no"], check: ["Check this", "grey"] };
+
+// A made-up builder, so people can see a check before they give anything real.
+var SAMPLE = {
+  site: "janddconstruction.co.uk", size: "£500k to £1m", work: "Extensions",
+  headline: "Welcome to J&D Construction, a family-run firm established in 1998",
+  headline_note: "It doesn't say what you build, where, or your promise. A client with a £500k job can't tell in five seconds if you're the right builder.",
+  items: [
+    { key: "promise", name: "Your promise in the headline", want: "What you build, where, and your promise.", status: "missing", seen: "The headline is about the firm and the year it started. No promise, no town, no kind of build." },
+    { key: "brand", name: "One clear brand", want: "Logo, colours and fonts that match your vans and your quote.", status: "check", seen: "We found your logo. We can't judge colours and fonts from here, so hold your site next to your van and your quote. Do they match?" },
+    { key: "projects", name: "Recent projects, real photos", want: "Your biggest, best jobs, with your own photos.", status: "missing", seen: "The first three projects a client sees are a patio, a garden wall and a bathroom. None of them looks like a £500k job." },
+    { key: "button", name: "A clear enquiry button", want: "One \"Get a quote\" button, top and bottom.", status: "missing", seen: "There's a \"Contact\" link in the menu, but no enquiry button at the top or the bottom of the page." }
+  ],
+  in_place: 0,
+  fixes: [
+    { id: "lead_big", title: "Lead with your biggest, best projects. Drop the small ones.", seen: "Your two-storey extension in Harpenden is on page two of the gallery. The patio and the garden wall are first.", why: "Look like the company that wins the work you want. A home page full of patios and small repairs tells a client with a £500k to £1m job that you're the wrong size." },
+    { id: "client_hero", title: "Make your client the hero, not you.", seen: "The page opens with \"Welcome to J&D Construction, a family-run firm established in 1998\".", why: "Most builders' websites open with \"We are a family-run firm established in...\". Nobody cares yet. Your client cares about their build, their budget and whether they can trust a builder. Open with what you build, where, and your promise." },
+    { id: "button", title: "Put a clear enquiry button at the top and the bottom.", seen: "The only way to get in touch is a \"Contact\" link in the menu.", why: "On £100,000 to £1 million jobs, your client will look you up before they ever ring you. Make the next step obvious: one \"Get a quote\" button, top and bottom of the page." }
+  ],
+  new_headline: "Extensions and full refurbishments across Harpenden and St Albans. [your promise]",
+  pages_read: 3
+};
+
+var $ = function(id){ return document.getElementById(id); };
+var chat = $("chat"), form = $("form"), input = $("input"), err = $("err");
+var a = {}, result = null, lead = null, token = "", busy = false, savedOnce = false;
+var GENERIC = "That didn't go through. Check your connection and try again.";
+
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+function el(tag, cls, html){ var d = document.createElement(tag); if (cls) d.className = cls; if (html != null) d.innerHTML = html; return d; }
+function say(text, who){
+  var d = el("div", "msg " + (who || "bot")); d.textContent = text;
+  chat.appendChild(d); d.scrollIntoView({block:"end", behavior:"smooth"}); return d;
+}
+function add(node){ chat.appendChild(node); node.scrollIntoView({block:"start", behavior:"smooth"}); return node; }
+function jobPhrase(size){ return size === "Under £100k" ? "a job under £100k" : size === "Over £1m" ? "a job over £1m" : "a " + size + " job"; }
+function jobsPhrase(size){ return size === "Under £100k" ? "jobs under £100k" : size === "Over £1m" ? "jobs over £1m" : size + " jobs"; }
+function copyText(t, b, label){
+  var done = function(){ b.textContent = "Copied"; setTimeout(function(){ b.textContent = label; }, 1800); };
+  var old = function(){ var x = document.createElement("textarea"); x.value = t; document.body.appendChild(x); x.select(); document.execCommand("copy"); x.remove(); done(); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, old); else old();
+}
+function chips(list, onPick){
+  var row = el("div", "chips");
+  list.forEach(function(label){
+    var b = el("button", "chip"); b.type = "button"; b.textContent = label;
+    b.addEventListener("click", function(){ row.remove(); onPick(label); });
+    row.appendChild(b);
+  });
+  return add(row);
+}
+
+/* ---------- The questions ---------- */
+function start(){
+  a = {}; result = null; token = "";
+  $("composer").style.display = "";
+  input.value = ""; err.textContent = "";
+  say("What's your website address? I'll show you what a client with a big job sees when they look you up.");
+  var row = el("div", "chips", "");
+  var s = el("button", "chip gold"); s.type = "button"; s.textContent = "See a sample check first";
+  s.addEventListener("click", function(){ row.remove(); sample(); });
+  var n = el("button", "chip"); n.type = "button"; n.textContent = "I don't have a website";
+  n.addEventListener("click", function(){ row.remove(); noSite(); });
+  row.appendChild(s); row.appendChild(n); add(row);
+  a.row = row;
+  input.focus({preventScroll:true});
+}
+form.addEventListener("submit", function(e){
+  e.preventDefault();
+  if (busy) return;
+  var v = input.value.trim().replace(/\s/g, "");
+  if (!/^(https?:\/\/)?([a-z0-9-]+\.)+[a-z]{2,}(\/.*)?$/i.test(v)) { err.textContent = "Enter your website address, like yourbuild.co.uk"; return; }
+  err.textContent = "";
+  if (a.row) a.row.remove();
+  a.site = v;
+  say(v.replace(/^https?:\/\//i, "").replace(/\/.*$/, ""), "me");
+  $("composer").style.display = "none";
+  say("What size of job do you want more of?");
+  chips(JOB_SIZES, function(size){
+    a.size = size; say(size, "me");
+    say("And what kind of work?");
+    chips(WORK_TYPES, function(work){ a.work = work; say(work, "me"); check(); });
+  });
+});
+function sample(){
+  say("See a sample check first", "me");
+  $("composer").style.display = "none";
+  say("This is a made-up builder who wants £500k to £1m jobs. Yours will quote your own site.");
+  show(SAMPLE, "ai", true);
+}
+function noSite(){
+  say("I don't have a website", "me");
+  $("composer").style.display = "none";
+  say("No problem. This check only works on a website of your own, so I won't pretend to check a Facebook page.");
+  var c = el("section", "card");
+  c.innerHTML = '<h2>Two things you can do today</h2><p class="sub">A website you\'re proud of no longer costs £15,000. Until yours is up, these will win you work from the quotes you\'ve already sent.</p>' + toolsHtml();
+  add(c); againButton("I've got a website to check");
+}
+function toolsHtml(){
+  return OTHER_TOOLS.map(function(t){ return '<div class="step"><strong>' + esc(t.line) + '</strong><div class="actions"><a class="btn line" href="' + esc(t.url) + '">' + esc(t.name) + '</a></div></div>'; }).join("");
+}
+function againButton(label){
+  var b = el("button", "btn line wide"); b.type = "button"; b.textContent = label || "Check another website";
+  b.addEventListener("click", function(){ b.remove(); start(); });
+  add(b);
+}
+
+/* ---------- Ask the server to read the site ---------- */
+function post(body){
+  var ctrl = window.AbortController ? new AbortController() : null;
+  var timer = setTimeout(function(){ if (ctrl) ctrl.abort(); }, 110000);
+  return fetch(API_URL, { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body), signal: ctrl ? ctrl.signal : undefined })
+    .then(function(r){ clearTimeout(timer); return r; }, function(e){ clearTimeout(timer); throw e; });
+}
+function fail(r){
+  return r.json().catch(function(){ return {}; }).then(function(j){
+    var er = new Error("server"); er.shown = (j && typeof j.error === "string") ? j.error : ""; er.field = j && j.field; throw er;
+  });
+}
+function check(){
+  if (busy) return; busy = true;
+  var wait = say("Reading your site...");
+  var onLine = function(o){
+    if (!o || typeof o !== "object") return;
+    if (o.stage === "read" && o.read) {
+      wait.textContent = "Found " + o.read.site + ".";
+      if (o.read.headline) say("Your headline says: \"" + o.read.headline + "\"");
+      say("Read " + o.read.pages + (o.read.pages === 1 ? " page" : " pages") + " and counted " + o.read.pictures + " pictures on your home page. Now looking at it as a client with " + jobPhrase(a.size) + "...");
+    }
+    if (o.stage === "result" && o.result) { if (o.result.self_check) { wait.remove(); selfCheck(o.result); } else show(o.result, o.mode, false); }
+  };
+  post({ action: "check", site: a.site, size: a.size, work: a.work, ref_code: "" }).then(function(r){
+    if (!r.ok) return fail(r);
+    var feed = function(text){ text.split("\n").forEach(function(l){ if (l.trim()) { try { onLine(JSON.parse(l)); } catch (e) {} } }); };
+    if (!r.body || !r.body.getReader || !window.TextDecoder) return r.text().then(feed);
+    var reader = r.body.getReader(), dec = new TextDecoder(), buf = "";
+    var pump = function(){
+      return reader.read().then(function(x){
+        buf += dec.decode(x.value || new Uint8Array(), {stream: !x.done});
+        var i; while ((i = buf.indexOf("\n")) >= 0) { feed(buf.slice(0, i)); buf = buf.slice(i + 1); }
+        if (x.done) { if (buf.trim()) feed(buf); return; }
+        return pump();
+      });
+    };
+    return pump();
+  }).then(function(){
+    busy = false;
+    if (!result && !a.self) { wait.remove(); say(GENERIC); againButton("Try again"); }
+  }).catch(function(e){
+    busy = false; wait.remove();
+    say((e && e.shown) || GENERIC);
+    againButton("Try again");
+  });
+}
+
+/* ---------- Could not read it: the builder checks it themselves ---------- */
+function selfCheck(r){
+  a.self = true;
+  say(r.why === "busy" ? "We've run a lot of checks from your connection in the last few minutes. Here's the same check to do by eye." : "I couldn't read that site from here. Some sites block visitors like me. Here's the same check to do by eye.");
+  var c = el("section", "card");
+  var rows = function(list){ return list.map(function(s){ return '<label class="tick"><input type="checkbox"><span><strong>' + esc(s.name) + '</strong><br>' + esc(s.want) + '</span></label>'; }).join(""); };
+  c.innerHTML = '<div class="tag">Check it yourself</div><h2>Open your home page on your phone</h2><p class="sub">Tick what a client would see in the first minute.</p>' +
+    '<div class="group">Done looks like</div>' + rows(r.items) +
+    '<div class="group">The home page that wins enquiries, in order</div>' + rows(r.sections) +
+    '<div class="why">Look like the company that wins the work you want. Lead with your biggest, best projects. Drop the small ones.</div>';
+  add(c);
+  var t = el("section", "card"); t.innerHTML = '<h2>More free tools</h2>' + toolsHtml(); add(t);
+  againButton();
+}
+
+/* ---------- The free result ---------- */
+function show(r, mode, isSample){
+  if (!isSample) { result = r; if (window.gtag) gtag("event", "event_button_click", {button_name: "website_check_result"}); if (window.fbq) fbq("trackCustom", "WebsiteCheckResult"); }
+  var c1 = el("section", "card");
+  c1.innerHTML = (isSample ? '<div class="tag grey">Sample · made-up builder</div>' : '<div class="tag">' + esc(r.site) + '</div>') +
+    '<h2>What a client with ' + esc(jobPhrase(r.size)) + ' sees</h2>' +
+    (r.headline ? '<p class="sub">Your headline says:</p><div class="letter">' + esc(r.headline) + '</div>' : '') +
+    '<p class="note dark">' + esc(r.headline_note) + '</p>' +
+    r.items.map(function(it){
+      var s = STATUS[it.status] || STATUS.check;
+      return '<div class="step"><span class="badge ' + s[1] + '">' + s[0] + '</span><strong>' + esc(it.name) + '</strong><p class="note">' + esc(it.want) + '</p><p class="seen">' + esc(it.seen) + '</p></div>';
+    }).join("");
+  add(c1);
+
+  var c2 = el("section", "card");
+  c2.innerHTML = '<div class="tag">Your top three fixes</div><h2>Do these first, in this order</h2>' +
+    r.fixes.map(function(f, i){
+      return '<div class="step"><div class="num">' + (i + 1) + '</div><strong>' + esc(f.title) + '</strong><p class="seen">' + esc(f.seen) + '</p><p class="note">' + esc(f.why) + '</p></div>';
+    }).join("") +
+    (mode === "basic" ? '<p class="small">This is our quick check. It found these by counting what is on the page.</p>' : '');
+  chat.appendChild(c2);
+
+  var c3 = el("section", "card");
+  c3.innerHTML = '<div class="tag">One fix done for you</div><h2>A headline that says what you build and where</h2>' +
+    '<div class="letter" id="newHeadline">' + esc(r.new_headline) + '</div>' +
+    '<p class="note">Built only from what is on your site. Add your own promise where it says [your promise]. We never write one for you.</p>' +
+    '<div class="actions"><button class="btn dark" type="button" id="copyHeadline">Copy headline</button></div>' +
+    '<p class="note dark" id="nudge" hidden>That\'s the headline. Want the other five sections written too? It\'s free, just below.</p>';
+  chat.appendChild(c3);
+  var ch = c3.querySelector("#copyHeadline");
+  ch.addEventListener("click", function(){ copyText(r.new_headline, ch, "Copy headline"); c3.querySelector("#nudge").hidden = false; });
+
+  if (isSample) {
+    say("That's a sample. Now see your own site the same way.");
+    againButton("Check my website");
+    return;
+  }
+  unlockCard(r);
+  var t = el("section", "card"); t.id = "toolsCard"; t.innerHTML = '<h2>More free tools</h2>' + toolsHtml(); chat.appendChild(t);
+}
+
+/* ---------- The unlock: your new home page, written ---------- */
+function unlockCard(r){
+  var g = el("section", "card gate"); g.id = "gateCard";
+  g.innerHTML =
+    '<div class="tag">Free</div><h2>Your new home page, written for the ' + esc(jobsPhrase(r.size)) + ' you want</h2>' +
+    '<p class="sub">Six sections built from your own site, plus the prompts to tidy your site photos and go live free. No card, nothing to pay.</p>' +
+    '<p class="note dark"><strong>We text you a code to unlock it, so use your real mobile.</strong></p>' +
+    '<form id="gateForm" novalidate>' +
+      '<label for="g_turnover">Your yearly turnover</label>' +
+      '<select id="g_turnover" required><option value="">Choose one</option>' + TURNOVER_BANDS.map(function(b){ return "<option>" + esc(b) + "</option>"; }).join("") + '</select>' +
+      '<label for="g_name">Full name</label><input id="g_name" type="text" autocomplete="name" maxlength="80" required>' +
+      '<label for="g_email">Email</label><input id="g_email" type="email" autocomplete="email" inputmode="email" maxlength="120" required>' +
+      '<label for="g_phone">Mobile number</label><input id="g_phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" required>' +
+      '<div class="hp" aria-hidden="true"><label for="g_ref">Leave this empty</label><input id="g_ref" name="wc-ref-code" type="text" tabindex="-1" autocomplete="off"></div>' +
+      '<label class="consent"><input id="g_consent" type="checkbox"><span>' + esc(CONSENT_TEXT) + '</span></label>' +
+      '<div class="err" id="gateErr" role="alert"></div>' +
+      '<button class="btn wide" type="submit" id="gateBtn">Text me my code</button>' +
+      '<p class="small">We use your details to contact you about your website check. Some of your details are shared with Meta. See our <a href="/privacy/">Privacy Policy</a>.</p>' +
+    '</form>' +
+    '<form id="codeForm" novalidate hidden>' +
+      '<label for="g_code">Enter the 6 digit code we texted you</label>' +
+      '<input id="g_code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>' +
+      '<div class="err" id="codeErr" role="alert"></div>' +
+      '<button class="btn wide" type="submit" id="codeBtn">Unlock my home page</button>' +
+      '<p class="small"><a href="#" id="resend">Wrong number, or no text? Go back</a></p>' +
+    '</form>';
+  chat.appendChild(g);
+
+  var gf = g.querySelector("#gateForm"), cf = g.querySelector("#codeForm"), ge = g.querySelector("#gateErr"), ce = g.querySelector("#codeErr");
+  var base = function(action){ return { action: action, site: a.site, size: a.size, work: a.work, lead: lead, ref_code: g.querySelector("#g_ref").value }; };
+  gf.addEventListener("submit", function(e){
+    e.preventDefault();
+    if (busy) return;
+    var l = { turnover: g.querySelector("#g_turnover").value, name: g.querySelector("#g_name").value.trim(), email: g.querySelector("#g_email").value.trim(), phone: g.querySelector("#g_phone").value.trim(), consent: g.querySelector("#g_consent").checked };
+    if (!l.turnover) return ge.textContent = "Choose your turnover.";
+    if (!/^[A-Za-zÀ-ɏ][A-Za-zÀ-ɏ '-]+$/.test(l.name)) return ge.textContent = "Enter your name, letters only.";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(l.email)) return ge.textContent = "Enter a valid email address.";
+    if (l.phone.replace(/\D/g, "").length < 10) return ge.textContent = "Enter a UK mobile number, starting 07. We text your code to it.";
+    if (!l.consent) return ge.textContent = "Please tick the box to continue.";
+    ge.textContent = ""; lead = l; busy = true;
+    var btn = g.querySelector("#gateBtn"); btn.disabled = true; btn.textContent = "Sending your code...";
+    post(base("send_code")).then(function(r){ return r.ok ? r.json() : fail(r); }).then(function(j){
+      busy = false; btn.disabled = false; btn.textContent = "Text me my code";
+      token = j.token || "";
+      gf.hidden = true; cf.hidden = false;
+      var code = g.querySelector("#g_code"); code.value = j.dev_code || ""; code.focus({preventScroll:true});
+    }).catch(function(e2){
+      busy = false; btn.disabled = false; btn.textContent = "Text me my code";
+      ge.textContent = (e2 && e2.shown) || GENERIC;
+    });
+  });
+  g.querySelector("#resend").addEventListener("click", function(e){ e.preventDefault(); cf.hidden = true; gf.hidden = false; ce.textContent = ""; });
+  cf.addEventListener("submit", function(e){
+    e.preventDefault();
+    if (busy) return;
+    var code = g.querySelector("#g_code").value.replace(/\D/g, "");
+    if (code.length !== 6) return ce.textContent = "Enter the 6 digit code from the text.";
+    ce.textContent = ""; busy = true;
+    var btn = g.querySelector("#codeBtn"); btn.disabled = true; btn.textContent = "Writing your home page...";
+    var eventId = "wc-" + Date.now() + "-" + Math.random().toString(36).slice(2, 10);
+    var body = base("unlock"); body.token = token; body.code = code; body.event_id = eventId; body.repeat = savedOnce;
+    body.in_place = result ? result.in_place : 0;
+    body.attribution = window.dcAttribution ? window.dcAttribution.params() : {};
+    post(body).then(function(r){ return r.ok ? r.json() : fail(r); }).then(function(j){
+      busy = false;
+      if (!j || !j.pack) throw new Error("empty");
+      if (j.saved === true && !savedOnce) { savedOnce = true; track(lead, eventId); }
+      g.remove(); pack(j.pack);
+    }).catch(function(e2){
+      busy = false; btn.disabled = false; btn.textContent = "Unlock my home page";
+      var msg = (e2 && e2.shown) || GENERIC;
+      if (e2 && e2.field && e2.field !== "code") { cf.hidden = true; gf.hidden = false; ge.textContent = msg; } else ce.textContent = msg;
+    });
+  });
+}
+function track(l, eventId){
+  var notQualified = l.turnover === NOT_QUALIFIED;
+  if (window.fbq){
+    if (notQualified) fbq("trackCustom", "WebsiteCheckUnder750k");
+    else fbq("track", "Lead", {content_name: "Website Check"}, {eventID: eventId});
+  }
+  if (window.gtag) gtag("event", "event_button_click", {button_name: notQualified ? "website_check_under_750k" : "website_check_lead"});
+  if (window.dcAttribution && window.dcAttribution.lead) window.dcAttribution.lead({form_id: "website-check", form_name: "Website Check", lead_type: notQualified ? "tool_not_qualified" : "tool"});
+}
+
+function pack(p){
+  say("Unlocked. Here's your new home page, in the order that wins enquiries.");
+  var texts = [];
+  var block = function(title, text, label){
+    texts.push(text);
+    return '<div class="step"><strong>' + esc(title) + '</strong><div class="letter">' + esc(text) + '</div><div class="actions"><button class="btn line" type="button" data-copy="' + (texts.length - 1) + '">' + esc(label || "Copy") + '</button></div></div>';
+  };
+  var c = el("section", "card");
+  c.innerHTML = '<div class="tag">' + esc(p.site) + '</div><h2>Your new home page, written</h2>' +
+    '<p class="sub">Your client is the hero. You are the guide who gets them there. Fill in anything in [square brackets] with your own facts, and check every claim is true before it goes live.</p>' +
+    p.sections.map(function(s, i){ return block((i + 1) + ". " + s.name, s.text); }).join("");
+  add(c);
+
+  if ((p.lead_with && p.lead_with.length) || (p.drop && p.drop.length)) {
+    var c2 = el("section", "card");
+    var ul = function(list){ return '<ul class="plain">' + list.map(function(x){ return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>"; };
+    c2.innerHTML = '<div class="tag">Your projects</div><h2>Lead with these, drop these</h2>' +
+      (p.lead_with.length ? '<div class="group">Lead with</div>' + ul(p.lead_with) : '') +
+      (p.drop.length ? '<div class="group">Drop from the home page</div>' + ul(p.drop) : '') +
+      '<div class="why">Look like the company that wins the work you want.</div>';
+    chat.appendChild(c2);
+  }
+  if (p.reviews && p.reviews.length) {
+    var c3 = el("section", "card");
+    c3.innerHTML = '<div class="tag">Why trust you</div><h2>Your reviews, word for word</h2><p class="sub">Lifted from your own site. Put them in section 3.</p>' +
+      p.reviews.map(function(x, i){ return block("Review " + (i + 1), x); }).join("");
+    chat.appendChild(c3);
+  }
+  var c4 = el("section", "card");
+  c4.innerHTML = '<div class="tag">Build it, tidy it, go live</div><h2>Three prompts to finish the job</h2>' +
+    '<p class="sub">Paste each one into an AI tool such as Claude, ChatGPT or Gemini.</p>' +
+    block("Build the site with AI", p.prompts.starter, "Copy prompt") +
+    block("Tidy your real photos", p.prompts.photos, "Copy prompt") +
+    block("Go live on Cloudflare, free", p.prompts.golive, "Copy prompt") +
+    '<p class="small">Check every tidied photo against the real job before you use it. If the AI changed the building, use the original.</p>';
+  chat.appendChild(c4);
+  [c, c4].concat(Array.prototype.slice.call(chat.querySelectorAll(".card"))).forEach(function(card){
+    card.querySelectorAll("[data-copy]").forEach(function(b){
+      if (b.dataset.bound) return; b.dataset.bound = "1";
+      var label = b.textContent;
+      b.addEventListener("click", function(){ copyText(texts[+b.dataset.copy], b, label); });
+    });
+  });
+
+  var tools = $("toolsCard"); if (tools) { tools.removeAttribute("id"); chat.appendChild(tools); }
+  var n = lead && lead.turnover !== NOT_QUALIFIED ? NEXT_STEP.qualified : NEXT_STEP.other;
+  var x = el("section", "next");
+  x.innerHTML = '<h2>' + esc(n.heading) + '</h2><p>' + esc(n.body) + '</p><a class="btn" href="' + esc(n.url) + '">' + esc(n.button) + '</a>';
+  chat.appendChild(x);
+  againButton();
+}
+
+start();
+</script>
+</body>
+</html>
