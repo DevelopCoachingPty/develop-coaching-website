@@ -240,15 +240,17 @@ function blocks(src, lower, tag, max) {
 }
 
 function extract(rawHtml, pageUrl) {
-  const html = String(rawHtml).slice(0, MAX_HTML_CHARS);
-  const headEnd = html.toLowerCase().indexOf('</head');
-  const head = html.slice(0, headEnd < 0 ? 60000 : Math.min(headEnd, 150000));
-  const headLower = head.toLowerCase();
-  const title = textOf((blocks(head, headLower, 'title', 1)[0] || { inner: '' }).inner, 160);
+  // Scripts, styles and comments are cut from the whole page first (page builders such as Wix
+  // put a megabyte of them before the content). Only then is the size cap applied.
+  const full = String(rawHtml).slice(0, MAX_TEXT_BYTES);
+  const headEnd = full.toLowerCase().indexOf('</head');
+  const head = cutBetween(cutBetween(full.slice(0, headEnd < 0 ? 60000 : headEnd), '<script', '</script', true), '<style', '</style', true).slice(0, MAX_HTML_CHARS);
+  const title = textOf((blocks(head, head.toLowerCase(), 'title', 1)[0] || { inner: '' }).inner, 160);
   let description = '';
   (head.match(/<meta\b[^<>]{0,3000}>/gi) || []).forEach(t => { if (!description && /^(description|og:description)$/i.test(attr(t, 'name') || attr(t, 'property'))) description = tidy(attr(t, 'content'), 300); });
-  let body = cutBetween(html, '<!--', '-->', false);
+  let body = cutBetween(full, '<!--', '-->', false);
   ['script', 'style', 'noscript', 'svg', 'template', 'iframe', 'head', 'select', 'textarea'].forEach(t => { body = cutBetween(body, '<' + t, '</' + t, true); });
+  body = body.slice(0, MAX_HTML_CHARS);
   const lower = body.toLowerCase(), len = body.length || 1;
   const place = i => (i / len < 0.3 ? 'top' : i / len > 0.7 ? 'bottom' : 'middle');
   const heads = n => blocks(body, lower, 'h' + n, 14).map(b => textOf(b.inner, 200)).filter(t => t.length > 2);
