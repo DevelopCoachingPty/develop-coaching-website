@@ -56,5 +56,11 @@
   },
   "brief_before_heading": "What does construction networking look like now?",
   "intro_replaces_paragraphs": 3,
-  "date_modified": "2026-08-31T00:00:00+10:00"
+  "date_modified": "2026-08-31T00:00:00+10:00",
+  "text_replacements": [
+    {
+      "find": "align with our business objectives.</p>",
+      "replace": "align with our business objectives. Choose events that help you meet the clients and architects you want to reach through your <a href=\"/construction-marketing/\">construction marketing system</a>.</p>"
+    }
+  ]
 }
