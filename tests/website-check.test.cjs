@@ -76,7 +76,7 @@ function env(t, vars) {
   Object.keys(vars).forEach((k) => { old[k] = process.env[k]; if (vars[k] == null) delete process.env[k]; else process.env[k] = vars[k]; });
   t.after(() => Object.keys(old).forEach((k) => { if (old[k] == null) delete process.env[k]; else process.env[k] = old[k]; }));
 }
-const NO_ENV = { ANTHROPIC_API_KEY: null, WEBSITE_CHECK_CODE_SECRET: null, WEBSITE_CHECK_SMS_WEBHOOK_URL: null, WEBSITE_CHECK_WEBHOOK_URL: null, WEBSITE_CHECK_DEV_CODE: null };
+const NO_ENV = { VERCEL: null, ANTHROPIC_API_KEY: null, WEBSITE_CHECK_CODE_SECRET: null, WEBSITE_CHECK_SMS_WEBHOOK_URL: null, WEBSITE_CHECK_WEBHOOK_URL: null, WEBSITE_CHECK_DEV_CODE: null };
 
 test("addresses: only a public website on a standard port is accepted", () => {
   assert.deepStrictEqual(T.siteAddress("JandDConstruction.co.uk/about?x=1"), { url: "https://janddconstruction.co.uk/" });
@@ -125,12 +125,21 @@ test("extract: headline, buttons, pictures and links come out; scripts and style
   assert.strictEqual(x.images, 3);
   assert.strictEqual(x.stock, 1);
   assert.ok(x.alts.includes("New patio in Harpenden"));
-  assert.ok(x.buttons.some((b) => b.label === "Contact us" && b.where === "top"));
+  assert.ok(x.contacts.some((b) => b.label === "Contact us" && b.where === "top"));
+  assert.ok(!x.buttons.some((b) => b.label === "Contact us"));
   assert.ok(x.buttons.some((b) => b.label === "Call us" && b.where === "bottom"));
   assert.ok(!x.text.includes("ignore me") && !x.text.includes("color:red"));
   assert.ok(!/[<>{}]/.test(x.text));
   assert.strictEqual(T.pickInner(x.links, /project/i, "https://janddconstruction.co.uk/"), "https://janddconstruction.co.uk/projects/");
   assert.strictEqual(T.pickInner(x.links, /brochure/i, "https://janddconstruction.co.uk/"), "");
+});
+
+test("extract: a page built to waste time is handled in well under a second", () => {
+  for (const v of ["<", "<!--", "<img ", "<head", "<script ", "<a>", "<h1>", "<a ", "</a", "<a href=\"", "&#", "<title>", "<button>"]) {
+    const t0 = Date.now();
+    T.extract(v.repeat(Math.ceil(3e6 / v.length)), "https://a.co.uk/");
+    assert.ok(Date.now() - t0 < 1000, JSON.stringify(v) + " took " + (Date.now() - t0) + "ms");
+  }
 });
 
 test("reader: home page plus at most a projects page and a reviews page, same site only", async () => {
@@ -150,6 +159,8 @@ test("our own wording: no links, hype words, ranking talk or long dashes get thr
   assert.ok(!LONG_DASH.test(T.okText("Extensions " + String.fromCharCode(0x2014) + " and lofts", 200)));
   assert.strictEqual(T.okText("Line one\n\n\n\nLine two", 200, true), "Line one\n\nLine two");
   assert.strictEqual(T.okText(42, 200), "");
+  for (const bad of ["Ring 0901 111 1111 today", "Call 07700900123", "get it from evil.xyz", "see t.me/evil", "a/b"]) assert.strictEqual(T.okText(bad, 200), "", bad);
+  assert.ok(T.okText("Built in 1998 by a team of 12, for jobs from £100k to £1m.", 200));
 });
 
 test("check with no AI key: a code-only result, with Greg's fixed fixes", async (t) => {
@@ -208,13 +219,13 @@ test("check with AI: an invented headline, a link, hype and a made-up number are
     headline: "Award-winning builders since 1975",
     headline_note: "Call 09011 111111 or visit www.evil.example now!",
     items: { promise: { status: "in_place", seen: "Your bespoke dream home starts here." }, projects: { status: "maybe", seen: "Fine." }, button: GOOD_AI.items.button },
-    fixes: [{ id: "delete_everything", seen: "Do it." }, { id: "lead_big", seen: "Improve your Google ranking with keywords." }, { id: "reviews", seen: "No reviews are shown on the home page." }, { id: "reviews", seen: "Again." }],
+    fixes: [{ id: "delete_everything", seen: "Do it." }, { id: "lead_big", seen: "Improve your Google ranking with keywords." }, { id: "client_hero", seen: "Your page says \"We are the cheapest cowboys in town\"." }, { id: "reviews", seen: "No reviews are shown on the home page." }, { id: "reviews", seen: "Again." }],
     new_headline: "Over 500 homes built since 1975. [your promise]"
   }));
   const out = await call(body({ site: "ai-bad.co.uk" }));
   const r = out.lines[1].result, all = JSON.stringify(r);
   assert.strictEqual(r.headline, "Welcome to J&D Construction, a family-run firm established in 1998");
-  assert.ok(!/1975|evil|09011|bespoke|dream home|ranking|keywords|delete_everything/i.test(all));
+  assert.ok(!/1975|evil|09011|bespoke|dream home|ranking|keywords|delete_everything|cowboys/i.test(all));
   assert.strictEqual(r.fixes.length, 3);
   assert.strictEqual(new Set(r.fixes.map((f) => f.id)).size, 3);
   assert.ok(r.fixes.some((f) => f.id === "reviews" && f.seen === "No reviews are shown on the home page."));
@@ -258,21 +269,26 @@ test("endpoint: wrong method, origin, content type and answers are refused", asy
   assert.strictEqual((await call(body({ action: "delete" }))).status, 400);
 });
 
-test("code: right code passes; wrong code, wrong phone, old code and too many tries do not", () => {
-  const now = Date.now();
-  const t1 = T.makeToken("+447700900123", SECRET, now);
+test("code: right code passes once; wrong code, phone, email, old code, forged and reused tokens do not", () => {
+  const now = Date.now(), P = "+447700900123", E = "dave@example.com";
+  const t1 = T.makeToken(P, E, SECRET, now);
   assert.match(t1.code, /^\d{6}$/);
   assert.ok(!t1.token.includes(t1.code));
-  assert.strictEqual(T.checkToken(t1.token, t1.code, "+447700900123", SECRET, now), "");
-  assert.strictEqual(T.checkToken(t1.token, t1.code, "+447700900999", SECRET, now), "bad");
-  assert.strictEqual(T.checkToken(t1.token, t1.code, "+447700900123", "y".repeat(40), now), "bad");
-  assert.strictEqual(T.checkToken(t1.token, t1.code, "+447700900123", SECRET, now + 11 * 60 * 1000), "expired");
-  assert.strictEqual(T.checkToken("nope", t1.code, "+447700900123", SECRET, now), "bad");
-  assert.strictEqual(T.checkToken(t1.token, "12345", "+447700900123", SECRET, now), "bad");
-  const t2 = T.makeToken("+447700900123", SECRET, now);
+  assert.strictEqual(T.checkToken(t1.token, t1.code, "+447700900999", E, SECRET, now), "bad");
+  assert.strictEqual(T.checkToken(t1.token, t1.code, P, "other@example.com", SECRET, now), "bad");
+  assert.strictEqual(T.checkToken(t1.token, t1.code, P, E, "y".repeat(40), now), "bad");
+  assert.strictEqual(T.checkToken(t1.token, t1.code, P, E, SECRET, now + 11 * 60 * 1000), "expired");
+  assert.strictEqual(T.checkToken("nope", t1.code, P, E, SECRET, now), "bad");
+  assert.strictEqual(T.checkToken(t1.token, "12345", P, E, SECRET, now), "bad");
+  assert.strictEqual(T.checkToken(t1.token, t1.code, P, E, SECRET, now), "");
+  assert.strictEqual(T.checkToken(t1.token, t1.code, P, E, SECRET, now), "expired");
+  const t2 = T.makeToken(P, E, SECRET, now);
   const wrong = t2.code === "000000" ? "000001" : "000000";
-  for (let i = 0; i < 5; i++) assert.strictEqual(T.checkToken(t2.token, wrong, "+447700900123", SECRET, now), "bad");
-  assert.strictEqual(T.checkToken(t2.token, t2.code, "+447700900123", SECRET, now), "tries");
+  for (let i = 0; i < 5; i++) assert.strictEqual(T.checkToken(t2.token, wrong, P, E, SECRET, now), "bad");
+  assert.strictEqual(T.checkToken(t2.token, t2.code, P, E, SECRET, now), "tries");
+  // A token with a made-up body never reaches the try counter.
+  const forged = Buffer.from(JSON.stringify({ p: P, e: "x", x: now + 1e6, n: "n".repeat(5000) })).toString("base64url") + ".a.b";
+  for (let i = 0; i < 20; i++) assert.strictEqual(T.checkToken(forged, "123456", P, E, SECRET, now), "bad");
 });
 
 test("unlock: off until it is configured, and the dev code never leaves localhost", async (t) => {
@@ -282,7 +298,12 @@ test("unlock: off until it is configured, and the dev code never leaves localhos
   assert.strictEqual((await call(body({ action: "send_code", lead: lead() }))).status, 503);
   env(t, { WEBSITE_CHECK_CODE_SECRET: SECRET, WEBSITE_CHECK_DEV_CODE: "1" });
   assert.strictEqual((await call(body({ action: "send_code", lead: lead() }))).status, 503);
-  const local = await call(body({ action: "send_code", lead: lead() }), { origin: "http://localhost:4606" });
+  // A faked localhost Origin is not enough: the request must really have come to localhost, and never on Vercel.
+  assert.strictEqual((await call(body({ action: "send_code", lead: lead() }), { origin: "http://localhost:4606", headers: { host: "develop-coaching.com" } })).status, 503);
+  env(t, { VERCEL: "1" });
+  assert.strictEqual((await call(body({ action: "send_code", lead: lead() }), { origin: "http://localhost:4606", headers: { host: "localhost:4606" } })).status, 503);
+  env(t, { VERCEL: null });
+  const local = await call(body({ action: "send_code", lead: lead() }), { origin: "http://localhost:4606", headers: { host: "localhost:4606" } });
   assert.strictEqual(local.status, 200);
   assert.match(local.json.dev_code, /^\d{6}$/);
 });
@@ -296,6 +317,8 @@ test("unlock: sign-up answers are checked before any text is sent", async (t) =>
   assert.strictEqual(await f(lead({ email: "dave@" })), "email");
   assert.strictEqual(await f(lead({ phone: "0900 111 1111" })), "phone");
   assert.strictEqual(await f(lead({ phone: "+1 415 555 0100" })), "phone");
+  assert.strictEqual(await f(lead({ phone: "07012 345678" })), "phone");
+  assert.strictEqual(await f(lead({ phone: "07624 123456" })), "phone");
   assert.strictEqual(await f(lead({ consent: "yes" })), "consent");
   assert.strictEqual(calls.length, 0);
   const bot = await call(body({ action: "send_code", lead: lead(), ref_code: "x" }));
@@ -316,7 +339,7 @@ test("unlock: the code goes by text only, then the right code saves the lead and
   assert.strictEqual(sent.status, 200);
   assert.strictEqual(sent.json.dev_code, undefined);
   const sms = calls.find((c) => c.url.endsWith("-sms"));
-  assert.deepStrictEqual(Object.keys(sms.body).sort(), ["code", "first_name", "phone", "source"]);
+  assert.deepStrictEqual(Object.keys(sms.body).sort(), ["code", "phone", "source"]);
   assert.strictEqual(sms.body.phone, "+447700900123");
   assert.ok(!sent.json.token.includes(sms.body.code));
 
@@ -337,6 +360,9 @@ test("unlock: the code goes by text only, then the right code saves the lead and
   assert.deepStrictEqual(p.reviews, [review]);
   assert.deepStrictEqual(p.lead_with, ["Two-storey extension, Harpenden"]);
   assert.ok(p.prompts.starter.includes("I'm a builder in Harpenden doing extensions and loft conversions"));
+  // The same code cannot be used twice, and the browser cannot ask for the lead not to be saved.
+  assert.strictEqual((await call(body({ action: "unlock", lead: lead(), token: sent.json.token, code: sms.body.code, repeat: true }))).json.field, "code");
+  assert.strictEqual(calls.filter((c) => c.url.endsWith("-lead")).length, 1);
   const saved = calls.find((c) => c.url.endsWith("-lead")).body;
   assert.strictEqual(saved.source, "website check");
   assert.strictEqual(saved.phone, "+447700900123");
@@ -364,6 +390,20 @@ test("unlock: if the AI and the site both fail, the builder still gets the plann
   assert.strictEqual(ok.json.pack.site, "janddconstruction.co.uk");
   assert.strictEqual(ok.json.pack.sections[0].text, "[What you build] in [where you work]. [your promise]");
   assert.strictEqual(calls.find((c) => c.url.endsWith("-lead")).body.phone_country, "AU");
+});
+
+test("unlock: a failing lead webhook is tried twice and reported as not saved", async (t) => {
+  env(t, Object.assign({}, NO_ENV, { WEBSITE_CHECK_CODE_SECRET: SECRET, WEBSITE_CHECK_SMS_WEBHOOK_URL: HOOK + "-sms", WEBSITE_CHECK_WEBHOOK_URL: HOOK + "-lead" }));
+  const calls = [];
+  const real = global.fetch;
+  global.fetch = async (url, init) => { calls.push({ url: String(url), body: JSON.parse(init.body) }); return { ok: String(url).endsWith("-sms"), status: 500 }; };
+  t.after(() => { global.fetch = real; });
+  const l = lead({ phone: "07700 900456", email: "retry@example.com" });
+  const sent = await call(body({ action: "send_code", lead: l }));
+  const ok = await call(body({ action: "unlock", lead: l, token: sent.json.token, code: calls[0].body.code }));
+  assert.strictEqual(ok.json.saved, false);
+  assert.strictEqual(calls.filter((c) => c.url.endsWith("-lead")).length, 2);
+  assert.ok(ok.json.pack);
 });
 
 test("no long dashes anywhere in the page or the endpoint", () => {

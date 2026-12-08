@@ -172,7 +172,7 @@ var SAMPLE = {
     { key: "promise", name: "Your promise in the headline", want: "What you build, where, and your promise.", status: "missing", seen: "The headline is about the firm and the year it started. No promise, no town, no kind of build." },
     { key: "brand", name: "One clear brand", want: "Logo, colours and fonts that match your vans and your quote.", status: "check", seen: "We found your logo. We can't judge colours and fonts from here, so hold your site next to your van and your quote. Do they match?" },
     { key: "projects", name: "Recent projects, real photos", want: "Your biggest, best jobs, with your own photos.", status: "missing", seen: "The first three projects a client sees are a patio, a garden wall and a bathroom. None of them looks like a £500k job." },
-    { key: "button", name: "A clear enquiry button", want: "One \"Get a quote\" button, top and bottom.", status: "missing", seen: "There's a \"Contact\" link in the menu, but no enquiry button at the top or the bottom of the page." }
+    { key: "button", name: "A clear enquiry button", want: "One \"Get a quote\" button, top and bottom.", status: "missing", seen: "We found a \"Contact\" link in the menu, but no clear enquiry button like \"Get a quote\"." }
   ],
   in_place: 0,
   fixes: [
@@ -409,7 +409,7 @@ function unlockCard(r){
     if (!l.turnover) return ge.textContent = "Choose your turnover.";
     if (!/^[A-Za-zÀ-ɏ][A-Za-zÀ-ɏ '-]+$/.test(l.name)) return ge.textContent = "Enter your name, letters only.";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(l.email)) return ge.textContent = "Enter a valid email address.";
-    if (l.phone.replace(/\D/g, "").length < 10) return ge.textContent = "Enter a UK mobile number, starting 07. We text your code to it.";
+    if (l.phone.replace(/\D/g, "").length < 10) return ge.textContent = "Enter a UK or Australian mobile number. We text your code to it.";
     if (!l.consent) return ge.textContent = "Please tick the box to continue.";
     ge.textContent = ""; lead = l; busy = true;
     var btn = g.querySelector("#gateBtn"); btn.disabled = true; btn.textContent = "Sending your code...";
@@ -432,8 +432,7 @@ function unlockCard(r){
     ce.textContent = ""; busy = true;
     var btn = g.querySelector("#codeBtn"); btn.disabled = true; btn.textContent = "Writing your home page...";
     var eventId = "wc-" + Date.now() + "-" + Math.random().toString(36).slice(2, 10);
-    var body = base("unlock"); body.token = token; body.code = code; body.event_id = eventId; body.repeat = savedOnce;
-    body.in_place = result ? result.in_place : 0;
+    var body = base("unlock"); body.token = token; body.code = code; body.event_id = eventId;     body.in_place = result ? result.in_place : 0;
     body.attribution = window.dcAttribution ? window.dcAttribution.params() : {};
     post(body).then(function(r){ return r.ok ? r.json() : fail(r); }).then(function(j){
       busy = false;
