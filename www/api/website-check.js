@@ -464,7 +464,13 @@ JSON shape:
  "fixes": [{"id": "one of lead_big, client_hero, real_photos, reviews, button", "seen": "one or two sentences on what you saw on their site that makes this a fix, quoting their own words where you can"}],
  "new_headline": "a better headline built only from facts on their site: what they build and where, then the exact text [your promise] for them to fill in. Twenty words at most."
 }
-Give exactly three fixes, the most important first, each with a different id. Use "in_place" only when it is clearly there.`;
+Give exactly three fixes, the most important first, each with a different id. What each fix id means, so you pick the right one:
+- lead_big: small jobs are shown first, or the biggest jobs are hidden, unnamed or missing.
+- client_hero: the page opens by talking about the firm, not the client.
+- real_photos: pictures that look like stock photos, or no photos of their own jobs. Do not use it for missing captions or job names.
+- reviews: no real client reviews on the home page.
+- button: no clear enquiry button at both the top and the bottom.
+Status rules: "in_place" only when it is clearly there. The button is "in_place" only if a clear enquiry button is at BOTH the top and the bottom of the home page; a plain contact link, an email address or a phone number is not a button. What you write in "seen" must agree with the status you give.`;
 
 function siteForModel(site, a) {
   return JSON.stringify({
