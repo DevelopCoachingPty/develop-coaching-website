@@ -33,3 +33,18 @@
     font-size: 30px;
 }/* End custom CSS */
 /* Start custom CSS */.elementor-kit-4211 p {margin-bottom: 0.9rem ;}/* End custom CSS */
+/* Develop Coaching static site: legacy single-post template fixes (December 2026).
+   Hero: the 150px top padding and 400px minimum height made room for a WordPress
+   featured image that most articles no longer show, leaving the title far below
+   the top of a plain blue band. Match the newer article pages (coaching-guides.css:
+   clamp(2rem, 5vw, 4rem)) and let the category panel stretch to the same height. */
+.elementor-4666 .elementor-element.elementor-element-cec9484{--min-height:0px;--padding-top:clamp(32px,5vw,64px);--padding-bottom:clamp(32px,5vw,64px);}
+.elementor-4666 .elementor-element.elementor-element-ca75e63{--min-height:0px;}
+.elementor-4666 .elementor-element.elementor-element-ca75e63.e-con{--align-self:stretch;}
+/* Free Trainings Hub card: the unscoped .bigfont rule for widget 4fadc1b comes
+   after the responsive sizes and pins the heading at 30px on every screen, and the
+   parent widget's 0.9em line-height is inherited as 14.4px on phones, so a wrapped
+   "Free Trainings Hub" overlapped itself. Scope the sizes and give it a real line-height. */
+.elementor-4666 .elementor-element.elementor-element-3af3e78 .bigfont{font-size:30px;line-height:1.1;}
+@media(max-width:1024px){.elementor-4666 .elementor-element.elementor-element-3af3e78 .bigfont{font-size:21px;}}
+@media(max-width:767px){.elementor-4666 .elementor-element.elementor-element-3af3e78 .bigfont{font-size:22px;}}
