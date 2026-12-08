@@ -17,6 +17,7 @@ from pathlib import Path
 # a test page by a broad prefix check.
 EXCLUDED_PATHS = {
     "/trades-pipeline-diagnostic/",
+    "/how-to-use-social-media-for-construction-business/",
     "/blog_2/",
     "/contact-2/",
     "/annual-growth-calculator/",

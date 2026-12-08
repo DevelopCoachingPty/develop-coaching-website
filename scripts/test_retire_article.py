@@ -200,7 +200,7 @@ class RetirementOperationTests(unittest.TestCase):
 
 class PublishedListingTests(unittest.TestCase):
     def test_retired_post_cards_are_absent(self):
-        retired_post_ids = ("2494", "17557", "2165", "2213", "2372", "17558", "2323")
+        retired_post_ids = ("2494", "17557", "2165", "2213", "2372", "17558", "2323", "7433")
         for page in (ROOT / "www").rglob("index.html"):
             html = page.read_text(encoding="utf-8")
             for post_id in retired_post_ids:
