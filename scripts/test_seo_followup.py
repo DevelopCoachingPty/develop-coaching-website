@@ -21,14 +21,20 @@ class SeoFollowupTests(unittest.TestCase):
         hosts = ('https://develop-coaching.com', 'https://www.develop-coaching.com')
         paths = {'/my-story', '/case-study', '/contact-2', '/contact-2/'}
         trades = {'/trades', '/trades-pipeline-diagnostic'}
-        paths.update(trades)
+        social = '/how-to-use-social-media-for-construction-business'
+        legacy = '/how-to-use-social-media-for-your-construction-business-in-2023'
+        social_paths = {social, legacy, '/blog/2023/06/27' + legacy}
+        paths.update(trades | social_paths)
         self.assertEqual(len(rules), len(hosts) * len(paths))
         self.assertEqual({r['source'] for r in rules}, {h + p for h in hosts for p in paths})
         manual = json.loads((ROOT / 'export/manual-redirects.json').read_text())
         for rule in rules:
             path = rule['source'].split('.com', 1)[1]
             expected = '/contact/' if path.startswith('/contact-2') else '/about-greg-wilkes/'
-            if path in trades:
+            if path in social_paths:
+                expected = '/best-social-media-platforms-for-construction-companies/'
+                self.assertEqual(rule['statusCode'], 301)
+            elif path in trades:
                 expected = '/schedule-a-call/'
                 self.assertEqual(rule['statusCode'], 301)
             else:
@@ -50,11 +56,15 @@ class SeoFollowupTests(unittest.TestCase):
             for slug, destination in (('my-story', '/about-greg-wilkes/'),
                                       ('case-study', '/about-greg-wilkes/'),
                                       ('trades', '/schedule-a-call/'),
-                                      ('trades-pipeline-diagnostic', '/schedule-a-call/')):
+                                      ('trades-pipeline-diagnostic', '/schedule-a-call/'),
+                                      ('how-to-use-social-media-for-construction-business',
+                                       '/best-social-media-platforms-for-construction-companies/')):
                 for suffix in ('', '/'):
                     matching = [r for r in rules if r['source'] == '/' + slug + suffix]
                     self.assertEqual(len(matching), 1, (filename, slug, suffix))
                     self.assertEqual(matching[0]['destination'], destination)
+                    if slug == 'how-to-use-social-media-for-construction-business':
+                        self.assertEqual(matching[0]['statusCode'], 301)
 
     def test_priority_podcast_links(self):
         page = (ROOT / 'www/podcast/index.html').read_text()

@@ -82,5 +82,47 @@
     "statusCode": 301,
     "caseSensitive": true,
     "preserveQueryParams": true
+  },
+  {
+    "source": "https://develop-coaching.com/how-to-use-social-media-for-construction-business",
+    "destination": "/best-social-media-platforms-for-construction-companies/",
+    "statusCode": 301,
+    "caseSensitive": true,
+    "preserveQueryParams": true
+  },
+  {
+    "source": "https://www.develop-coaching.com/how-to-use-social-media-for-construction-business",
+    "destination": "/best-social-media-platforms-for-construction-companies/",
+    "statusCode": 301,
+    "caseSensitive": true,
+    "preserveQueryParams": true
+  },
+  {
+    "source": "https://develop-coaching.com/how-to-use-social-media-for-your-construction-business-in-2023",
+    "destination": "/best-social-media-platforms-for-construction-companies/",
+    "statusCode": 301,
+    "caseSensitive": true,
+    "preserveQueryParams": true
+  },
+  {
+    "source": "https://develop-coaching.com/blog/2023/06/27/how-to-use-social-media-for-your-construction-business-in-2023",
+    "destination": "/best-social-media-platforms-for-construction-companies/",
+    "statusCode": 301,
+    "caseSensitive": true,
+    "preserveQueryParams": true
+  },
+  {
+    "source": "https://www.develop-coaching.com/how-to-use-social-media-for-your-construction-business-in-2023",
+    "destination": "/best-social-media-platforms-for-construction-companies/",
+    "statusCode": 301,
+    "caseSensitive": true,
+    "preserveQueryParams": true
+  },
+  {
+    "source": "https://www.develop-coaching.com/blog/2023/06/27/how-to-use-social-media-for-your-construction-business-in-2023",
+    "destination": "/best-social-media-platforms-for-construction-companies/",
+    "statusCode": 301,
+    "caseSensitive": true,
+    "preserveQueryParams": true
   }
 ]

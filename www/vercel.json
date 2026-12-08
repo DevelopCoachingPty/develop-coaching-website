@@ -2468,7 +2468,7 @@
      "value": "(www\\.)?developcoaching\\.com\\.au"
     }
    ],
-   "destination": "https://develop-coaching.com/how-to-use-social-media-for-construction-business/",
+   "destination": "https://develop-coaching.com/best-social-media-platforms-for-construction-companies/",
    "statusCode": 301
   },
   {
@@ -3055,6 +3055,16 @@
    "statusCode": 301
   },
   {
+   "source": "/how-to-use-social-media-for-construction-business",
+   "destination": "/best-social-media-platforms-for-construction-companies/",
+   "statusCode": 301
+  },
+  {
+   "source": "/how-to-use-social-media-for-construction-business/",
+   "destination": "/best-social-media-platforms-for-construction-companies/",
+   "statusCode": 301
+  },
+  {
    "source": "/2021-builders-trades",
    "destination": "/the-construction-company-marketing-strategy-to-scale-past-1m/",
    "permanent": true
@@ -3196,12 +3206,12 @@
   },
   {
    "source": "/how-to-use-social-media-for-your-construction-business-in-2023/",
-   "destination": "/how-to-use-social-media-for-construction-business/",
+   "destination": "/best-social-media-platforms-for-construction-companies/",
    "permanent": true
   },
   {
    "source": "/how-to-use-social-media-for-your-construction-business-in-2023",
-   "destination": "/how-to-use-social-media-for-construction-business/",
+   "destination": "/best-social-media-platforms-for-construction-companies/",
    "permanent": true
   },
   {
@@ -4106,7 +4116,7 @@
   },
   {
    "source": "/blog/2023/06/27/how-to-use-social-media-for-your-construction-business-in-2023",
-   "destination": "/how-to-use-social-media-for-construction-business/",
+   "destination": "/best-social-media-platforms-for-construction-companies/",
    "permanent": true
   },
   {
@@ -5951,7 +5961,7 @@
   },
   {
    "source": "/blog/2023/06/27/how-to-use-social-media-for-your-construction-business-in-2023/",
-   "destination": "/how-to-use-social-media-for-construction-business/",
+   "destination": "/best-social-media-platforms-for-construction-companies/",
    "permanent": true
   },
   {
