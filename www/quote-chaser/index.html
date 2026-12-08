@@ -136,11 +136,11 @@ var TURNOVER_BANDS = ["Under £750k", "£750k to £1m", "£1m to £5m", "£5m+"]
 var NOT_QUALIFIED = "Under £750k";
 var CONSENT_TEXT = "I'm happy for Develop Coaching to contact me about my enquiry by email, phone, SMS or WhatsApp, including calls using an AI voice assistant. I can opt out at any time.";
 var SHOW_GREG_EXAMPLE = true;   // Greg's £200k slide example. Needs his OK before the page is advertised.
-var NEXT_STEP = {               // Hidden until url is set. Greg to pick the video.
-  heading: "That's one quote chased.",
-  body: "",
-  button: "Watch the video",
-  url: ""
+var NEXT_STEP = {               // Shown only to builders turning over £750k or more. Wording needs Greg's OK.
+  heading: "Want every quote followed up, not just this one?",
+  body: "Book a free 15-minute Scale Session. We'll look at how your quotes get chased now and where jobs are slipping away.",
+  button: "Book a Scale Session",
+  url: "/book-a-call/"
 };
 
 /* ---------- Questions ---------- */
@@ -380,10 +380,11 @@ function finish(res){
   }; });
   r.querySelector("[data-again]").onclick = function(){ this.disabled = true; start(true); };
 
-  if (NEXT_STEP.url){
+  if (NEXT_STEP.url && lead && lead.turnover !== NOT_QUALIFIED){
     var n = document.createElement("section");
     n.className = "next";
     n.innerHTML = '<h2>' + esc(NEXT_STEP.heading) + '</h2><p>' + esc(NEXT_STEP.body) + '</p><a class="btn" href="' + esc(NEXT_STEP.url) + '">' + esc(NEXT_STEP.button) + '</a>';
+    n.querySelector("a").onclick = function(){ if (window.gtag) gtag("event", "event_button_click", {button_name: "quote_chaser_book_scale_session"}); };
     chat.appendChild(n);
   }
   r.scrollIntoView({block:"start", behavior:"smooth"});
