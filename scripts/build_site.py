@@ -19,6 +19,7 @@ import shutil
 
 from simplify_navigation import simplify_main_navigation
 from modernise_footer import modernise_footer
+from fix_legacy_article_template import fix_legacy_article_template
 import comau_redirects
 
 REF = "export/reference"
@@ -284,6 +285,7 @@ def rewrite(html: str, relative_path: str = "") -> str:
     html = add_meta_pixel_empty_alt(html)
     html = simplify_main_navigation(html)
     html = modernise_footer(html, relative_path)
+    html = fix_legacy_article_template(html)
     html = strip_dead_activecampaign(html)
     html = dedupe_newsletter_embed(html)
     html = strip_legacy_discovery(html)
