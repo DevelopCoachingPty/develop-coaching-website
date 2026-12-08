@@ -52,3 +52,5 @@
    step cards removed they sit back to back, and their 70px paddings stacked into a 140px
    gold gap. Drop the CTA's top padding when it directly follows the steps band. */
 .elementor-4666 .elementor-element.elementor-element-7ba18d8 + .elementor-element.elementor-element-515a7e8{--padding-top:0px;}
+/* Tighten the remaining gold gap: the steps band keeps 24px bottom padding when the CTA band follows it. */
+.elementor-4666 .elementor-element.elementor-element-7ba18d8:has(+ .elementor-element.elementor-element-515a7e8){--padding-bottom:24px;}
