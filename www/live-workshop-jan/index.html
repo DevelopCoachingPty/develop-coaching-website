@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<script src="/dc-consent.js" data-dc-consent></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- WORKSHOP PAGE PREVIEW. Not for search: noindex,nofollow, kept out of the sitemap,
+     search index and navigation. Copy: trade-to-company-workshop-copy.md (v4), section 1.
+     Styles copied from /founding-programme/ (PR 206). -->
+<meta name="robots" content="noindex,nofollow">
+<title>Trade to Company Live | Develop Coaching</title>
+<meta name="description" content="A £45 live online workshop with Greg Wilkes for UK builders and trades under £750k. Wednesday 6 January 2027, 7.30pm UK.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Trade to Company Live: How to get off the tools and grow your building company, without the work or the money drying up.">
+<meta property="og:description" content="A £45 live online workshop with Greg Wilkes for UK builders and trades under £750k. Wednesday 6 January 2027, 7.30pm UK.">
+<meta property="og:image" content="https://develop-coaching.com/vsl/greg.jpg">
+<link rel="preload" as="image" href="/vsl/event-room-1.jpg">
+<link rel="preload" as="image" href="/vsl/event-room-2.jpg">
+
+<!-- Google tag (consent-gated, same pattern as /vsl/ and /book-a-call/) -->
+<script type="text/plain" data-dc-category="analytics" async src="https://www.googletagmanager.com/gtag/js?id=G-PXT2VCVFLW"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-PXT2VCVFLW');
+</script>
+
+<!-- Meta Pixel 260128381862353 (the workshop pixel, same as every DC workshop page).
+     PageView + ViewContent on load, InitiateCheckout on a checkout click (bottom of page). -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '260128381862353');
+fbq('track', 'PageView');
+fbq('track', 'ViewContent', {content_name: 'Trade to Company Live LP'});
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  /* Tokens, type and buttons match /vsl/. */
+  :root {
+    --bg:          #f7f7f7;
+    --bg-2:        #ececec;
+    --ink:         #1a1a1a;
+    --dark:        #141415;
+    --muted:       #6a6a6c;
+    --body:        #3d3d3f;
+    --border:      #e0e0e0;
+    --surface:     #ffffff;
+    --gold:        #face35;
+    --gold-dark:   #b58900;
+    --accent-grad: linear-gradient(135deg, #face35 0%, #f9a934 100%);
+    --radius:      12px;
+    --radius-lg:   18px;
+    --shadow-sm:   0 2px 8px rgba(26, 26, 26, 0.06);
+    --shadow:      0 8px 28px rgba(26, 26, 26, 0.12);
+    --shadow-lg:   0 20px 60px rgba(0, 0, 0, 0.35);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: var(--ink); background: var(--bg);
+    line-height: 1.65; -webkit-font-smoothing: antialiased; overflow-x: hidden;
+  }
+  .container { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+  .container-narrow { max-width: 860px; margin: 0 auto; padding: 0 24px; }
+  h1, h2, h3 { font-family: 'Archivo', sans-serif; font-weight: 800; line-height: 1.1; color: var(--ink); letter-spacing: -0.02em; }
+  h1 { font-size: clamp(1.9rem, 4.4vw, 3.3rem); font-weight: 900; }
+  h2 { font-size: clamp(1.7rem, 3.6vw, 2.6rem); margin-bottom: 1rem; }
+  h3 { font-size: 1.25rem; margin-bottom: 0.6rem; letter-spacing: -0.01em; }
+  p  { margin-bottom: 1rem; }
+  a  { color: var(--gold-dark); }
+  strong { font-weight: 700; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    max-width: 100%; text-align: center;
+    background: var(--accent-grad); color: var(--ink);
+    padding: 17px 30px; border-radius: 8px; border: none; cursor: pointer;
+    font-family: 'Inter', sans-serif; font-weight: 700; font-size: 0.92rem; line-height: 1.35;
+    text-decoration: none; text-transform: uppercase; letter-spacing: 1.2px;
+    box-shadow: 0 8px 24px rgba(250, 206, 53, 0.3);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 14px 32px rgba(250, 206, 53, 0.45); }
+
+  section { padding: 88px 0; position: relative; }
+  section.alt { background: var(--bg-2); }
+  .section-head { text-align: center; max-width: 760px; margin: 0 auto 2.6rem; }
+  .section-head p { color: var(--muted); font-size: 1.06rem; }
+  .prose p { color: var(--body); font-size: 1.06rem; }
+
+  /* Unconfirmed details: kept visible in yellow highlight for Greg. */
+  mark.tbc {
+    background: #fff27a; color: #1a1a1a; padding: 0 4px; border-radius: 3px; white-space: nowrap;
+    box-decoration-break: clone; -webkit-box-decoration-break: clone;
+  }
+  /* Placeholder links (no live URL yet) */
+  a[data-todo] { cursor: help; }
+
+  /* ---------- Hero ---------- */
+  .hero { background: var(--dark); color: #f4f4f4; text-align: center; padding: 64px 0 72px; overflow: hidden; }
+  .hero-stills {
+    position: absolute; inset: 0; display: grid; grid-template-columns: repeat(2, 1fr); grid-auto-rows: 1fr;
+    opacity: 0.38; filter: grayscale(1) contrast(1.1); pointer-events: none;
+  }
+  .hero-stills div { background-size: cover; background-position: center; }
+  .hero::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(250, 206, 53, 0.14) 0%, transparent 55%),
+      linear-gradient(180deg, rgba(20,20,21,0.45) 0%, rgba(20,20,21,0.75) 55%, var(--dark) 100%);
+  }
+  .hero > .container-narrow { position: relative; z-index: 1; }
+  .prog-name {
+    font-family: 'Archivo', sans-serif; font-weight: 900; color: var(--gold);
+    font-size: clamp(1rem, 2vw, 1.2rem); letter-spacing: 2.4px; text-transform: uppercase; margin-bottom: 0.3rem;
+  }
+  .strapline { font-family: 'Archivo', sans-serif; font-weight: 700; color: #e8e8e8; font-size: clamp(0.95rem, 1.8vw, 1.1rem); margin-bottom: 1.4rem; }
+  .hero h1 { color: #fff; margin-bottom: 1.2rem; }
+  .hero .lead { color: #e2e2e2; font-size: clamp(1.02rem, 1.8vw, 1.16rem); font-weight: 600; max-width: 720px; margin: 0 auto 1rem; }
+  .hero .subhead { color: #d0d0d0; font-size: clamp(0.98rem, 1.6vw, 1.08rem); max-width: 720px; margin: 0 auto 1.4rem; }
+  .hero-run {
+    display: inline-block; max-width: 720px; margin: 0 auto 2rem; padding: 14px 20px;
+    border: 1px solid rgba(250, 206, 53, 0.45); border-radius: 10px; background: rgba(250, 206, 53, 0.08);
+    color: #f0f0f0; font-size: 0.98rem; font-weight: 600; line-height: 1.55;
+  }
+
+  /* ---------- Who it is for ---------- */
+  .fit-grid { display: grid; grid-template-columns: 1fr; gap: 24px; }
+  @media (min-width: 860px) { .fit-grid { grid-template-columns: 1fr 1fr; } }
+  .fit-card { background: var(--surface); border: 1px solid var(--border); border-top: 4px solid var(--gold); border-radius: var(--radius); padding: 30px 28px; box-shadow: var(--shadow-sm); }
+  .fit-card.no { border-top-color: #9a9a9c; }
+  .fit-card ul { list-style: none; }
+  .fit-card li { position: relative; padding: 12px 0 12px 34px; border-top: 1px solid var(--border); color: var(--body); font-size: 0.98rem; }
+  .fit-card li:first-child { border-top: 0; }
+  .fit-card li::before {
+    content: ""; position: absolute; left: 0; top: 14px; width: 22px; height: 22px; border-radius: 50%;
+    background: var(--gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%231a1a1a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 14px no-repeat;
+  }
+  .fit-card.no li::before {
+    background: #d9d9db url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 7l10 10M17 7L7 17' fill='none' stroke='%231a1a1a' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") center / 12px no-repeat;
+  }
+  .fit-card li strong { color: var(--ink); }
+
+  /* ---------- Problem ---------- */
+  .pull { font-family: 'Archivo', sans-serif; font-weight: 800; font-size: clamp(1.3rem, 2.8vw, 1.75rem); line-height: 1.25; color: var(--ink); border-left: 5px solid var(--gold); padding: 6px 0 6px 20px; margin: 1.8rem 0; }
+
+  /* ---------- Tracks ---------- */
+  .track-grid { display: grid; grid-template-columns: 1fr; gap: 24px; margin-top: 2rem; }
+  @media (min-width: 860px) { .track-grid { grid-template-columns: 1fr 1fr; } }
+  .track { background: var(--surface); border: 1px solid var(--border); border-top: 4px solid var(--gold); border-radius: var(--radius); padding: 30px 28px; box-shadow: var(--shadow-sm); }
+  .track .tag { font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 0.76rem; letter-spacing: 2px; text-transform: uppercase; color: var(--gold-dark); display: block; margin-bottom: 0.5rem; }
+  .track p { color: var(--body); font-size: 0.98rem; margin: 0; }
+
+  /* ---------- 12 weeks ---------- */
+  .weeks { list-style: none; display: grid; grid-template-columns: 1fr; gap: 16px; }
+  @media (min-width: 760px)  { .weeks { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 1100px) { .weeks { grid-template-columns: repeat(3, 1fr); } }
+  .weeks li { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--gold); border-radius: var(--radius); padding: 22px 22px 20px; box-shadow: var(--shadow-sm); }
+  .weeks li strong { display: block; font-family: 'Archivo', sans-serif; font-weight: 800; font-size: 1.04rem; line-height: 1.3; margin-bottom: 0.5rem; }
+  .weeks li span { display: block; color: var(--body); font-size: 0.93rem; line-height: 1.55; }
+  .bonus { margin-top: 24px; background: var(--ink); color: #e8e8e8; border-radius: var(--radius); padding: 24px 26px; box-shadow: var(--shadow-sm); }
+  .bonus strong { color: var(--gold); font-family: 'Archivo', sans-serif; }
+  .bonus p { margin: 0; }
+
+  /* ---------- AI tasks ---------- */
+  .ai { background: var(--dark); color: #e8e8e8; }
+  .ai h2 { color: #fff; }
+  .ai .section-head p { color: #c8c8c8; }
+  .ai-list { list-style: none; display: grid; grid-template-columns: 1fr; gap: 0 36px; max-width: 1080px; margin: 0 auto; }
+  @media (min-width: 860px) { .ai-list { grid-template-columns: 1fr 1fr; } }
+  .ai-list li { padding: 14px 0; border-top: 1px solid #2a2a2c; color: #d6d6d6; font-size: 0.97rem; }
+  .ai-list li strong { color: var(--gold); margin-right: 4px; }
+  .ai-list.ai-layers { grid-template-columns: 1fr; max-width: 860px; list-style: decimal; padding-left: 1.4em; }
+  .ai-list.ai-layers li::marker { color: var(--gold); font-weight: 700; }
+
+  /* ---------- Software ---------- */
+  .value { background: var(--surface); border: 1px solid var(--border); border-top: 4px solid var(--gold); border-radius: var(--radius); box-shadow: var(--shadow-sm); overflow: hidden; }
+  .value-block { padding: 30px 30px 26px; }
+  .value-block + .value-block { border-top: 1px solid var(--border); }
+  .value-block p { color: var(--body); }
+  .value-block h3 { font-size: clamp(1.2rem, 2.4vw, 1.5rem); }
+  .ticks { list-style: none; }
+  .ticks li { position: relative; padding: 10px 0 10px 26px; color: var(--body); font-size: 0.98rem; border-top: 1px solid var(--border); }
+  .ticks li:first-child { border-top: 0; }
+  .ticks li::before { content: ""; position: absolute; left: 2px; top: 19px; width: 9px; height: 9px; border-radius: 50%; background: var(--gold); }
+  .ticks li strong { color: var(--ink); }
+
+  /* ---------- About ---------- */
+  .about { background: var(--dark); color: #e8e8e8; }
+  .about-grid { display: grid; grid-template-columns: 1fr; gap: 36px; align-items: center; max-width: 960px; margin: 0 auto; }
+  @media (min-width: 800px) { .about-grid { grid-template-columns: 300px 1fr; gap: 56px; } }
+  .about img { width: 100%; max-width: 300px; aspect-ratio: 4 / 5; object-fit: cover; object-position: center 20%; border-radius: var(--radius-lg); border: 3px solid var(--gold); display: block; margin: 0 auto; }
+  .about h2 { color: #fff; }
+  .about p { color: #d6d6d6; font-size: 1.06rem; }
+
+  /* ---------- Run details, price, guarantee ---------- */
+  .facts { list-style: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-sm); overflow: hidden; }
+  .facts li { display: grid; grid-template-columns: 1fr; gap: 2px; padding: 18px 24px; border-top: 1px solid var(--border); color: var(--body); }
+  .facts li:first-child { border-top: 0; }
+  @media (min-width: 700px) { .facts li { grid-template-columns: 200px 1fr; gap: 20px; } }
+  .facts li strong { font-family: 'Archivo', sans-serif; color: var(--ink); }
+  .price-grid { display: grid; grid-template-columns: 1fr; gap: 20px; margin-bottom: 1.6rem; }
+  @media (min-width: 700px) { .price-grid { grid-template-columns: 1fr 1fr; } }
+  .price-box { background: var(--surface); border: 1px solid var(--border); border-top: 4px solid var(--gold); border-radius: var(--radius); padding: 26px 26px 22px; box-shadow: var(--shadow-sm); text-align: center; display: flex; flex-direction: column; justify-content: center; }
+  .price-box small { display: block; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; font-size: 0.78rem; color: var(--gold-dark); margin-bottom: 6px; }
+  .price-box .amt { display: block; font-family: 'Archivo', sans-serif; font-weight: 900; font-size: clamp(2rem, 5vw, 2.6rem); line-height: 1.1; }
+  .price-box .amt.amt-long { font-size: clamp(1.35rem, 3vw, 1.6rem); line-height: 1.25; }
+  .price-box .amt-sub { display: block; color: var(--muted); font-size: 0.94rem; margin-top: 6px; }
+  .price-box.full { background: var(--ink); border-color: var(--ink); border-top-color: var(--gold); }
+  .price-box.full .amt { color: #fff; }
+  .price-box.full small { color: var(--gold); }
+  .fine { color: var(--body); font-size: 0.98rem; }
+  .guarantee { margin-top: 36px; background: #fff8dc; border: 1px solid var(--gold); border-left: 6px solid var(--gold); border-radius: var(--radius); padding: 28px 28px 22px; }
+  .guarantee h2 { font-size: clamp(1.4rem, 3vw, 1.9rem); }
+  .guarantee p { color: var(--body); }
+  .mid-cta { text-align: center; margin-top: 40px; }
+
+  /* ---------- FAQ (as /vsl/) ---------- */
+  .faq { max-width: 800px; margin: 0 auto; }
+  .faq details { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 10px; }
+  .faq details[open] { border-color: var(--gold); }
+  .faq summary { padding: 20px 56px 20px 24px; cursor: pointer; font-weight: 700; font-size: 1.02rem; list-style: none; position: relative; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: "+"; position: absolute; right: 24px; top: 50%; transform: translateY(-50%); color: var(--gold-dark); font-size: 1.5rem; line-height: 1; font-weight: 400; transition: transform 0.2s; }
+  .faq details[open] summary::after { transform: translateY(-50%) rotate(45deg); }
+  .faq .answer { padding: 0 24px 22px; color: var(--body); }
+  .faq .answer p:last-child { margin-bottom: 0; }
+
+  /* ---------- Final CTA ---------- */
+  .final-cta { background: var(--dark); color: #e8e8e8; text-align: center; border-top: 1px solid #2a2a2c; }
+  .final-cta h2 { color: #fff; }
+  .final-cta p { color: #d6d6d6; font-size: 1.08rem; }
+  .final-cta .mid-cta { margin-top: 26px; }
+  .final-cta .alt-route { margin-top: 26px; font-size: 0.95rem; color: #a8a8aa; }
+  .final-cta .alt-route a { color: var(--gold); }
+
+  footer { background: #0d0d0e; color: #8a8a8c; text-align: center; padding: 36px 0; font-size: 0.86rem; }
+  footer a { color: var(--gold); }
+
+  @media (max-width: 640px) {
+    section { padding: 60px 0; }
+    .container, .container-narrow { padding: 0 16px; }
+    .hero { padding: 44px 0 52px; }
+    .hero h1 { font-size: 1.85rem; }
+    .hero-run { font-size: 0.92rem; padding: 12px 14px; }
+    .btn { padding: 16px 20px; font-size: 0.86rem; letter-spacing: 0.8px; width: 100%; }
+    .fit-card, .track { padding: 24px 20px; }
+    .value-block { padding: 24px 20px 20px; }
+    .facts li { padding: 16px 18px; }
+    .guarantee { padding: 22px 20px 16px; }
+    .faq summary { padding: 18px 48px 18px 18px; }
+    .faq summary::after { right: 18px; }
+    .faq .answer { padding: 0 18px 20px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= HERO ================= -->
+<section class="hero">
+  <div class="hero-stills" aria-hidden="true">
+    <div style="background-image:url('/vsl/event-room-1.jpg')"></div>
+    <div style="background-image:url('/vsl/event-room-2.jpg')"></div>
+  </div>
+  <div class="container-narrow">
+    <p class="prog-name"><span data-programme-name></span> Live</p>
+    <h1>How to get off the tools and grow your building company, without the work or the money drying up.</h1>
+    <p class="lead">For ambitious builders and trades under £750k who want proper pricing, steady enquiries, and a clear plan to stop working as a tradesperson.</p>
+    <p class="subhead">Most builders under £750k guess when they can step off site. Wait too long and you just pile on more hours. Jump too early and the cash dries up. That was me for years.</p>
+    <p class="hero-run">Live online on Wednesday 6 January 2027 at 7.30pm UK. £45, with the replay included for 72 hours.</p>
+    <div>
+      <a href="https://buy.stripe.com/bJe9AT3Wtfrtamk7uF9k40F" class="btn">Book your seat for £45</a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= WHO IT IS FOR ================= -->
+<section class="alt" id="fit">
+  <div class="container">
+    <div class="section-head">
+      <h2>Who it's for (and who it isn't)</h2>
+    </div>
+    <div class="fit-grid">
+      <div class="fit-card">
+        <h3>For you if:</h3>
+        <ul>
+          <li>You run a UK building or trades business under £750k.</li>
+          <li>You are still on the tools most days and want a practical plan to run the company properly.</li>
+          <li>You are ready to sit down with your real numbers for an evening.</li>
+        </ul>
+      </div>
+      <div class="fit-card no">
+        <h3>Not for you if:</h3>
+        <ul>
+          <li>You already turn over more than £750k.</li>
+          <li>You want a pep talk rather than doing the sums on your own business.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= WHAT YOU'LL WORK OUT ================= -->
+<section id="work-out">
+  <div class="container-narrow prose">
+    <h2>What you'll work out</h2>
+    <p>No wall of slides. We are doing one useful job live together.</p>
+    <p class="pull">You will work out your own "off the tools number": the turnover and margin your business needs before you can come off site.</p>
+    <p>We use anonymous one-click polls, so nobody has to type private numbers into a public chat.</p>
+    <p>At the end, I will open places for <strong data-programme-name></strong>: Get off the tools and grow your building company, without the work or the money drying up. Public enrolment closes Tuesday 12 January, before Week 1 Kick-off on Wednesday 13 January 2027.</p>
+  </div>
+</section>
+
+<!-- ================= WHEN + TICKET ================= -->
+<section class="alt" id="ticket">
+  <div class="container-narrow">
+    <div class="price-grid">
+      <div class="price-box full">
+        <small>When</small>
+        <span class="amt amt-long">Wednesday 6 January 2027 at 7.30pm UK</span>
+        <span class="amt-sub">Live online. 75 minutes plus Q&amp;A, done by 9pm.</span>
+      </div>
+      <div class="price-box">
+        <small>The ticket</small>
+        <span class="amt">£45</span>
+        <span class="amt-sub">With the replay included for 72 hours.</span>
+      </div>
+    </div>
+    <p class="fine" style="text-align:center">If you join <strong data-programme-name></strong> afterwards, your <strong>£45 comes off the programme fee</strong>.</p>
+    <div class="mid-cta">
+      <a href="https://buy.stripe.com/bJe9AT3Wtfrtamk7uF9k40F" class="btn">Book your seat for £45</a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section id="faq">
+  <div class="container">
+    <div class="section-head">
+      <h2>FAQ</h2>
+    </div>
+    <div class="faq">
+      <details>
+        <summary>What if a job runs over and I miss it live?</summary>
+        <div class="answer"><p>The replay is included for 72 hours, so you can watch it back in your own time.</p></div>
+      </details>
+      <details>
+        <summary>Do I have to share my figures with the room?</summary>
+        <div class="answer"><p>No. Your numbers stay on your own sheet. We use one-click polls so nobody types turnover or margin in the chat.</p></div>
+      </details>
+      <details>
+        <summary>What should I bring?</summary>
+        <div class="answer"><p>A pen, a calculator, and a rough idea of your last 12 months' turnover and monthly overheads.</p></div>
+      </details>
+      <details>
+        <summary>Is this just a sales pitch?</summary>
+        <div class="answer"><p>No. You will work out your own off the tools number live. At the end, I will walk through <strong data-programme-name></strong> for anyone who wants to go further.</p></div>
+      </details>
+      <details>
+        <summary>How does the £45 credit work?</summary>
+        <div class="answer"><p>Join <strong data-programme-name></strong> after the workshop and the full £45 comes off your course fee.</p></div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FINAL CTA ================= -->
+<section class="final-cta" id="final">
+  <div class="container-narrow">
+    <h2><span data-programme-name></span> Live</h2>
+    <p>Live online on Wednesday 6 January 2027 at 7.30pm UK. 75 minutes plus Q&amp;A, done by 9pm.</p>
+    <div class="mid-cta">
+      <a href="https://buy.stripe.com/bJe9AT3Wtfrtamk7uF9k40F" class="btn">Book your seat for £45</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <p>&copy; 2026 Develop Coaching · develop-coaching.com</p>
+    <p style="margin-top:6px;">Questions? <a href="mailto:hello@develop-coaching.com">hello@develop-coaching.com</a></p>
+    <p style="margin-top:6px;"><a href="/privacy/">Privacy Policy</a> · <a href="#" class="cky-banner-element dc-cookie-settings">Cookie settings</a></p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  // ------------------------------------------------------------------
+  // PROGRAMME NAME: the one place to change it if the trade mark check
+  // on the name does not come back clean. Every [data-programme-name]
+  // spot and the browser tab title use it.
+  // ------------------------------------------------------------------
+  var PROGRAMME_NAME = 'Trade to Company';
+
+  [].forEach.call(document.querySelectorAll('[data-programme-name]'), function(el){
+    el.textContent = PROGRAMME_NAME;
+  });
+  document.title = PROGRAMME_NAME + ' Live | Develop Coaching';
+
+  // Source attribution. Ads and emails arrive with ?utm_source=... in the URL.
+  // A Stripe Payment Link only carries ONE custom field through to the webhook,
+  // client_reference_id, so we pack the source into that single field and the
+  // ticket counter unpacks it into the Slack alert.
+  (function () {
+    var p = new URLSearchParams(window.location.search);
+    function clean(v, max) {
+      return (v || '').toString().toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, max || 50);
+    }
+    var source = clean(p.get('utm_source')) || 'direct';
+    var campaign = clean(p.get('utm_campaign'));
+    var content = clean(p.get('utm_content'));   // which ad or reel
+    var term = clean(p.get('utm_term'));         // audience or ad set
+    var parts = ['s-' + source];
+    if (campaign) parts.push('c-' + campaign);
+    if (content) parts.push('a-' + content);
+    if (term) parts.push('t-' + term);
+    var cref = parts.join('__').slice(0, 200);
+    var links = document.querySelectorAll('a[href*="buy.stripe.com"]');
+    for (var i = 0; i < links.length; i++) {
+      try {
+        var u = new URL(links[i].href);
+        u.searchParams.set('client_reference_id', cref);
+        links[i].href = u.toString();
+      } catch (e) {}
+    }
+  })();
+
+  // Meta InitiateCheckout: fires when any Stripe checkout link is clicked.
+  document.addEventListener('click', function (e) {
+    var link = e.target.closest('a[href*="buy.stripe.com"]');
+    if (link && typeof fbq === 'function') {
+      fbq('track', 'InitiateCheckout', {value: 45.00, currency: 'GBP', content_name: 'Trade to Company Live Ticket'});
+    }
+  });
+})();
+</script>
+</body>
+</html>
