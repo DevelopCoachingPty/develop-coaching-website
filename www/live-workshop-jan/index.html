@@ -285,7 +285,7 @@ fbq('track', 'ViewContent', {content_name: 'Trade to Company Live LP'});
     <p class="subhead">Most builders under £750k guess when they can step off site. Wait too long and you just pile on more hours. Jump too early and the cash dries up. That was me for years.</p>
     <p class="hero-run">Live online on Wednesday 6 January 2027 at 7.30pm UK. £45, with the replay included for 72 hours.</p>
     <div>
-      <a href="https://buy.stripe.com/bJe9AT3Wtfrtamk7uF9k40F" class="btn">Book your seat for £45</a>
+      <a href="#" class="btn" data-checkout>Book your seat for £45</a>
     </div>
   </div>
 </section>
@@ -344,7 +344,7 @@ fbq('track', 'ViewContent', {content_name: 'Trade to Company Live LP'});
     </div>
     <p class="fine" style="text-align:center">If you join <strong data-programme-name></strong> afterwards, your <strong>£45 comes off the programme fee</strong>.</p>
     <div class="mid-cta">
-      <a href="https://buy.stripe.com/bJe9AT3Wtfrtamk7uF9k40F" class="btn">Book your seat for £45</a>
+      <a href="#" class="btn" data-checkout>Book your seat for £45</a>
     </div>
   </div>
 </section>
@@ -386,7 +386,7 @@ fbq('track', 'ViewContent', {content_name: 'Trade to Company Live LP'});
     <h2><span data-programme-name></span> Live</h2>
     <p>Live online on Wednesday 6 January 2027 at 7.30pm UK. 75 minutes plus Q&amp;A, done by 9pm.</p>
     <div class="mid-cta">
-      <a href="https://buy.stripe.com/bJe9AT3Wtfrtamk7uF9k40F" class="btn">Book your seat for £45</a>
+      <a href="#" class="btn" data-checkout>Book your seat for £45</a>
     </div>
   </div>
 </section>
@@ -412,6 +412,19 @@ fbq('track', 'ViewContent', {content_name: 'Trade to Company Live LP'});
     el.textContent = PROGRAMME_NAME;
   });
   document.title = PROGRAMME_NAME + ' Live | Develop Coaching';
+
+  // ------------------------------------------------------------------
+  // CHECKOUT LINK: held empty until go-live so nobody can pay early.
+  // At go-live set it to the shared Live Workshop Stripe link:
+  //   https://buy.stripe.com/bJe9AT3Wtfrtamk7uF9k40F
+  // (and point that link's after-payment redirect at the thank-you page).
+  // ------------------------------------------------------------------
+  var CHECKOUT_URL = '';
+  [].forEach.call(document.querySelectorAll('a[data-checkout]'), function(a){
+    if (CHECKOUT_URL) { a.href = CHECKOUT_URL; return; }
+    a.title = 'Booking opens soon';
+    a.addEventListener('click', function(e){ e.preventDefault(); });
+  });
 
   // Source attribution. Ads and emails arrive with ?utm_source=... in the URL.
   // A Stripe Payment Link only carries ONE custom field through to the webhook,
