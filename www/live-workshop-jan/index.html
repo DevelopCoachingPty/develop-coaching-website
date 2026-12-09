@@ -34,7 +34,17 @@
         }
         .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
 
-        /* Top banner: date + credit urgency only. No seat caps, no seats bar. */
+        /* Sign-up bar: real ticket count from the Stripe counter, towards a labelled goal
+           of 100 (Chloe, 9 Dec 2026). Not a seat cap. Stays hidden until the first real
+           sale, and if the count cannot be read. */
+        .signup-bar { background: #2b2a2c; color: var(--white); padding: 12px 20px 14px; text-align: center; }
+        .signup-bar[hidden] { display: none; }
+        .signup-bar .signup-text { font-weight: 700; font-size: 1rem; margin-bottom: 8px; }
+        .signup-bar .signup-text strong { color: var(--yellow); }
+        .signup-bar .signup-track { max-width: 560px; height: 12px; margin: 0 auto; background: rgba(255,255,255,0.18); border-radius: 99px; overflow: hidden; }
+        .signup-bar .signup-fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--yellow), var(--orange)); border-radius: 99px; transition: width 1.2s ease; }
+
+        /* Top banner: date + credit urgency only. No seat caps. */
         .top-banner {
             background: var(--grey);
             color: var(--white);
@@ -573,6 +583,10 @@ fbq('track', 'ViewContent', {content_name: 'Trade to Company Live LP'});
 <body>
 
 <!-- Top banner: date + ticket only. No seat caps, no seats bar. -->
+<div class="signup-bar" id="signupBar" hidden>
+    <div class="signup-text"><strong data-signup-count>0</strong> builders booked so far. Goal: 100 in the room.</div>
+    <div class="signup-track" role="progressbar" aria-label="Builders booked towards the goal of 100" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="signup-fill"></div></div>
+</div>
 <div class="top-banner">
     Wednesday 6 January, 7.30pm UK, live online. <strong>£45, with the replay included for 72 hours.</strong>
 </div>
@@ -1273,6 +1287,27 @@ fbq('track', 'ViewContent', {content_name: 'Trade to Company Live LP'});
     lay();
     window.addEventListener('resize', lay);
   });
+})();
+</script>
+<script>
+/* Sign-up bar: reads the live ticket count (count only, no names) from the Stripe to
+   Sheet counter. Every real £45 ticket moves it on. Nothing is made up: no count, no bar. */
+(function(){
+  var GOAL = 100;
+  var COUNT_URL = 'https://script.google.com/macros/s/AKfycbws4yTQd_cn_ivipitjA2tx-Zv6vfWYJscIpieohlGyYzlW-KncmpEWfxA6rCwGPilxWg/exec?count=1';
+  var bar = document.getElementById('signupBar');
+  if (!bar || !window.fetch) return;
+  fetch(COUNT_URL).then(function(r){ return r.json(); }).then(function(d){
+    var n = parseInt(d && d.count, 10);
+    if (!(n >= 1) || d.event !== 'trade-to-company-live-jan-2027') return;
+    bar.querySelector('[data-signup-count]').textContent = n;
+    var track = bar.querySelector('.signup-track');
+    track.setAttribute('aria-valuenow', Math.min(n, GOAL));
+    bar.hidden = false;
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){
+      bar.querySelector('.signup-fill').style.width = Math.min(100, Math.max(4, n / GOAL * 100)) + '%';
+    }); });
+  }).catch(function(){});
 })();
 </script>
 </body>
