@@ -26,8 +26,8 @@
   gtag('config', 'G-PXT2VCVFLW');
 </script>
 
-<!-- Meta Pixel 454680953864989 (same base code as /vsl/). PageView only:
-     this preview collects nothing, so it fires no ViewContent or InitiateCheckout yet. -->
+<!-- Meta Pixel 260128381862353 (the workshop pixel, same as every DC workshop page).
+     PageView + ViewContent on load, InitiateCheckout on a checkout click (bottom of page). -->
 <script>
 !function(f,b,e,v,n,t,s)
 {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
@@ -37,8 +37,9 @@ n.queue=[];t=b.createElement(e);t.async=!0;
 t.src=v;s=b.getElementsByTagName(e)[0];
 s.parentNode.insertBefore(t,s)}(window, document,'script',
 'https://connect.facebook.net/en_US/fbevents.js');
-fbq('init', '454680953864989');
+fbq('init', '260128381862353');
 fbq('track', 'PageView');
+fbq('track', 'ViewContent', {content_name: 'Trade to Company Live LP'});
 </script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -284,7 +285,7 @@ fbq('track', 'PageView');
     <p class="subhead">Most builders under £750k guess when they can step off site. Wait too long and you just pile on more hours. Jump too early and the cash dries up. That was me for years.</p>
     <p class="hero-run">Live online on Wednesday 6 January 2027 at 7.30pm UK. £45, with the replay included for 72 hours.</p>
     <div>
-      <a href="#" class="btn" data-todo="WORKSHOP REGISTRATION LINK: £45 ticket checkout">Book your seat for £45</a>
+      <a href="https://buy.stripe.com/bJe9AT3Wtfrtamk7uF9k40F" class="btn">Book your seat for £45</a>
     </div>
   </div>
 </section>
@@ -343,7 +344,7 @@ fbq('track', 'PageView');
     </div>
     <p class="fine" style="text-align:center">If you join <strong data-programme-name></strong> afterwards, your <strong>£45 comes off the programme fee</strong>.</p>
     <div class="mid-cta">
-      <a href="#" class="btn" data-todo="WORKSHOP REGISTRATION LINK: £45 ticket checkout">Book your seat for £45</a>
+      <a href="https://buy.stripe.com/bJe9AT3Wtfrtamk7uF9k40F" class="btn">Book your seat for £45</a>
     </div>
   </div>
 </section>
@@ -385,7 +386,7 @@ fbq('track', 'PageView');
     <h2><span data-programme-name></span> Live</h2>
     <p>Live online on Wednesday 6 January 2027 at 7.30pm UK. 75 minutes plus Q&amp;A, done by 9pm.</p>
     <div class="mid-cta">
-      <a href="#" class="btn" data-todo="WORKSHOP REGISTRATION LINK: £45 ticket checkout">Book your seat for £45</a>
+      <a href="https://buy.stripe.com/bJe9AT3Wtfrtamk7uF9k40F" class="btn">Book your seat for £45</a>
     </div>
   </div>
 </section>
@@ -412,11 +413,41 @@ fbq('track', 'PageView');
   });
   document.title = PROGRAMME_NAME + ' Live | Develop Coaching';
 
-  // Placeholder links: no checkout URL yet (see each link's data-todo). Stop "#"
-  // from jumping to the top so the preview reads cleanly.
-  [].forEach.call(document.querySelectorAll('a[data-todo]'), function(a){
-    a.title = 'Link to be added: ' + a.getAttribute('data-todo');
-    a.addEventListener('click', function(e){ e.preventDefault(); });
+  // Source attribution. Ads and emails arrive with ?utm_source=... in the URL.
+  // A Stripe Payment Link only carries ONE custom field through to the webhook,
+  // client_reference_id, so we pack the source into that single field and the
+  // ticket counter unpacks it into the Slack alert.
+  (function () {
+    var p = new URLSearchParams(window.location.search);
+    function clean(v, max) {
+      return (v || '').toString().toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, max || 50);
+    }
+    var source = clean(p.get('utm_source')) || 'direct';
+    var campaign = clean(p.get('utm_campaign'));
+    var content = clean(p.get('utm_content'));   // which ad or reel
+    var term = clean(p.get('utm_term'));         // audience or ad set
+    var parts = ['s-' + source];
+    if (campaign) parts.push('c-' + campaign);
+    if (content) parts.push('a-' + content);
+    if (term) parts.push('t-' + term);
+    var cref = parts.join('__').slice(0, 200);
+    var links = document.querySelectorAll('a[href*="buy.stripe.com"]');
+    for (var i = 0; i < links.length; i++) {
+      try {
+        var u = new URL(links[i].href);
+        u.searchParams.set('client_reference_id', cref);
+        links[i].href = u.toString();
+      } catch (e) {}
+    }
+  })();
+
+  // Meta InitiateCheckout: fires when any Stripe checkout link is clicked.
+  document.addEventListener('click', function (e) {
+    var link = e.target.closest('a[href*="buy.stripe.com"]');
+    if (link && typeof fbq === 'function') {
+      fbq('track', 'InitiateCheckout', {value: 45.00, currency: 'GBP', content_name: 'Trade to Company Live Ticket'});
+    }
   });
 })();
 </script>
