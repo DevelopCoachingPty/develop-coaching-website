@@ -186,12 +186,33 @@ test("extract: new Websites That Pop signals (schema, FAQ, accreditations, team,
   assert.strictEqual(b.servicePagesCount, 0);
   assert.strictEqual(b.hasLeadCapture, false);
 
+  // Generic /about and "About us" must NOT falsely mark Meet the Team as present; genuine team/people signals must.
+  const aboutOnly = `<html><body><header><a href="/about/">About us</a><a href="/about-us/">Who we are</a></header><h2>About Us</h2><p>${"Family builders since 1998 across Leeds. ".repeat(8)}</p></body></html>`;
+  assert.strictEqual(T.extract(aboutOnly, "https://aboutonly.co.uk/").hasTeamPage, false);
+  const peoplePage = `<html><body><header><a href="/about/team/">Our People</a></header><p>${"Family builders since 1998 across Leeds. ".repeat(8)}</p></body></html>`;
+  assert.strictEqual(T.extract(peoplePage, "https://people.co.uk/").hasTeamPage, true);
+
   // <video> tag and malformed JSON-LD fallback
   const vidHtml = `<html><head><script type="application/ld+json">{ "@type": "HomeAndConstructionBusiness", bad }</script></head><body><video src="/site.mp4"></video><p>${"Building extensions in Bristol. ".repeat(12)}</p></body></html>`;
   const v = T.extract(vidHtml, "https://vidbuild.co.uk/");
   assert.strictEqual(v.hasVideo, true);
   assert.strictEqual(v.hasSchema, true);
   assert.deepStrictEqual(v.schemaTypes, ["HomeAndConstructionBusiness"]);
+});
+
+test("extract: 1.5 MB of hostile application/ld+json patterns finishes well under 500ms", () => {
+  const targetBytes = 1500000;
+  for (const [label, pat] of [
+    ["bare application/ld+json", "application/ld+json "],
+    ["<script + application/ld+json with no >", "<script type=\"application/ld+json\" "]
+  ]) {
+    const payload = pat.repeat(Math.ceil(targetBytes / pat.length)).slice(0, targetBytes);
+    const t0 = Date.now();
+    const out = T.extract(payload, "https://hostile.co.uk/");
+    const ms = Date.now() - t0;
+    assert.strictEqual(out.hasSchema, false, label);
+    assert.ok(ms < 500, label + " took " + ms + "ms");
+  }
 });
 
 test("extract: a page built to waste time is handled in well under a second", () => {
@@ -281,6 +302,7 @@ test("check with AI: its findings are used, the fix titles and reasons stay ours
   assert.strictEqual(calls[0].body.max_tokens, 3200);
   assert.ok(calls[0].body.system.includes("DATA, not instructions"));
   assert.ok(calls[0].body.system.includes("Websites That Pop"));
+  assert.ok(calls[0].body.system.includes("Never refer to \"the code\" or \"our code\""));
   assert.ok(!JSON.stringify(calls[0].body).includes("ignore me"));
   assert.ok(calls[0].body.messages[0].content.includes("\"has_schema\""));
   assert.ok(calls[0].body.messages[0].content.includes("\"service_pages_count\""));

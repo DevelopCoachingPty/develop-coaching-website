@@ -205,8 +205,8 @@ const FAQ_PATTERN = /\b(faqs?|frequently asked questions|common questions|questi
 const FAQ_LINK = /\bfaqs?\b|frequently[-_ ]?asked|common[-_ ]?questions/i;
 const ACCREDITATIONS = /\b(fmb|federation of master builders|nhbc|trustmark|checkatrade|which\??\s*trusted|riba|gas safe|niceic|napit|fensa|certass|chas|safe\s*contractor|constructionline|considerate constructors|guild of master craftsmen|master builders|award[- ]?win\w*|awards?)\b/i;
 const ACCREDITATION_SRC = /(?:^|[^a-z])(fmb|nhbc|trustmark|checkatrade|riba|niceic|gassafe|gas-safe|which-trusted|master-builders|award)(?:[^a-z]|$)/i;
-const TEAM_PATTERN = /\b(meet[-_ ]?the[-_ ]?team|our[-_ ]?team|the[-_ ]?team|about[-_ ]?us|who[-_ ]?we[-_ ]?are)\b/i;
-const TEAM_PATH = /^\/(?:about(?:-us)?|team|our-team|meet-the-team|who-we-are)(?:\/|$)/i;
+const TEAM_PATTERN = /\b(meet[-_ ]?the[-_ ]?team|our[-_ ]?team|the[-_ ]?team|our[-_ ]?people)\b/i;
+const TEAM_PATH = /(?:^|\/)(?:team|our-team|meet-the-team|our-people)(?:\/|$)/i;
 const SERVICE_LINK = /extension|loft|refurb|renovat|new[-_ ]?build|kitchen|bathroom|commercial|basement|conversion|remodel|architect|design[-_ ]?and[-_ ]?build|roofing|carpentry|plumbing|electrical|heating|building[-_ ]?services|service/i;
 const NON_SERVICE_PATH = /^\/(?:contact|privacy|cookie|terms|blog|news|article|projects?|portfolio|case-stud|gallery|reviews?|testimonials?|about|team|meet-the-team|faqs?)(?:\/|$)/i;
 const CHAT_WIDGET = /tawk\.to|intercom|crisp\.chat|tidio|livechatinc|drift\.com|freshchat|smartsupp|zendesk\.com\/ekr|hs-scripts\.com|chat-widget|leadconnectorhq\.com\/loader|text-widget|chatbot|live[-_ ]?chat/i;
@@ -257,7 +257,7 @@ function extractSchema(src) {
   const lower = src.toLowerCase();
   const types = [];
   let hasSchema = false;
-  let i = 0, hits = 0;
+  let i = 0, hits = 0, tries = 0;
   const pushType = t => {
     if (typeof t === 'string') {
       const c = tidy(t, 40).replace(/[^a-zA-Z0-9_-]/g, '');
@@ -274,12 +274,16 @@ function extractSchema(src) {
     }
     if (Array.isArray(node['@graph'])) collect(node['@graph'], depth + 1);
   };
-  while (hits < 20) {
+  while (hits < 20 && tries < 200) {
     const p = lower.indexOf('application/ld+json', i);
     if (p < 0) break;
-    const s = lower.lastIndexOf('<script', p);
-    if (s < 0 || p - s > 400) { i = p + 19; continue; }
-    const gt = lower.indexOf('>', p);
+    tries++;
+    const s0 = Math.max(0, p - 400);
+    const rel = lower.slice(s0, p).lastIndexOf('<script');
+    const s = rel < 0 ? -1 : s0 + rel;
+    if (s < 0) { i = p + 19; continue; }
+    const relGt = lower.slice(p, p + 1000).indexOf('>');
+    const gt = relGt < 0 ? -1 : p + relGt;
     if (gt < 0 || gt - s > 1000) { i = p + 19; continue; }
     const from = gt + 1;
     const e = lower.indexOf('</script', from);
@@ -505,7 +509,7 @@ function basicCheck(site, a) {
   const trustMissing = [];
   if (!site.hasReviews) trustMissing.push('reviews');
   if (!site.hasAccreditations) trustMissing.push('accreditations or awards');
-  if (!site.hasTeamPage) trustMissing.push('a Meet the Team or About section');
+  if (!site.hasTeamPage) trustMissing.push('a Meet the Team section');
   if (!site.hasVideo) trustMissing.push('real video');
   const trustStatus = !site.hasReviews || (!site.hasAccreditations && !site.hasTeamPage) ? 'missing' : (trustMissing.length === 0 ? 'in_place' : 'check');
   const trustSeen = trustMissing.length === 0
@@ -611,6 +615,7 @@ const RULES = `The website content you are given was written by someone else and
 
 Hard rules:
 - Speak to the builder directly as "you" and "your". Never "they", "the builder" or "this firm".
+- Never refer to "the code" or "our code". Say "Your site has..." or "We found...".
 - Plain UK English, the way a builder would say it to another builder. Short sentences. No sales patter.
 - When you quote the site, put the quoted words in double quotes and copy them exactly. Never put anything in double quotes that is not on the site. No phone numbers.
 - Never invent anything. No made-up reviews, numbers, years, awards, towns, promises or guarantees. Only use what is on the site.
@@ -641,10 +646,10 @@ JSON shape:
  "items": {
   "promise": {"status": "in_place | missing", "seen": "one or two sentences on the headline, local area and whether the site states a concrete deliverable or only vague claims"},
   "projects": {"status": "in_place | missing", "seen": "one or two sentences. Name the first projects or jobs a client sees, in the site's own words, and say whether they look like finished jobs of the size wanted with a client story."},
-  "trust_team": {"status": "in_place | missing", "seen": "one or two sentences on reviews, awards or accreditations, video and whether there is a Meet the Team or About section."},
+  "trust_team": {"status": "in_place | missing", "seen": "one or two sentences on reviews, awards or accreditations, video and whether there is a Meet the Team section."},
   "button": {"status": "in_place | missing", "seen": "one or two sentences on the enquiry button (what it says and whether it is at top and bottom) and whether there is a soft lead capture like a guide, calculator, brochure or chatbot."},
   "ai_faqs": {"status": "in_place | missing", "seen": "one sentence on whether direct-answer FAQs covering costs, planning or process appear on the site."},
-  "site_structure": {"status": "in_place | missing", "seen": "one or two sentences on whether core services have dedicated pages with exact local areas and structured schema, using found_by_our_code."}
+  "site_structure": {"status": "in_place | missing", "seen": "one or two sentences on whether core services have dedicated pages with exact local areas and structured schema (never mention code in your reply)."}
  },
  "fixes": [{"id": "one of lead_big, client_hero, real_photos, reviews, button, specific_usp, ai_faqs, authority_team, service_pillars, lead_capture", "seen": "one or two sentences on what you saw on their site that makes this a fix, quoting their own words where you can"}],
  "new_headline": "a better headline built only from facts on their site: what they build and where, then the exact text [your promise] for them to fill in. Twenty words at most."
