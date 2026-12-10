@@ -38,7 +38,14 @@
            of 100 (Chloe, 9 Dec 2026). Not a seat cap. Stays hidden until the first real
            sale, and if the count cannot be read. */
         .signup-bar { background: #2b2a2c; color: var(--white); padding: 10px 20px 12px; text-align: center; position: sticky; top: 0; z-index: 900; box-shadow: 0 2px 10px rgba(0,0,0,0.25); }
+        .signup-bar { display: flex; align-items: center; justify-content: center; gap: 16px; }
+        .signup-bar .signup-main { flex: 0 1 560px; min-width: 0; }
         .signup-bar .signup-text { display: flex; justify-content: center; align-items: center; }
+        .signup-bar .signup-book { flex: none; background: var(--yellow); color: #2b2a2c; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; font-size: 0.9rem; padding: 10px 16px; border-radius: 8px; text-decoration: none; white-space: nowrap; }
+        .signup-bar .signup-book:hover { filter: brightness(1.08); }
+        @media (max-width: 600px) { .signup-bar { padding: 8px 12px 10px; gap: 10px; } .signup-bar .signup-text { font-size: 0.86rem; } .signup-bar .signup-book { font-size: 0.8rem; padding: 9px 12px; } }
+        .cta-guarantee { margin-top: 8px; font-size: 0.95rem; font-weight: 600; color: var(--grey); }
+        .cta-guarantee.on-dark { color: rgba(255,255,255,0.92); }
         .signup-bar .pulse { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #3ddc84; margin-right: 10px; animation: sbpulse 1.6s infinite; }
         @keyframes sbpulse { 0% { box-shadow: 0 0 0 0 rgba(61,220,132,0.7); } 70% { box-shadow: 0 0 0 10px rgba(61,220,132,0); } 100% { box-shadow: 0 0 0 0 rgba(61,220,132,0); } }
         /* Hero facts: date, time, format, ticket above the book button */
@@ -645,8 +652,11 @@ fbq('track', 'ViewContent', {content_name: 'Trade to Company Live LP'});
 <!-- Sticky top bar: always shows the countdown. "Seats are filling" and the progress bar
      only appear once real tickets are counted (live Stripe count, goal 100, not a seat cap). -->
 <div class="signup-bar" id="signupBar">
-    <div class="signup-text"><span class="pulse"></span>Seats are filling&nbsp;&middot;&nbsp;<strong data-countdown-days>Starts 6 January</strong></div>
-    <div class="signup-track" role="progressbar" aria-label="Seats filling" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="signup-fill"></div></div>
+    <div class="signup-main">
+        <div class="signup-text"><span class="pulse"></span>Seats are filling&nbsp;&middot;&nbsp;<strong data-countdown-days>Starts 6 January</strong></div>
+        <div class="signup-track" role="progressbar" aria-label="Seats filling" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="signup-fill"></div></div>
+    </div>
+    <a href="#" class="signup-book" data-checkout>Book £45</a>
 </div>
 
 <!-- 1. Hero (v5: countdown + book button) -->
@@ -664,6 +674,7 @@ fbq('track', 'ViewContent', {content_name: 'Trade to Company Live LP'});
         </div>
         <div class="hero-cta">
             <a href="#" class="cta-button" data-checkout>Book your seat for £45</a>
+            <p class="cta-guarantee on-dark">Not worth £45? We'll refund every penny.</p>
         </div>
     </div>
 </section>
@@ -734,6 +745,7 @@ fbq('track', 'ViewContent', {content_name: 'Trade to Company Live LP'});
         <div style="text-align: center; margin-top: 40px;">
             <a href="#" class="cta-button" data-checkout>Book your seat for £45</a>
             <p class="cta-sub">£45, with the replay included for 72 hours.</p>
+            <p class="cta-guarantee">Not worth £45? We'll refund every penny.</p>
         </div>
     </div>
 </section>
@@ -961,6 +973,7 @@ fbq('track', 'ViewContent', {content_name: 'Trade to Company Live LP'});
     <div style="text-align: center; margin-top: 40px;">
       <a href="#" class="cta-button" data-checkout>Book your seat for £45</a>
       <p class="cta-sub">£45, with the replay included for 72 hours.</p>
+      <p class="cta-guarantee">Not worth £45? We'll refund every penny.</p>
     </div>
   </div>
 </section>
@@ -1203,6 +1216,7 @@ fbq('track', 'ViewContent', {content_name: 'Trade to Company Live LP'});
         <div style="text-align: center; margin-top: 40px;">
             <a href="#" class="cta-button" data-checkout>Book your seat for £45</a>
             <p class="cta-sub on-dark">£45, with the replay included for 72 hours.</p>
+            <p class="cta-guarantee on-dark">Not worth £45? We'll refund every penny.</p>
         </div>
     </div>
 </section>
