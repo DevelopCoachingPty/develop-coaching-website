@@ -1247,7 +1247,7 @@ fbq('track', 'ViewContent', {content_name: 'Trade to Company Live LP'});
   //   https://buy.stripe.com/bJe9AT3Wtfrtamk7uF9k40F
   // (and point that link's after-payment redirect at the thank-you page).
   // ------------------------------------------------------------------
-  var CHECKOUT_URL = '';
+  var CHECKOUT_URL = 'https://buy.stripe.com/bJe9AT3Wtfrtamk7uF9k40F';
   [].forEach.call(document.querySelectorAll('a[data-checkout]'), function(a){
     if (CHECKOUT_URL) { a.href = CHECKOUT_URL; return; }
     a.title = 'Booking opens soon';
