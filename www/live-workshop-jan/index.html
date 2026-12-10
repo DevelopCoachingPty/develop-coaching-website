@@ -551,6 +551,49 @@
   .review-shot { break-inside: avoid; margin: 0 0 20px; background: #fff; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; box-shadow: var(--shadow-sm); padding: 6px 4px 2px; }
   .review-shot img { display: block; width: 100%; height: auto; }
   #reviews .proof-note a { color: var(--gold-dark); font-weight: 600; }
+
+        /* ---------- v5 layout (Greg, 9 Dec 2026) ---------- */
+        .hero-when { font-size: 1.1rem; color: rgba(255,255,255,0.92); margin: 0 auto 6px; max-width: 760px; }
+        .hero-countdown { font-size: 1.5rem; margin: 14px 0 22px; }
+        .narrow-copy { max-width: 820px; }
+        .narrow-copy p { font-size: 1.12rem; line-height: 1.75; margin-bottom: 18px; color: var(--grey); }
+        .narrow-copy .lead-line { font-size: 1.35rem; font-weight: 700; color: var(--grey); }
+        .parts-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 26px; margin-top: 40px; }
+        .part-card { background: var(--white); border-radius: 14px; border-top: 5px solid var(--yellow); padding: 30px 30px 26px; box-shadow: 0 4px 18px rgba(0,0,0,0.07); }
+        .part-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+        .part-num { background: var(--grey); color: var(--yellow); font-weight: 900; text-transform: uppercase; letter-spacing: 1px; font-size: 0.85rem; padding: 6px 12px; border-radius: 6px; }
+        .part-mins { color: var(--blue); font-weight: 800; font-size: 0.95rem; text-align: right; }
+        .part-card h3 { font-size: 1.3rem; color: var(--grey); line-height: 1.3; margin-bottom: 12px; }
+        .part-card p { line-height: 1.7; color: #555; }
+        .part-card .part-leave { margin-top: 14px; padding: 12px 14px; background: #fff8dc; border-left: 4px solid var(--yellow); border-radius: 6px; color: var(--grey); }
+        .leave-section { background: var(--white); padding: 80px 20px; }
+        .leave-panel { max-width: 860px; margin: 0 auto; background: var(--yellow); border-radius: 18px; padding: 44px 46px; box-shadow: 0 10px 34px rgba(253,206,54,0.35); }
+        .leave-panel h2 { font-size: 2.1rem; font-weight: 900; color: var(--grey); margin-bottom: 22px; text-align: center; }
+        .leave-list { list-style: none; counter-reset: leave; margin: 0; padding: 0; }
+        .leave-list li { counter-increment: leave; position: relative; background: var(--white); border-radius: 10px; padding: 16px 18px 16px 64px; margin-bottom: 12px; font-size: 1.05rem; line-height: 1.55; color: var(--grey); }
+        .leave-list li::before { content: counter(leave); position: absolute; left: 16px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border-radius: 50%; background: var(--grey); color: var(--yellow); font-weight: 900; display: flex; align-items: center; justify-content: center; }
+        .leave-credit { margin-top: 18px; text-align: center; font-size: 1.15rem; color: var(--grey); }
+        .polls-note { max-width: 760px; margin: 40px auto 0; text-align: center; }
+        .polls-note h3 { color: var(--blue); font-size: 1.3rem; margin-bottom: 10px; }
+        .polls-note p { line-height: 1.7; color: #555; }
+        .about-section { background: var(--grey); color: #e8e8e8; padding: 80px 20px; }
+        .about-grid { display: grid; grid-template-columns: 320px 1fr; gap: 50px; align-items: center; max-width: 980px; margin: 0 auto; }
+        .about-grid img { width: 100%; height: auto; border-radius: 16px; border: 4px solid var(--yellow); }
+        .about-section h2 { color: var(--white); font-size: 2.2rem; font-weight: 900; margin-bottom: 16px; }
+        .about-section p { font-size: 1.1rem; line-height: 1.75; margin-bottom: 16px; }
+        .about-section .sig { color: #bdbdbd; font-size: 1rem; }
+        .about-section .sig strong { color: var(--yellow); }
+        .guarantee-section { background: var(--light-grey); padding: 70px 20px; }
+        .guarantee-section .guarantee-box { margin: 0 auto; }
+        .faq-section.grey-faq { background: var(--light-grey); }
+        .faq-section.grey-faq details { background: var(--white); }
+        @media (max-width: 768px) {
+            .parts-grid { grid-template-columns: 1fr; }
+            .about-grid { grid-template-columns: 1fr; text-align: center; }
+            .about-grid img { max-width: 240px; margin: 0 auto; }
+            .leave-panel { padding: 30px 20px; }
+            .leave-panel h2 { font-size: 1.6rem; }
+        }
     </style>
 <!-- Meta Pixel 260128381862353 (the workshop pixel). PageView + ViewContent on load,
      InitiateCheckout on a checkout click (bottom of page). -->
@@ -594,154 +637,108 @@ fbq('track', 'ViewContent', {content_name: 'Trade to Company Live LP'});
     Wednesday 6 January, 7.30pm UK, live online. <strong>£45, with the replay included for 72 hours.</strong>
 </div>
 
-<!-- 1. Hero -->
+<!-- 1. Hero (v5: countdown + book button) -->
 <section class="hero">
     <div class="hero-content">
         <div class="workshop-eyebrow">Live Online Workshop | Wednesday 6 January | 7.30pm UK</div>
-        <p class="event-name"><span data-programme-name></span> Live</p>
+        <p class="event-name"><span data-programme-name>Trade to Company</span> Live</p>
         <h1>How to get off the tools and grow your building company, without the work or the money drying up.</h1>
         <p class="subheadline">For ambitious builders and trades under £750k who want proper pricing, steady enquiries, and a clear plan to stop working as a tradesperson.</p>
-
+        <p class="hero-when">Live online: <strong>Wednesday 6 January 2027, 7.30pm to 9.00pm UK</strong> (75-minute working session plus 15 minutes live Q&amp;A).</p>
+        <div class="countdown hero-countdown">Live in <span data-countdown>Loading...</span></div>
         <div class="hero-cta">
             <a href="#" class="cta-button" data-checkout>Book your seat for £45</a>
         </div>
-        <p class="credit-note">If you join <span data-programme-name></span> afterwards, your £45 comes off the programme fee.</p>
-
-        <div class="workshop-details">
-            <span class="replay-stamp">72-hour replay</span>
-            <h3>Workshop Details</h3>
-            <div class="detail-row">
-                <span class="detail-label">Date:</span>
-                <span>Wednesday 6 January 2027</span>
-            </div>
-            <div class="detail-row">
-                <span class="detail-label">Time:</span>
-                <span>7.30pm UK</span>
-            </div>
-            <div class="detail-row">
-                <span class="detail-label">Length:</span>
-                <span>75 minutes plus Q&amp;A, done by 9pm</span>
-            </div>
-            <div class="detail-row">
-                <span class="detail-label">Format:</span>
-                <span>Live online</span>
-            </div>
-            <div class="detail-row">
-                <span class="detail-label">Ticket:</span>
-                <span>£45, replay included for 72 hours</span>
-            </div>
-        </div>
+        <p class="credit-note"><strong>£45 ticket</strong> (includes 4 practical takeaways, 72-hour replay, and your £45 comes straight off <span data-programme-name>Trade to Company</span> if you join).</p>
     </div>
 </section>
 
-<!-- 2. The problem -->
+<!-- 2. Sound familiar? -->
 <section class="problem-section">
-    <div class="container">
-        <h2 class="section-headline">Most builders under £750k guess when they can step off site.</h2>
-        <div class="problem-grid two">
-            <div class="problem-card">
-                <h3>Wait too long</h3>
-                <p>And you just pile on more hours.</p>
-            </div>
-            <div class="problem-card">
-                <h3>Jump too early</h3>
-                <p>And the cash dries up.</p>
-            </div>
-        </div>
+    <div class="container narrow-copy">
+        <h2 class="section-headline">Sound familiar?</h2>
+        <p class="lead-line">On site 8 to 5. Home for dinner. Back at the kitchen table quoting until 10pm.</p>
+        <p>You worked flat out all year, and unless you change how the business runs, you are about to roll straight into 2027 doing the exact same thing.</p>
+        <p>Most builders under £750k guess when they can afford to step off site. Wait too long and you just pile on more hours. Jump too early and the work or the money dries up.</p>
+        <p>You do not have a trade problem. You know how to build, and your clients are happy with the finished job. The problem is pricing properly, keeping cash in the bank, bringing in steady enquiries without burning every evening on free quotes, and knowing when you can actually step back.</p>
         <p class="me-line">That was me for years.</p>
     </div>
 </section>
 
-<!-- 3. What you'll work out -->
+<!-- 3. The 4 parts -->
 <section class="stack-section">
     <div class="container">
-        <h2 class="section-headline">What you'll work out</h2>
-        <p class="section-intro">No wall of slides. We are doing one useful job live together.</p>
-        <div class="distinction-body">
-            <ul class="distinction-list">
-                <li>You will work out your own "off the tools number": the turnover and margin your business needs before you can come off site.</li>
-                <li>We use anonymous one-click polls, so nobody has to type private numbers into a public chat.</li>
-            </ul>
+        <h2 class="section-headline">What we will do live in 75 minutes (plus 15 minutes Q&amp;A)</h2>
+        <p class="section-intro">No wall of slides and no theory waffle. Bring a pen, a calculator, and your rough figures. We work through four practical parts live together.</p>
+        <div class="parts-grid">
+            <div class="part-card">
+                <div class="part-head"><span class="part-num">Part 1</span><span class="part-mins">15 minutes</span></div>
+                <h3>Your "Off the Tools Number" (Live Calculator)</h3>
+                <p>Stop guessing when you can afford to come off site. Using Greg's 1-page worksheet, you work out the exact turnover, margin, and monthly overheads you need to replace yourself on site and still pay yourself properly, plus a simple tax-pot rule so tax bills never catch you out.</p>
+                <p class="part-leave"><strong>You leave Part 1 with:</strong> Your own real Off-the-Tools number written down on paper.</p>
+            </div>
+            <div class="part-card">
+                <div class="part-head"><span class="part-num">Part 2</span><span class="part-mins">20 minutes</span></div>
+                <h3>The 3 Pricing and Cash Leaks Keeping Builders Under £750k Stuck on Site</h3>
+                <p>A live teardown of a real £40k to £80k job showing how mixing up mark-up and margin, uncharged variations, and funding jobs out of your own pocket quietly costs a small builder £30k to £50k a year. You will also see how a cash-flow-positive staged payment schedule fixes cash before day 1 on site, so the client funds the job rather than you.</p>
+                <p class="part-leave"><strong>You leave Part 2 with:</strong> Clarity on the exact leak costing you the most right now, tested live through anonymous one-click polls.</p>
+            </div>
+            <div class="part-card">
+                <div class="part-head"><span class="part-num">Part 3</span><span class="part-mins">20 minutes</span></div>
+                <h3>Steady Enquiries and Cutting Evening Admin with AI</h3>
+                <p>How to stop burning evenings on free quotes for tiny jobs: setting a minimum job size, phone pre-qualification before driving to site, fast local lead plays (plus how Architect Attractor finds local live planning jobs), and a 30-minute Friday chase routine.<br><br><em>5-minute live AI-in-the-van demo:</em> watch a 60-second voice note from the van turn into a client follow-up, a written variation email, and a site snag list with zero tech headaches.</p>
+                <p class="part-leave"><strong>You leave Part 3 with:</strong> Your 1-page Lead and Quote Chase Sheet plus Greg's 3 copy-paste follow-up scripts ready to use the very next morning.</p>
+            </div>
+            <div class="part-card">
+                <div class="part-head"><span class="part-num">Part 4</span><span class="part-mins">20 minutes + 15 minutes Q&amp;A</span></div>
+                <h3>Your 90-Day Roadmap Off the Tools</h3>
+                <p>The right order (<strong>Plan, Attract, Convert, Deliver, Scale</strong>) so you sort steady enquiries and proper margin before handing over your first 1 to 2 days off site without quality dropping.<br><br>At the end, Greg opens places for the founding 12-week <strong data-programme-name>Trade to Company</strong> live cohort: <em>Get off the tools and grow your building company, without the work or the money drying up.</em> (Week 1 Kick-off Wednesday 13 January 2027, public enrolment closes Tuesday 12 January, capped at 25), then stays on for 15 minutes of live Q&amp;A.</p>
+                
+            </div>
         </div>
-        <div class="stack-total">
-            <p>At the end, I will open places for <strong data-programme-name></strong>: Get off the tools and grow your building company, without the work or the money drying up. Public enrolment closes Tuesday 12 January, before Week 1 Kick-off on Wednesday 13 January 2027.</p>
+    </div>
+</section>
+
+<!-- 4. What you leave with -->
+<section class="leave-section">
+    <div class="container">
+        <div class="leave-panel">
+            <h2>What you leave with (£45 included)</h2>
+            <ol class="leave-list">
+                <li><strong>The 1-page Off-the-Tools Number Calculator sheet</strong> (with your own real numbers worked out on the night).</li>
+                <li><strong>The 1-page Lead and Quote Chase Sheet</strong> (built for a simple 30-minute Friday chase slot).</li>
+                <li><strong>Greg's 3 copy-paste follow-up scripts</strong> (ready to send the next morning).</li>
+                <li><strong>Full 72-hour replay</strong> (in case a job runs over or you want to watch any part back).</li>
+            </ol>
+            <p class="leave-credit"><strong>Plus:</strong> if you decide to join <strong data-programme-name>Trade to Company</strong> after the workshop, your full <strong>£45 comes straight off the course fee</strong>.</p>
         </div>
-                <div style="text-align: center; margin-top: 45px;">
+        <div class="polls-note">
+            <h3>Anonymous one-click polls (your numbers stay private)</h3>
+            <p>Nobody is put on the spot and nobody types private figures into a public chat. We use anonymous one-click polls throughout the night so you can see where you stand alongside other UK builders whilst your numbers stay on your own sheet.</p>
+        </div>
+        <div style="text-align: center; margin-top: 40px;">
             <a href="#" class="cta-button" data-checkout>Book your seat for £45</a>
             <p class="cta-sub">£45, with the replay included for 72 hours.</p>
         </div>
     </div>
 </section>
 
-<!-- 4. Who it's for -->
-<section class="target-section white">
+<!-- 5. About Greg -->
+<section class="about-section">
     <div class="container">
-        <h2 class="section-headline">Who it's for (and who it isn't)</h2>
-        <div class="target-grid">
-            <div class="target-box target-for">
-                <h3>For you if:</h3>
-                <ul>
-                    <li>You run a UK building or trades business under £750k.</li>
-                    <li>You are still on the tools most days and want a practical plan to run the company properly.</li>
-                    <li>You are ready to sit down with your real numbers for an evening.</li>
-                </ul>
-            </div>
-            <div class="target-box target-not">
-                <h3>Not for you if:</h3>
-                <ul>
-                    <li>You already turn over more than £750k.</li>
-                    <li>You want a pep talk rather than doing the sums on your own business.</li>
-                </ul>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- 5. When -->
-<section class="details-section grey">
-    <div class="container">
-        <h2 class="section-headline">When</h2>
-        <div class="details-strip">
-            <div class="details-item">
-                <span class="details-icon">📅</span>
-                <h4>Date</h4>
-                <p>Wednesday 6 January 2027</p>
-            </div>
-            <div class="details-item">
-                <span class="details-icon">🕢</span>
-                <h4>Time</h4>
-                <p>7.30pm UK</p>
-            </div>
-            <div class="details-item">
-                <span class="details-icon">💻</span>
-                <h4>Format</h4>
-                <p>Live online</p>
-            </div>
-            <div class="details-item">
-                <span class="details-icon">⏱</span>
-                <h4>Length</h4>
-                <p>75 minutes plus Q&amp;A, done by 9pm</p>
-            </div>
-        </div>
-        <div class="guarantee-box" style="margin-top: 40px;">
-            <svg class="guarantee-seal" viewBox="0 0 120 120" role="img" aria-label="Money back guarantee badge">
-                <defs><path id="sealArc" d="M60,60 m-41,0 a41,41 0 1,1 82,0 a41,41 0 1,1 -82,0"/></defs>
-                <circle cx="60" cy="60" r="58" fill="#fdce36"/>
-                <circle cx="60" cy="60" r="52" fill="none" stroke="#414042" stroke-width="2" stroke-dasharray="3 3"/>
-                <circle cx="60" cy="60" r="31" fill="#414042"/>
-                <text font-family="Source Sans Pro, Arial, sans-serif" font-size="11" font-weight="900" letter-spacing="2.2" fill="#414042"><textPath href="#sealArc" startOffset="0">MONEY BACK &#8226; GUARANTEE &#8226;</textPath></text>
-                <text x="60" y="58" text-anchor="middle" font-family="Source Sans Pro, Arial, sans-serif" font-size="17" font-weight="900" fill="#fdce36">100%</text>
-                <text x="60" y="73" text-anchor="middle" font-family="Source Sans Pro, Arial, sans-serif" font-size="9" font-weight="800" letter-spacing="1" fill="#ffffff">£45 BACK</text>
-            </svg>
+        <div class="about-grid">
+            <img src="/vsl/greg.jpg" width="1037" height="1321" alt="Greg Wilkes, founder of Develop Coaching" loading="lazy">
             <div>
-                <h3>Our money back guarantee</h3>
-                <p>Turn up, do the work with us, and if you don't think it was worth more than the ticket, tell us and we'll refund your £45. No forms, no argument.</p>
+                <h2>About Greg</h2>
+                <p>I have spent 30 years in construction. I started on the tools, built loft conversions, scaled a building business, went bust, and rebuilt from the ground up.</p>
+                <p>Everything in this workshop comes from what actually works on UK building sites and in the office behind them, warts and all. Today I run Develop Coaching, helping UK builders build businesses that give them more time, more freedom, and more money.</p>
+                <p class="sig"><strong>Greg Wilkes</strong>, founder of Develop Coaching</p>
             </div>
         </div>
     </div>
 </section>
 
-
+<!-- 6. Testimonials (all real: member videos, group wins, Google reviews) -->
 <!-- Member stories -->
 <section id="proof" class="ttc-proof">
   <div class="container">
@@ -1105,62 +1102,9 @@ fbq('track', 'ViewContent', {content_name: 'Trade to Company Live LP'});
   </div>
 </section>
 
-<!-- 6. The ticket -->
-<section class="why-now-section">
+<!-- 7. Guarantee (Greg's v5 draft wording; Greg still to confirm the terms) -->
+<section class="guarantee-section">
     <div class="container">
-        <h2 class="section-headline">The ticket</h2>
-        <div class="why-now-body">
-            <p><strong>£45</strong>, with the <strong>replay included for 72 hours</strong>.</p>
-            <p>If you join <strong data-programme-name></strong> afterwards, your <strong>£45 comes off the programme fee</strong>.</p>
-        </div>
-        <div style="margin-top: 30px;">
-            <a href="#" class="cta-button" data-checkout>Book your seat for £45</a>
-        </div>
-    </div>
-</section>
-
-<!-- 7. FAQ -->
-<section class="faq-section">
-    <div class="container">
-        <h2 class="section-headline">FAQ</h2>
-        <div class="faq-list">
-            <details>
-                <summary>What if a job runs over and I miss it live?</summary>
-                <p>The replay is included for 72 hours, so you can watch it back in your own time.</p>
-            </details>
-            <details>
-                <summary>Do I have to share my figures with the room?</summary>
-                <p>No. Your numbers stay on your own sheet. We use one-click polls so nobody types turnover or margin in the chat.</p>
-            </details>
-            <details>
-                <summary>What should I bring?</summary>
-                <p>A pen, a calculator, and a rough idea of your last 12 months' turnover and monthly overheads.</p>
-            </details>
-            <details>
-                <summary>Is this just a sales pitch?</summary>
-                <p>No. You will work out your own off the tools number live. At the end, I will walk through <strong data-programme-name></strong> for anyone who wants to go further.</p>
-            </details>
-            <details>
-                <summary>How does the £45 credit work?</summary>
-                <p>Join <strong data-programme-name></strong> after the workshop and the full £45 comes off your course fee.</p>
-            </details>
-        </div>
-    </div>
-</section>
-
-<!-- 8. Final CTA -->
-<section class="final-cta-section">
-    <div class="container">
-        <h2 class="section-headline"><span data-programme-name></span> Live</h2>
-        <div class="cta-details">
-            <p><strong>Date:</strong> Wednesday 6 January 2027</p>
-            <p><strong>Time:</strong> 7.30pm UK</p>
-            <p><strong>Length:</strong> 75 minutes plus Q&amp;A, done by 9pm</p>
-            <p><strong>Format:</strong> Live online</p>
-            <p><strong>Ticket:</strong> £45</p>
-            <p><strong>Replay:</strong> Included for 72 hours</p>
-            <div class="countdown">Workshop starts in: <span id="countdown-timer">Loading...</span></div>
-        </div>
         <div class="guarantee-box">
             <svg class="guarantee-seal" viewBox="0 0 120 120" role="img" aria-label="Money back guarantee badge">
                 <defs><path id="sealArc" d="M60,60 m-41,0 a41,41 0 1,1 82,0 a41,41 0 1,1 -82,0"/></defs>
@@ -1172,12 +1116,79 @@ fbq('track', 'ViewContent', {content_name: 'Trade to Company Live LP'});
                 <text x="60" y="73" text-anchor="middle" font-family="Source Sans Pro, Arial, sans-serif" font-size="9" font-weight="800" letter-spacing="1" fill="#ffffff">£45 BACK</text>
             </svg>
             <div>
-                <h3>Our money back guarantee</h3>
-                <p>Turn up, do the work with us, and if you don't think it was worth more than the ticket, tell us and we'll refund your £45. No forms, no argument.</p>
+                <h3>Simple £45 guarantee</h3>
+                <p>If you turn up, do the work and don't think it was worth £45, tell us and we'll refund every penny.</p>
             </div>
         </div>
-        <a href="#" class="cta-button" data-checkout>Book your seat for £45</a>
-        <p class="cta-sub on-dark">£45, with the replay included for 72 hours.</p>
+    </div>
+</section>
+
+<!-- 8. Who it's for -->
+<section class="target-section white">
+    <div class="container">
+        <h2 class="section-headline">Who it's for (and who it isn't)</h2>
+        <div class="target-grid">
+            <div class="target-box target-for">
+                <h3>For you if:</h3>
+                <ul>
+                    <li>You run a UK building or trades business turning over under £750k.</li>
+                    <li>You are still on the tools most days, whether solo with subbies or running a small team.</li>
+                    <li>You are ready to sit down for 75 minutes with your real numbers so 2027 does not look like a repeat of last year.</li>
+                </ul>
+            </div>
+            <div class="target-box target-not">
+                <h3>Not for you if:</h3>
+                <ul>
+                    <li>You already turn over more than £750k.</li>
+                    <li>You want a pep talk rather than doing the sums on your own business.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 9. FAQ -->
+<section class="faq-section grey-faq">
+    <div class="container">
+        <h2 class="section-headline">FAQ</h2>
+        <div class="faq-list">
+            <details>
+                <summary>What if a job runs over and I miss it live?</summary>
+                <p>You still get the full 72-hour replay, both 1-page worksheets, and Greg's 3 follow-up scripts, so you can work through it in your own time.</p>
+            </details>
+            <details>
+                <summary>Do I have to share my figures with the room?</summary>
+                <p>No. Your numbers stay on your own sheet. We use anonymous one-click polls so nobody types turnover or margin into the chat.</p>
+            </details>
+            <details>
+                <summary>What should I bring?</summary>
+                <p>A pen, a calculator, and a rough idea of your last 12 months' turnover and monthly overheads.</p>
+            </details>
+            <details>
+                <summary>Is this just a 75-minute sales pitch?</summary>
+                <p>No. You work through all four parts live and leave with your Off-the-Tools number worked out, your Lead and Quote Chase Sheet, and 3 follow-up scripts. At the end, I walk through <strong data-programme-name>Trade to Company</strong> for anyone who wants to go further, then open live Q&amp;A.</p>
+            </details>
+            <details>
+                <summary>How does the £45 credit work?</summary>
+                <p>Join <strong data-programme-name>Trade to Company</strong> after the workshop and the full £45 comes straight off your course fee.</p>
+            </details>
+        </div>
+    </div>
+</section>
+
+<!-- 10. Final CTA: when and how to book -->
+<section class="final-cta-section">
+    <div class="container">
+        <h2 class="section-headline"><span data-programme-name>Trade to Company</span> Live</h2>
+        <div class="cta-details">
+            <p><strong>Date and time:</strong> Wednesday 6 January 2027, 7.30pm to 9.00pm UK (75 minutes live working session plus 15 minutes Q&amp;A)</p>
+            <p><strong>Ticket:</strong> £45, including all 4 takeaways and the 72-hour replay. Your £45 comes straight off <span data-programme-name>Trade to Company</span> if you join afterwards.</p>
+            <div class="countdown">Live in <span id="countdown-timer" data-countdown>Loading...</span></div>
+        </div>
+        <div style="text-align: center; margin-top: 40px;">
+            <a href="#" class="cta-button" data-checkout>Book your seat for £45</a>
+            <p class="cta-sub on-dark">£45, with the replay included for 72 hours.</p>
+        </div>
     </div>
 </section>
 
@@ -1215,14 +1226,13 @@ fbq('track', 'ViewContent', {content_name: 'Trade to Company Live LP'});
   // Countdown to workshop start: Wednesday 6 January 2027, 7.30pm UK (GMT).
   var workshopDate = new Date('2027-01-06T19:30:00Z').getTime();
   function updateCountdown() {
-    var el = document.getElementById('countdown-timer');
-    if (!el) return;
+    var els = document.querySelectorAll('[data-countdown]');
     var distance = workshopDate - Date.now();
-    if (distance < 0) { el.textContent = 'The workshop has started'; return; }
     var days = Math.floor(distance / 86400000);
     var hours = Math.floor((distance % 86400000) / 3600000);
     var minutes = Math.floor((distance % 3600000) / 60000);
-    el.textContent = days + 'd ' + hours + 'h ' + minutes + 'm';
+    var txt = distance < 0 ? 'The workshop has started' : days + 'd ' + hours + 'h ' + minutes + 'm';
+    [].forEach.call(els, function(el){ el.textContent = txt; });
   }
   updateCountdown();
   setInterval(updateCountdown, 60000);
