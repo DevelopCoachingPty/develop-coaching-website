@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>The Website Check | Develop Coaching</title>
-<meta name="description" content="See your website the way a client with a big job sees it, with the top three fixes. About 60 seconds, no sign-up.">
+<meta name="description" content="See your website the way a client with a big job sees it, with seven checks and your top five fixes. About 60 seconds, no sign-up.">
 <link rel="canonical" href="https://develop-coaching.com/website-check/">
 
 <!-- Google tag (consent-gated, same pattern as /vsl/) -->
@@ -83,7 +83,7 @@ header p{margin:0;color:var(--muted);font-size:15px}
 .gate input:focus,.gate select:focus{outline:0;border-color:var(--ink)}
 .gate label.consent{display:flex;gap:10px;align-items:flex-start;margin:16px 0 4px;font:400 13.5px/1.45 Inter,sans-serif;color:var(--ink)}
 .consent input{margin-top:3px;width:18px;height:18px;flex:none}
-.tag{display:inline-block;font:700 11.5px/1 Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;background:var(--gold);padding:6px 9px;border-radius:6px;margin-bottom:8px}
+.tag{display:inline-block;font:700 11.5px/1.35 Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;background:var(--gold);padding:6px 9px;border-radius:6px;margin-bottom:8px}
 .tag.grey{background:#ececec;color:var(--muted)}
 .letter{margin-top:10px;background:var(--bg);border:1px dashed #c9c9c9;border-radius:12px;padding:14px;white-space:pre-wrap;font-size:16px;overflow-wrap:anywhere}
 .note{margin:10px 0 0;color:var(--muted);font-size:14px}
@@ -167,17 +167,22 @@ var STATUS = { in_place: ["In place", "ok"], missing: ["Missing", "no"], check: 
 var SAMPLE = {
   site: "janddconstruction.co.uk", size: "£500k to £1m", work: "Extensions",
   headline: "Welcome to J&D Construction, a family-run firm established in 1998",
-  headline_note: "It doesn't say what you build, where, or your promise. A client with a £500k job can't tell in five seconds if you're the right builder.",
+  headline_note: "It doesn't say what you build, where, or a concrete promise. A client with a £500k job can't tell in five seconds if you're the right builder.",
   items: [
-    { key: "promise", name: "Your promise in the headline", want: "What you build, where, and your promise.", status: "missing", seen: "The headline is about the firm and the year it started. No promise, no town, no kind of build." },
+    { key: "promise", name: "Your promise and specific USP", want: "What you build, exact local area, and a concrete deliverable or promise (not generic \"quality\" or \"good communication\").", status: "missing", seen: "The headline is about the firm and the year it started, and the page leans on \"quality work\" instead of a concrete deliverable." },
     { key: "brand", name: "One clear brand", want: "Logo, colours and fonts that match your vans and your quote.", status: "check", seen: "We found your logo. We can't judge colours and fonts from here, so hold your site next to your van and your quote. Do they match?" },
-    { key: "projects", name: "Recent projects, real photos", want: "Your biggest, best jobs, with your own photos.", status: "missing", seen: "The first three projects a client sees are a patio, a garden wall and a bathroom. None of them looks like a £500k job." },
-    { key: "button", name: "A clear enquiry button", want: "One \"Get a quote\" button, top and bottom.", status: "missing", seen: "We found a \"Contact\" link in the menu, but no clear enquiry button like \"Get a quote\"." }
+    { key: "projects", name: "Biggest, best projects and case studies", want: "Real finished photos (not stock or mid-build mess) with the client story and job size.", status: "missing", seen: "The first three projects a client sees are a patio, a garden wall and a bathroom. None of them looks like a finished £500k job with a client story." },
+    { key: "trust_team", name: "Reviews, accreditations and Meet the Team", want: "Real reviews word for word, visible awards and accreditations, real video and your employed team (keep CIS subbies off Meet the Team).", status: "missing", seen: "We found one short quote, but no visible accreditations, no site video and no Meet the Team section." },
+    { key: "button", name: "Clear enquiry button and lead capture", want: "One \"Get a quote\" button top and bottom, plus a soft capture (cost guide, calculator, brochure or chatbot) for browsers not ready to ring yet.", status: "missing", seen: "We found a \"Contact\" link in the menu, but no clear \"Get a quote\" button top and bottom and no soft lead capture for browsers." },
+    { key: "ai_faqs", name: "Direct-answer FAQs for AI search", want: "Plain Q&As covering costs, planning, process and timelines so Google AI Overviews and ChatGPT recommend you.", status: "missing", seen: "We couldn't find direct-answer FAQs covering costs, planning, timelines or process on your home page." },
+    { key: "site_structure", name: "Service pillar pages and schema", want: "Dedicated page per core service with specific local areas and structured schema, not everything crammed on one page.", status: "missing", seen: "Every service is bundled onto one generic page with no structured schema." }
   ],
   in_place: 0,
   fixes: [
     { id: "lead_big", title: "Lead with your biggest, best projects. Drop the small ones.", seen: "Your two-storey extension in Harpenden is on page two of the gallery. The patio and the garden wall are first.", why: "Look like the company that wins the work you want. A home page full of patios and small repairs tells a client with a £500k to £1m job that you're the wrong size." },
-    { id: "client_hero", title: "Make your client the hero, not you.", seen: "The page opens with \"Welcome to J&D Construction, a family-run firm established in 1998\".", why: "Most builders' websites open with \"We are a family-run firm established in...\". Nobody cares yet. Your client cares about their build, their budget and whether they can trust a builder. Open with what you build, where, and your promise." },
+    { id: "client_hero", title: "Make your client the hero, not you.", seen: "The page opens with \"Welcome to J&D Construction, a family-run firm established in 1998\".", why: "Most builders' websites open with \"We are a family-run firm established in...\". Nobody cares yet. Your client cares about their build, their budget and whether they can trust a builder. Open with their problem, what you build, where, and your promise." },
+    { id: "specific_usp", title: "Replace vague claims with specific deliverables.", seen: "The page says \"quality work from a local team you can trust\" with no concrete timeframe or guarantee.", why: "Every builder claims \"good communication\", \"high quality\" and \"reliable\". Clients expect that as standard. Stand out with concrete deliverables you can keep, such as a quote within 7 days, a reply within 24 hours, a 10-year guarantee or named aftercare." },
+    { id: "ai_faqs", title: "Add direct-answer FAQs so Google AI and ChatGPT recommend you.", seen: "There are no direct Q&As on costs, planning permission or build timelines.", why: "Homeowners now ask Google AI Overviews and ChatGPT direct questions about costs, planning, process and the best local builders. Without plain question-and-answer sections on your pages, AI skips you and recommends someone else." },
     { id: "button", title: "Put a clear enquiry button at the top and the bottom.", seen: "The only way to get in touch is a \"Contact\" link in the menu.", why: "On £100,000 to £1 million jobs, your client will look you up before they ever ring you. Make the next step obvious: one \"Get a quote\" button, top and bottom of the page." }
   ],
   new_headline: "Extensions and full refurbishments across Harpenden and St Albans. [your promise]",
@@ -323,8 +328,8 @@ function selfCheck(r){
   var c = el("section", "card");
   var rows = function(list){ return list.map(function(s){ return '<label class="tick"><input type="checkbox"><span><strong>' + esc(s.name) + '</strong><br>' + esc(s.want) + '</span></label>'; }).join(""); };
   c.innerHTML = '<div class="tag">Check it yourself</div><h2>Open your home page on your phone</h2><p class="sub">Tick what a client would see in the first minute.</p>' +
-    '<div class="group">Done looks like</div>' + rows(r.items) +
-    '<div class="group">The home page that wins enquiries, in order</div>' + rows(r.sections) +
+    '<div class="group">Seven checks: done looks like</div>' + rows(r.items) +
+    '<div class="group">Eight sections: home page, AI FAQs and growth plan</div>' + rows(r.sections) +
     '<div class="why">Look like the company that wins the work you want. Lead with your biggest, best projects. Drop the small ones.</div>';
   add(c);
   var t = el("section", "card"); t.innerHTML = '<h2>More free tools</h2>' + toolsHtml(); add(t);
@@ -335,10 +340,12 @@ function selfCheck(r){
 function show(r, mode, isSample){
   if (!isSample) { result = r; if (window.gtag) gtag("event", "event_button_click", {button_name: "website_check_result"}); if (window.fbq) fbq("trackCustom", "WebsiteCheckResult"); }
   var c1 = el("section", "card");
+  var scoreLine = esc(r.in_place) + " of " + esc(r.items.length) + " in place";
   c1.innerHTML = (isSample ? '<div class="tag grey">Sample · made-up builder</div>' : '<div class="tag">' + esc(r.site) + '</div>') +
     '<h2>What a client with ' + esc(jobPhrase(r.size)) + ' sees</h2>' +
     (r.headline ? '<p class="sub">Your headline says:</p><div class="letter">' + esc(r.headline) + '</div>' : '') +
     '<p class="note dark">' + esc(r.headline_note) + '</p>' +
+    '<div class="group">Seven checks · ' + scoreLine + '</div>' +
     r.items.map(function(it){
       var s = STATUS[it.status] || STATUS.check;
       return '<div class="step"><span class="badge ' + s[1] + '">' + s[0] + '</span><strong>' + esc(it.name) + '</strong><p class="note">' + esc(it.want) + '</p><p class="seen">' + esc(it.seen) + '</p></div>';
@@ -346,7 +353,7 @@ function show(r, mode, isSample){
   add(c1);
 
   var c2 = el("section", "card");
-  c2.innerHTML = '<div class="tag">Your top three fixes</div><h2>Do these first, in this order</h2>' +
+  c2.innerHTML = '<div class="tag">Your top five fixes</div><h2>Do these first, in this order</h2>' +
     r.fixes.map(function(f, i){
       return '<div class="step"><div class="num">' + (i + 1) + '</div><strong>' + esc(f.title) + '</strong><p class="seen">' + esc(f.seen) + '</p><p class="note">' + esc(f.why) + '</p></div>';
     }).join("") +
@@ -358,7 +365,7 @@ function show(r, mode, isSample){
     '<div class="letter" id="newHeadline">' + esc(r.new_headline) + '</div>' +
     '<p class="note">Built only from what is on your site. Add your own promise where it says [your promise]. We never write one for you.</p>' +
     '<div class="actions"><button class="btn dark" type="button" id="copyHeadline">Copy headline</button></div>' +
-    '<p class="note dark" id="nudge" hidden>That\'s the headline. Want the other five sections written too? It\'s free, just below.</p>';
+    '<p class="note dark" id="nudge" hidden>That\'s the headline. Want all eight sections written too (your new home page, 5 AI-ready FAQs, and your service-page &amp; lead-capture plan)? It\'s free, just below.</p>';
   chat.appendChild(c3);
   var ch = c3.querySelector("#copyHeadline");
   ch.addEventListener("click", function(){ copyText(r.new_headline, ch, "Copy headline"); c3.querySelector("#nudge").hidden = false; });
@@ -377,7 +384,7 @@ function unlockCard(r){
   var g = el("section", "card gate"); g.id = "gateCard";
   g.innerHTML =
     '<div class="tag">Free</div><h2>Your new home page, written for the ' + esc(jobsPhrase(r.size)) + ' you want</h2>' +
-    '<p class="sub">Six sections built from your own site, plus the prompts to tidy your site photos and go live free. No card, nothing to pay.</p>' +
+    '<p class="sub">Eight sections (your new home page, 5 AI-ready FAQs, and your service-page &amp; lead-capture plan) built from your own site, plus the prompts to tidy your site photos and go live free. No card, nothing to pay.</p>' +
     '<p class="note dark"><strong>We text you a code to unlock it, so use your real mobile.</strong></p>' +
     '<form id="gateForm" novalidate>' +
       '<label for="g_turnover">Your yearly turnover</label>' +
@@ -457,7 +464,7 @@ function track(l, eventId){
 }
 
 function pack(p){
-  say("Unlocked. Here's your new home page, in the order that wins enquiries.");
+  say("Unlocked. Here's your new home page, 5 AI-ready FAQs, and your service-page and lead-capture plan.");
   var texts = [];
   var block = function(title, text, label){
     texts.push(text);
