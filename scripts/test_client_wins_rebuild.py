@@ -41,7 +41,7 @@ class ClientWinsRebuildTests(unittest.TestCase):
         self.assertIn("Construction Business Coaching Results | Develop Coaching", self.html)
         self.assertIn("builders and construction business owners share", self.html)
         self.assertIn(
-            "James reports annual revenue grew from £1.5m, with a £4m forecast.",
+            "James reports annual revenue grew from £1.9m at a loss in 2022 to over £8m in 2026.",
             self.html,
         )
         self.assertNotIn("£1.5m to £2m", self.html)
