@@ -463,8 +463,8 @@ def main() -> None:
     )
     check(
         "James result accurately qualified",
-        "£1.5m <span>towards £4m</span>" in html
-        and "Scaling from £1.5m towards £4m" in html,
+        "£1.9m <span>to over £8m</span>" in html
+        and "From £1.9m at a loss in 2022 to over £8m in 2026" in html,
     )
     check("Bradley result verified", "From £5k jobs to a £730k project" in html)
     check("Dale result qualified", "Turnover roughly doubled" in html)
