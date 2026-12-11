@@ -570,12 +570,16 @@
         setGrowthRate(parseFloat(e.target.value));
       };
 
+      const isEmbedded = new URLSearchParams(window.location.search).get('embedded') === '1';
+
       return (
         <div className="app">
-          <header className="header">
-            <h1>FIRE Calculator for Builders</h1>
-            <p>Understand what your business needs to achieve for financial freedom</p>
-          </header>
+          {!isEmbedded && (
+            <header className="header">
+              <h1>FIRE Calculator for Builders</h1>
+              <p>Understand what your business needs to achieve for financial freedom</p>
+            </header>
+          )}
 
           <div className="currency-toggle">
             <button

@@ -130,6 +130,7 @@ body[data-region="uk"] .only-au{display:none !important}
 /* bundles */
 .bundles{background:var(--paper);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .bgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;align-items:stretch;padding-top:10px}
+.bgrid.bgrid-3{grid-template-columns:repeat(3,1fr)}
 .bcard{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:28px 22px;display:flex;flex-direction:column;box-shadow:var(--shadow);position:relative}
 .bcard h3{font-size:25px;text-transform:uppercase;margin-bottom:4px}
 .bcard .contents{font-size:14px;color:var(--grey);margin:0 0 14px;min-height:63px}
@@ -193,12 +194,12 @@ table.int{width:100%;border-collapse:collapse;font-size:14px;min-width:640px}
 .int-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:22px}
 .internal ul{margin:6px 0 0;padding-left:20px;color:var(--grey);font-size:14.5px}
 .internal li{margin:5px 0}
-@media (max-width:1080px){.grid{grid-template-columns:1fr 1fr}.bgrid{grid-template-columns:1fr 1fr;row-gap:30px}.strip{grid-template-columns:1fr 1fr}.hdr-ctl{display:none}}
+@media (max-width:1080px){.grid{grid-template-columns:1fr 1fr}.bgrid,.bgrid.bgrid-3{grid-template-columns:1fr 1fr;row-gap:30px}.strip{grid-template-columns:1fr 1fr}.hdr-ctl{display:none}}
 @media (max-width:760px){
   header.site nav{display:none}
   .hero{padding:40px 0 34px}.hero-grid{grid-template-columns:1fr}
   section{padding:50px 0}
-  .grid,.bgrid,.strip,.faq,.pills{grid-template-columns:1fr}
+  .grid,.bgrid,.bgrid.bgrid-3,.strip,.faq,.pills{grid-template-columns:1fr}
   .bcard.best{transform:none}.card .desc{min-height:0}
 }
 </style>
@@ -291,7 +292,7 @@ fbq('track', 'PageView');
 
 <section class="bundles" id="bundles"><div class="wrap">
   <div class="sec-head"><div><div class="eyebrow">Bundles</div><h2>Get Architect Attractor in a bundle</h2></div></div>
-  <div class="bgrid only-uk" style="grid-template-columns:repeat(3,1fr)"><article class="bcard"><h3>Marketing Lite</h3><p class="contents">FlowBuild + Architect Attractor Lite</p><div class="price"><span class="amt" data-k="b_mktl"></span><span class="per" data-per="b_mktl"></span></div><div class="was">List <s data-list="b_mktl"></s> <span class="save" data-save="b_mktl"></span></div><div class="eff" data-eff="b_mktl"></div><span class="offer">£1 for your first 30 days</span><a class="btn primary" href="https://buy.stripe.com/00w5kDcsZ3IL1POcOZ9k41l" data-plan="b_mktl" style="margin-top:16px">Start £1 trial</a></article><article class="bcard"><h3>Marketing</h3><p class="contents">FlowBuild + Architect Attractor Lite + Jarvis</p><div class="price"><span class="amt" data-k="b_mkt"></span><span class="per" data-per="b_mkt"></span></div><div class="was">List <s data-list="b_mkt"></s> <span class="save" data-save="b_mkt"></span></div><div class="eff" data-eff="b_mkt"></div><span class="offer mb">30-day money-back guarantee</span><a class="btn primary" href="https://buy.stripe.com/6oUcN5boVcfhbqo16h9k41x" data-plan="b_mkt" style="margin-top:16px">Get Marketing</a></article><article class="bcard best"><span class="ribbon">Best value</span><h3>Full Suite</h3><p class="contents">All six: CostTracker Pro, SiteSafe Pro, Muster, FlowBuild, Architect Attractor Lite, Jarvis</p><div class="price"><span class="amt" data-k="b_full"></span><span class="per" data-per="b_full"></span></div><div class="was">List <s data-list="b_full"></s> <span class="save" data-save="b_full"></span></div><div class="eff" data-eff="b_full"></div><span class="offer mb">30-day money-back guarantee</span><a class="btn primary" href="https://buy.stripe.com/cNieVdakR9351PO3ep9k41z" data-plan="b_full" style="margin-top:16px">Get the Full Suite</a></article></div>
+  <div class="bgrid bgrid-3 only-uk"><article class="bcard"><h3>Marketing Lite</h3><p class="contents">FlowBuild + Architect Attractor Lite</p><div class="price"><span class="amt" data-k="b_mktl"></span><span class="per" data-per="b_mktl"></span></div><div class="was">List <s data-list="b_mktl"></s> <span class="save" data-save="b_mktl"></span></div><div class="eff" data-eff="b_mktl"></div><span class="offer">£1 for your first 30 days</span><a class="btn primary" href="https://buy.stripe.com/00w5kDcsZ3IL1POcOZ9k41l" data-plan="b_mktl" style="margin-top:16px">Start £1 trial</a></article><article class="bcard"><h3>Marketing</h3><p class="contents">FlowBuild + Architect Attractor Lite + Jarvis</p><div class="price"><span class="amt" data-k="b_mkt"></span><span class="per" data-per="b_mkt"></span></div><div class="was">List <s data-list="b_mkt"></s> <span class="save" data-save="b_mkt"></span></div><div class="eff" data-eff="b_mkt"></div><span class="offer mb">30-day money-back guarantee</span><a class="btn primary" href="https://buy.stripe.com/6oUcN5boVcfhbqo16h9k41x" data-plan="b_mkt" style="margin-top:16px">Get Marketing</a></article><article class="bcard best"><span class="ribbon">Best value</span><h3>Full Suite</h3><p class="contents">All six: CostTracker Pro, SiteSafe Pro, Muster, FlowBuild, Architect Attractor Lite, Jarvis</p><div class="price"><span class="amt" data-k="b_full"></span><span class="per" data-per="b_full"></span></div><div class="was">List <s data-list="b_full"></s> <span class="save" data-save="b_full"></span></div><div class="eff" data-eff="b_full"></div><span class="offer mb">30-day money-back guarantee</span><a class="btn primary" href="https://buy.stripe.com/cNieVdakR9351PO3ep9k41z" data-plan="b_full" style="margin-top:16px">Get the Full Suite</a></article></div>
   
 </div></section>
 
