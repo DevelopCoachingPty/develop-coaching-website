@@ -8,8 +8,8 @@ const defaultPagePath = path.join(root, 'www/client-wins/index.html');
 const defaultDataPath = path.join(root, 'content/client-wins.json');
 const defaultCssPath = path.join(root, 'content/_client-wins.css');
 const styleId = 'dc-client-wins-redesign';
-const pageTitle = 'Construction Business Coaching Results | Develop Coaching';
-const pageDescription = 'Watch builders and construction business owners share how they improved turnover, marketing, systems, teams, profit and control of their time.';
+const pageTitle = 'UK Builder Coaching Results: 25 Stories | Develop Coaching';
+const pageDescription = 'Watch 25 UK builders and construction business owners share how coaching helped them improve turnover, profit, systems, teams and control of time.';
 const featuredClientId = 'D-M9a1i4PQU';
 const clientWinOrder = [
   'D-M9a1i4PQU',
