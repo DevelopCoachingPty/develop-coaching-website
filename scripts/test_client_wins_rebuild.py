@@ -38,7 +38,7 @@ class ClientWinsRebuildTests(unittest.TestCase):
 
     def test_one_h1_and_useful_metadata(self):
         self.assertEqual(1, len(re.findall(r"<h1\b", self.html, re.IGNORECASE)))
-        self.assertIn("Construction Business Coaching Results | Develop Coaching", self.html)
+        self.assertIn("UK Builder Coaching Results: 25 Stories | Develop Coaching", self.html)
         self.assertIn("builders and construction business owners share", self.html)
         self.assertIn(
             "James reports annual revenue grew from £1.9m at a loss in 2022 to over £8m in 2026.",
