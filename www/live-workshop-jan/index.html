@@ -6,11 +6,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- WORKSHOP PAGE. Not for search yet: noindex,nofollow, kept out of the sitemap,
-         search index and navigation. Copy: trade-to-company-workshop-copy.md (v4), section 1.
+         search index and navigation. Copy: workshop-page-copy-v6 (issue 239, Greg signed off).
          Layout and styles follow /5-profit-leaks-workshop/ (the standard DC workshop page). -->
     <meta name="robots" content="noindex,nofollow">
     <title>Trade to Company Live | Develop Coaching</title>
-    <meta name="description" content="A £45 live online workshop with Greg Wilkes for UK builders and trades under £750k. Wednesday 6 January 2027, 7.30pm UK.">
+    <meta name="description" content="Stuck on the tools all day with zero time to grow your building business? Join Trade to Company Live on Wed 6 January 2027, 7.30pm UK. £45, 72-hour replay included.">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏗</text></svg>">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -77,7 +77,7 @@
 
         /* Hero */
         .hero {
-            background: linear-gradient(rgba(0,0,0,0.68), rgba(0,0,0,0.68)), url('https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=1920') center/cover;
+            background: radial-gradient(circle at 85% 20%, rgba(253,206,54,0.14), transparent 45%), linear-gradient(135deg, #2b2a2c 0%, #1c1b1d 100%);
             color: var(--white);
             padding: 60px 20px;
             text-align: center;
@@ -100,6 +100,7 @@
             margin-bottom: 14px;
         }
         .hero h1 {
+            text-wrap: balance;
             font-size: 2.6rem;
             font-weight: 900;
             line-height: 1.15;
@@ -189,6 +190,7 @@
         /* Sections */
         section { padding: 80px 20px; }
         .section-headline {
+            text-wrap: balance;
             font-size: 2.4rem;
             font-weight: 900;
             text-align: center;
@@ -607,8 +609,50 @@
         .guarantee-section .guarantee-box { margin: 0 auto; }
         .faq-section.grey-faq { background: var(--light-grey); }
         .faq-section.grey-faq details { background: var(--white); }
+        /* ---------- v6 (issue 239, Greg sign-off) ---------- */
+        .signup-bar .signup-text span.sep { color: rgba(255,255,255,0.45); margin: 0 10px; }
+        .signup-bar .signup-text { margin-bottom: 0; flex-wrap: wrap; }
+        .signup-bar .signup-text > span, .signup-bar .signup-text > strong { white-space: nowrap; }
+        @media (max-width: 760px) {
+            .signup-bar .signup-text { justify-content: flex-start; text-align: left; column-gap: 8px; row-gap: 0; font-size: 0.85rem; line-height: 1.35; }
+            .signup-bar .signup-text > span:first-child { flex-basis: 100%; }
+            .signup-bar .signup-text > span:nth-child(2) { display: none; }
+            .signup-bar .signup-text span.sep { margin: 0; }
+        }
+        .signup-bar.has-count .signup-text { margin-bottom: 8px; }
+        .signup-bar .signup-track[hidden] { display: none; }
+        .hero-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); gap: 48px; align-items: center; max-width: 1140px; margin: 0 auto; text-align: left; }
+        .hero-grid .hero-content { max-width: none; margin: 0; }
+        .hero-grid .subheadline { margin-left: 0; }
+        .hero-grid .hero-facts { margin-left: 0; justify-content: start; grid-template-columns: repeat(2, auto); }
+        .hero-media { position: relative; }
+        .hero-media img { display: block; width: 100%; height: auto; border-radius: 18px; border: 4px solid var(--yellow); box-shadow: 0 18px 40px rgba(0,0,0,0.45); }
+        .hero-media .media-cap { margin-top: 12px; text-align: center; color: rgba(255,255,255,0.8); font-size: 0.95rem; }
+        .hero-media .media-cap strong { color: var(--yellow); }
+        .pain-list { list-style: none; margin: 0 0 30px; padding: 0; }
+        .pain-list li { position: relative; background: var(--light-grey); border-left: 4px solid var(--orange); border-radius: 8px; padding: 14px 18px 14px 18px; margin-bottom: 12px; font-size: 1.08rem; line-height: 1.6; color: var(--grey); }
+        .future-pace { background: #fff8dc; border-left: 5px solid var(--yellow); border-radius: 10px; padding: 24px 26px; margin-top: 10px; }
+        .future-pace p { margin-bottom: 12px; }
+        .future-pace p:last-child { margin-bottom: 0; }
+        .part-card ul { list-style: none; margin: 0; padding: 0; }
+        .part-card ul li { position: relative; padding: 6px 0 6px 26px; line-height: 1.6; color: #555; }
+        .part-card ul li::before { content: "✓"; position: absolute; left: 0; top: 6px; color: var(--blue); font-weight: 900; }
+        .show-more-wrap { text-align: center; margin-top: 28px; }
+        .show-more { background: var(--white); color: var(--grey); border: 2px solid var(--grey); border-radius: 8px; padding: 13px 26px; font: inherit; font-weight: 700; font-size: 1.02rem; cursor: pointer; transition: background .2s, color .2s; }
+        .show-more:hover { background: var(--grey); color: var(--white); }
+        .win-shot[hidden], .review-shot[hidden] { display: none; }
+        .about-section .about-card { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); border-radius: 20px; padding: 40px; }
+        .final-eyebrow { color: var(--yellow); font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 10px; }
+        footer .footer-legal { margin-top: 14px; font-size: 0.9rem; }
+        @media (max-width: 900px) {
+            .hero-grid { grid-template-columns: 1fr; gap: 30px; text-align: center; }
+            .hero-grid .subheadline { margin-left: auto; }
+            .hero-grid .hero-facts { margin-left: auto; justify-content: center; }
+            .hero-media { max-width: 260px; margin: 0 auto; }
+        }
         @media (max-width: 768px) {
             .parts-grid { grid-template-columns: 1fr; }
+            .about-section .about-card { padding: 26px 20px; }
             .about-grid { grid-template-columns: 1fr; text-align: center; }
             .about-grid img { max-width: 240px; margin: 0 auto; }
             .leave-panel { padding: 30px 20px; }
@@ -633,8 +677,8 @@ fbq('track', 'ViewContent', {content_name: 'Trade to Company Live LP'});
 <!-- End Meta Pixel -->
 
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Trade to Company Live: How to get off the tools and grow your building company, without the work or the money drying up.">
-    <meta property="og:description" content="Live online workshop, Wednesday 6 January 2027, 7.30pm UK. £45, replay included for 72 hours.">
+    <meta property="og:title" content="Trade to Company Live: Stuck on the tools all day with zero time to grow your building business?">
+    <meta property="og:description" content="In 75 minutes, get the simple, proven plan to step off site, price properly, and bring in steady work. Wed 6 January 2027, 7.30pm UK. £45, 72-hour replay included.">
     <meta property="og:image" content="https://develop-coaching.com/vsl/greg.jpg">
 
     <!-- GA4 (consent-gated) -->
@@ -648,45 +692,57 @@ fbq('track', 'ViewContent', {content_name: 'Trade to Company Live LP'});
 </head>
 <body>
 
-<!-- Top banner: date + ticket only. No seat caps, no seats bar. -->
-<!-- Sticky top bar: always shows the countdown. "Seats are filling" and the progress bar
-     only appear once real tickets are counted (live Stripe count, goal 100, not a seat cap). -->
+<!-- Sticky top bar (v6): name, date, live countdown, book button. The progress track stays
+     hidden until the live Stripe count reads at least one real ticket (goal 100, not a seat cap). -->
 <div class="signup-bar" id="signupBar">
     <div class="signup-main">
-        <div class="signup-text"><span class="pulse"></span>Seats are filling&nbsp;&middot;&nbsp;<strong data-countdown-days>Starts 6 January</strong></div>
-        <div class="signup-track" role="progressbar" aria-label="Seats filling" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="signup-fill"></div></div>
+        <div class="signup-text"><span><span data-programme-name>Trade to Company</span> Live</span><span class="sep">|</span><span>Wed 6 January, 7.30pm UK</span><span class="sep">|</span><strong data-countdown-days>Starts 6 January</strong></div>
+        <div class="signup-track" role="progressbar" aria-label="Tickets booked" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><div class="signup-fill"></div></div>
     </div>
     <a href="#" class="signup-book" data-checkout>Book £45</a>
 </div>
 
-<!-- 1. Hero (v5: countdown + book button) -->
+<!-- 1. Hero (v6: two columns, Greg on the right) -->
 <section class="hero">
-    <div class="hero-content">
-        <div class="workshop-eyebrow">Live Online Workshop | Wednesday 6 January | 7.30pm UK</div>
-        <p class="event-name"><span data-programme-name>Trade to Company</span> Live</p>
-        <h1>How to get off the tools and grow your building company, without the work or the money drying up.</h1>
-        <p class="subheadline">For ambitious builders and trades under £750k who want proper pricing, steady enquiries, and a clear plan to stop working as a tradesperson.</p>
-        <div class="hero-facts">
-            <div><span>📅</span>Wed 6 January 2027</div>
-            <div><span>🕢</span>7.30pm to 9pm UK</div>
-            <div><span>💻</span>Live online</div>
-            <div><span>🎟</span>£45, replay included</div>
+    <div class="hero-grid">
+        <div class="hero-content">
+            <div class="workshop-eyebrow">Live Online Workshop | Wed 6 January 2027 | 7.30pm UK</div>
+            <p class="event-name"><span data-programme-name>Trade to Company</span> Live</p>
+            <h1>Stuck on the tools all day with zero time to grow your building business?</h1>
+            <p class="subheadline">In 75 minutes, get the simple, proven plan to step off site, price properly, and bring in steady work, without the wheels falling off or the cash drying up.</p>
+            <div class="hero-facts">
+                <div><span>📅</span>Wed 6 January 2027</div>
+                <div><span>🕢</span>7.30pm to 9pm UK</div>
+                <div><span>💻</span>Live online</div>
+                <div><span>🎟</span>£45, 72-hour replay included</div>
+            </div>
+            <div class="hero-cta">
+                <a href="#" class="cta-button" data-checkout>Book your seat for £45</a>
+                <p class="cta-guarantee on-dark">Not worth £45? Tell us within 24 hours and we'll refund every penny.</p>
+            </div>
         </div>
-        <div class="hero-cta">
-            <a href="#" class="cta-button" data-checkout>Book your seat for £45</a>
-            <p class="cta-guarantee on-dark">Not worth £45? We'll refund every penny.</p>
+        <!-- Swap the photo for Greg's 60-second video here if he records one. -->
+        <div class="hero-media">
+            <img src="/vsl/greg.jpg" width="1037" height="1321" alt="Greg Wilkes, founder of Develop Coaching" fetchpriority="high">
+            <p class="media-cap">Hosted live by <strong>Greg Wilkes</strong></p>
         </div>
     </div>
 </section>
 
-<!-- 2. Sound familiar? -->
+<!-- 2. Pain and picture -->
 <section class="problem-section">
     <div class="container narrow-copy">
-        <h2 class="section-headline">Sound familiar?</h2>
-        <p class="lead-line">On site 8 to 5. Home for dinner. Back at the kitchen table quoting until 10pm.</p>
-        <p>You worked flat out all year, and unless you change how the business runs, you are about to roll straight into 2027 doing the exact same thing.</p>
-        <p>Most builders under £750k guess when they can afford to step off site. Wait too long and you just pile on more hours. Jump too early and the work or the money dries up.</p>
-        <p>You do not have a trade problem. You know how to build, and your clients are happy with the finished job. The problem is pricing properly, keeping cash in the bank, bringing in steady enquiries without burning every evening on free quotes, and knowing when you can actually step back.</p>
+        <h2 class="section-headline">Flat out on site all week, so when are you supposed to grow the business?</h2>
+        <ul class="pain-list">
+            <li>Up at 6am, grafting on site all day, phone ringing off the hook while you're up a ladder.</li>
+            <li>Home knackered, wolfing down dinner, then stuck at the kitchen table until 10pm writing free quotes for people who'll probably ghost you anyway.</li>
+            <li>Turning over £300k to £700k, yet somehow there's never enough left in the bank, and your lads go home with less stress than you do.</li>
+            <li>You know you need to step back and run it like a proper company, you're just too buried in today's job to find the time, and worried that the minute you step off site, standards slip or the work dries up.</li>
+        </ul>
+        <div class="future-pace">
+            <p>Now picture this instead: shutting the laptop at 5pm and actually being done. Every job priced at proper margin and paid in stages so the client funds the build, not you. Decent enquiries coming in every week without wasting Sundays on tyre-kickers. And a simple, step-by-step plan to get off site 1 to 2 days a week first, then for good, while your company grows without you swinging the hammer.</p>
+            <p>You don't need more hours in the day or complicated theory. You need a quick, proven playbook built for busy builders.</p>
+        </div>
         <p class="me-line">That was me for years.</p>
     </div>
 </section>
@@ -694,32 +750,50 @@ fbq('track', 'ViewContent', {content_name: 'Trade to Company Live LP'});
 <!-- 3. The 4 parts -->
 <section class="stack-section">
     <div class="container">
-        <h2 class="section-headline">What we will do live in 75 minutes (plus 15 minutes Q&amp;A)</h2>
-        <p class="section-intro">No wall of slides and no theory waffle. Bring a pen, a calculator, and your rough figures. We work through four practical parts live together.</p>
+        <h2 class="section-headline">What we'll build live in 75 minutes (plus 15 minutes Q&amp;A)</h2>
+        <p class="section-intro">No wall of slides and no theory waffle. Bring a pen, a calculator, and your rough figures. We'll work through four practical parts live so you walk away with a plan you can use the next morning.</p>
         <div class="parts-grid">
             <div class="part-card">
                 <div class="part-head"><span class="part-num">Part 1</span><span class="part-mins">15 minutes</span></div>
-                <h3>Your "Off the Tools Number" (Live Calculator)</h3>
-                <p>Stop guessing when you can afford to come off site. Using Greg's 1-page worksheet, you work out the exact turnover, margin, and monthly overheads you need to replace yourself on site and still pay yourself properly, plus a simple tax-pot rule so tax bills never catch you out.</p>
-                <p class="part-leave"><strong>You leave Part 1 with:</strong> Your own real Off-the-Tools number written down on paper.</p>
+                <h3>Your Off-the-Tools Number (Live Calculator)</h3>
+                <ul>
+                    <li>Stop guessing when you can afford to put the tools down and run the company properly.</li>
+                    <li>Plug your rough figures into Greg's 1-page calculator to work out the exact turnover, margin, and monthly overheads you need to replace yourself on site and still pay yourself properly.</li>
+                    <li>Set a simple tax-pot rule so big tax bills never catch you short.</li>
+                </ul>
+                <p class="part-leave"><strong>You leave with:</strong> Your own real Off-the-Tools number written down on paper.</p>
             </div>
             <div class="part-card">
                 <div class="part-head"><span class="part-num">Part 2</span><span class="part-mins">20 minutes</span></div>
-                <h3>The 3 Pricing and Cash Leaks Keeping Builders Under £750k Stuck on Site</h3>
-                <p>A live teardown of a real £40k to £80k job showing how mixing up mark-up and margin, uncharged variations, and funding jobs out of your own pocket quietly costs a small builder £30k to £50k a year. You will also see how a cash-flow-positive staged payment schedule fixes cash before day 1 on site, so the client funds the job rather than you.</p>
-                <p class="part-leave"><strong>You leave Part 2 with:</strong> Clarity on the exact leak costing you the most right now, tested live through anonymous one-click polls.</p>
+                <h3>The 3 Pricing and Cash Leaks Keeping Under-£750k Builders Stuck on Site</h3>
+                <ul>
+                    <li>A live teardown of a real £40k to £80k job showing where £30k to £50k a year quietly disappears.</li>
+                    <li>How mixing up mark-up and margin leaves you flat out all week for wages instead of profit.</li>
+                    <li>Why uncharged variations and extras wipe out the margin you thought you priced in.</li>
+                    <li>How a cash-flow-positive staged payment schedule fixes cash before day 1 on site, so the client funds the build, not you.</li>
+                </ul>
+                <p class="part-leave"><strong>You leave with:</strong> Clarity on the exact leak costing you the most right now, checked live through anonymous one-click polls.</p>
             </div>
             <div class="part-card">
                 <div class="part-head"><span class="part-num">Part 3</span><span class="part-mins">20 minutes</span></div>
                 <h3>Steady Enquiries and Cutting Evening Admin with AI</h3>
-                <p>How to stop burning evenings on free quotes for tiny jobs: setting a minimum job size, phone pre-qualification before driving to site, fast local lead plays (plus how Architect Attractor finds local live planning jobs), and a 30-minute Friday chase routine.<br><br><em>5-minute live AI-in-the-van demo:</em> watch a 60-second voice note from the van turn into a client follow-up, a written variation email, and a site snag list with zero tech headaches.</p>
-                <p class="part-leave"><strong>You leave Part 3 with:</strong> Your 1-page Lead and Quote Chase Sheet plus Greg's 3 copy-paste follow-up scripts ready to use the very next morning.</p>
+                <ul>
+                    <li>Stop burning evenings on free quotes for tiny jobs: set a minimum job size and pre-qualify on the phone before driving to site.</li>
+                    <li>Fast local lead plays to keep steady work coming in, including how Architect Attractor finds live local planning jobs near you.</li>
+                    <li>A 30-minute Friday quote chase routine so warm quotes stop going cold.</li>
+                    <li><strong>5-minute live AI-in-the-van demo:</strong> watch a 60-second voice note from the van turn into a client follow-up, a written variation email, and a site snag list with zero tech headaches.</li>
+                </ul>
+                <p class="part-leave"><strong>You leave with:</strong> Your 1-page Lead and Quote Chase Sheet plus Greg's 3 copy-paste follow-up scripts, ready to send the very next morning.</p>
             </div>
             <div class="part-card">
-                <div class="part-head"><span class="part-num">Part 4</span><span class="part-mins">20 minutes + 15 minutes Q&amp;A</span></div>
+                <div class="part-head"><span class="part-num">Part 4</span><span class="part-mins">20 minutes + 15 minutes live Q&amp;A</span></div>
                 <h3>Your 90-Day Roadmap Off the Tools</h3>
-                <p>The right order (<strong>Plan, Attract, Convert, Deliver, Scale</strong>) so you sort steady enquiries and proper margin before handing over your first 1 to 2 days off site without quality dropping.<br><br>At the end, Greg opens places for the founding 12-week <strong data-programme-name>Trade to Company</strong> live cohort: <em>Get off the tools and grow your building company, without the work or the money drying up.</em> (Week 1 Kick-off Wednesday 13 January 2027, public enrolment closes Tuesday 12 January, capped at 25), then stays on for 15 minutes of live Q&amp;A.</p>
-                
+                <ul>
+                    <li>The right order (<strong>Plan, Attract, Convert, Deliver, Scale</strong>) so you don't step back too early and watch the cash dry up.</li>
+                    <li>How to sort steady enquiries and proper margin first, then step off site 1 to 2 days a week without quality slipping.</li>
+                    <li><strong>15 minutes live Q&amp;A:</strong> bring your pricing, cash, or site headaches and put them to Greg live before we wrap up at 9pm.</li>
+                </ul>
+                <p class="part-leave"><strong>You leave with:</strong> A clear 90-day roadmap off the tools that fits around live jobs.</p>
             </div>
         </div>
     </div>
@@ -731,21 +805,21 @@ fbq('track', 'ViewContent', {content_name: 'Trade to Company Live LP'});
         <div class="leave-panel">
             <h2>What you leave with (£45 included)</h2>
             <ol class="leave-list">
-                <li><strong>The 1-page Off-the-Tools Number Calculator sheet</strong> (with your own real numbers worked out on the night).</li>
-                <li><strong>The 1-page Lead and Quote Chase Sheet</strong> (built for a simple 30-minute Friday chase slot).</li>
-                <li><strong>Greg's 3 copy-paste follow-up scripts</strong> (ready to send the next morning).</li>
-                <li><strong>Full 72-hour replay</strong> (in case a job runs over or you want to watch any part back).</li>
+                <li><strong>The 1-page Off-the-Tools Number Calculator:</strong> your own real numbers worked out on the night, so you know the exact point you can step off site.</li>
+                <li><strong>The 1-page Lead and Quote Chase Sheet:</strong> built for a simple 30-minute Friday slot so decent quotes stop slipping through the cracks.</li>
+                <li><strong>Greg's 3 copy-paste follow-up scripts:</strong> ready to send from your phone or laptop the very next morning.</li>
+                <li><strong>Full 72-hour replay:</strong> if a job runs over or you want to watch any part back at the weekend, it's all yours for 72 hours.</li>
             </ol>
-            <p class="leave-credit"><strong>Plus:</strong> if you decide to join <strong data-programme-name>Trade to Company</strong> after the workshop, your full <strong>£45 comes straight off the course fee</strong>.</p>
+            <p class="leave-credit"><strong>Plus:</strong> If you decide to join <strong data-programme-name>Trade to Company</strong> afterwards, your full <strong>£45 comes straight off the fee</strong>.</p>
         </div>
         <div class="polls-note">
-            <h3>Anonymous one-click polls (your numbers stay private)</h3>
-            <p>Nobody is put on the spot and nobody types private figures into a public chat. We use anonymous one-click polls throughout the night so you can see where you stand alongside other UK builders whilst your numbers stay on your own sheet.</p>
+            <h3>Your numbers stay private (anonymous one-click polls)</h3>
+            <p>Nobody gets put on the spot and nobody types private figures into a public chat. We use anonymous one-click polls throughout the night so you can see where you stand alongside other UK builders whilst your numbers stay on your own sheet.</p>
         </div>
         <div style="text-align: center; margin-top: 40px;">
             <a href="#" class="cta-button" data-checkout>Book your seat for £45</a>
-            <p class="cta-sub">£45, with the replay included for 72 hours.</p>
-            <p class="cta-guarantee">Not worth £45? We'll refund every penny.</p>
+            <p class="cta-sub">£45, with the 72-hour replay included.</p>
+            <p class="cta-guarantee">Not worth £45? Tell us within 24 hours and we'll refund every penny.</p>
         </div>
     </div>
 </section>
@@ -753,13 +827,16 @@ fbq('track', 'ViewContent', {content_name: 'Trade to Company Live LP'});
 <!-- 5. About Greg -->
 <section class="about-section">
     <div class="container">
-        <div class="about-grid">
-            <img src="/vsl/greg.jpg" width="1037" height="1321" alt="Greg Wilkes, founder of Develop Coaching" loading="lazy">
-            <div>
-                <h2>About Greg</h2>
-                <p>I have spent 30 years in construction. I started on the tools, built loft conversions, scaled a building business, went bust, and rebuilt from the ground up.</p>
-                <p>Everything in this workshop comes from what actually works on UK building sites and in the office behind them, warts and all. Today I run Develop Coaching, helping UK builders build businesses that give them more time, more freedom, and more money.</p>
-                <p class="sig"><strong>Greg Wilkes</strong>, founder of Develop Coaching</p>
+        <div class="about-card">
+            <div class="about-grid">
+                <img src="/vsl/greg.jpg" width="1037" height="1321" alt="Greg Wilkes, founder of Develop Coaching" loading="lazy">
+                <div>
+                    <h2>About Greg</h2>
+                    <p>I've spent 30 years in construction. I started on the tools doing loft conversions, scaled a building firm, went bust, and rebuilt the whole thing from the ground up.</p>
+                    <p>I know exactly what it feels like to graft on site all day, come home knackered, sit at the kitchen table quoting until 10pm, and still wonder why there's never enough left in the bank.</p>
+                    <p>Everything in this workshop comes from what actually works on UK building sites and in the office behind them, warts and all. Today I run Develop Coaching, helping UK builders build businesses that give them more time, more freedom, and more money.</p>
+                    <p class="sig"><strong>Greg Wilkes</strong>, founder of Develop Coaching</p>
+                </div>
             </div>
         </div>
     </div>
@@ -770,114 +847,18 @@ fbq('track', 'ViewContent', {content_name: 'Trade to Company Live LP'});
 <section id="proof" class="ttc-proof">
   <div class="container">
     <div class="section-head">
-      <h2>Real builders. Real results.</h2>
-      <p>24 members, in their own words. Tap a tile to watch.</p>
+      <h2>Builders who were right where you are</h2>
+      <p>Real UK builders who were flat out on site, quoting late at night, and ready to build a proper company. Tap any video to watch.</p>
     </div>
 
-    <div class="story-grid">
-      <article class="story">
-        <div class="story-video" data-yt="D-M9a1i4PQU" data-start="50" data-title="James and Kate's story"></div>
-        <div class="story-body">
-          <blockquote>"It's a profitable year for the first time in what feels like a very long time"</blockquote>
-          <div class="who">James and Kate, design and build</div>
-          <p class="stat">£1.9m at a loss in 2022. Over £8m in 2026. From one part-timer in the office to seven office staff.</p>
-        </div>
-      </article>
-      <article class="story">
-        <div class="story-video" data-yt="7iLnXeuYoMg" data-title="Bradley Wheaton's story"></div>
-        <div class="story-body">
-          <blockquote>"Go directly for the architects"</blockquote>
-          <div class="who">Bradley Wheaton, construction business owner</div>
-          <p class="stat">He'd been paying for leads on lead sites and overspending. £440k turnover in his second year. Now at £2m.</p>
-        </div>
-      </article>
-      <article class="story">
-        <div class="story-video" data-yt="Kfx-SeLmNig" data-title="Will's story"></div>
-        <div class="story-body">
-          <blockquote>"We traded the year before at 1.5 million ... 2%, we broke even basically"</blockquote>
-          <div class="who">Will, bricklaying contractor</div>
-          <p class="stat">Then he added office support and tracked the money on every job. Later, one email moved a contract worth over £1m from monthly payments to fortnightly.</p>
-        </div>
-      </article>
-      <article class="story">
-        <div class="story-video" data-yt="9i31Jk89THQ" data-thumb="/vsl/richard-j.jpg" data-title="Richard J's story"></div>
-        <div class="story-body">
-          <blockquote>"My time and my responsibilities have been delegated"</blockquote>
-          <div class="who">Richard J, construction business owner</div>
-          <p class="stat">Turnover up from about £750,000 to about £1.1m.</p>
-        </div>
-      </article>
+    <div class="story-grid" data-collapse>
+      <!-- v6: the 6 most relatable under-£750k stories first; the other 18 open with "Show more". -->
       <article class="story">
         <div class="story-video" data-yt="snrx2DrLISg" data-title="Mike and Nick's story"></div>
         <div class="story-body">
           <blockquote>"From two tradesmen and a labourer to a team of eight"</blockquote>
           <div class="who">Mike and Nick, kitchens and extensions</div>
           <p class="stat">Monthly turnover up from about £35,000 to about £80,000.</p>
-        </div>
-      </article>
-      <article class="story">
-        <div class="story-video" data-yt="AePCs4liO0Q" data-title="Brad's story"></div>
-        <div class="story-body">
-          <blockquote>"Implementing cost tracking systems allows us to monitor each project individually"</blockquote>
-          <div class="who">Brad, family building company (new builds, extensions, lofts and refurbs)</div>
-          <p class="stat">He now tracks the cost of each project on its own. In his words, it "gives you a much better business".</p>
-        </div>
-      </article>
-      <article class="story">
-        <div class="story-video" data-yt="B5ZTJu97_Gs" data-start="40" data-end="46" data-title="Robert McGill's story"></div>
-        <div class="story-body">
-          <blockquote>"I don't feel as overwhelmed because I feel like I've got a strategy for each of the areas of the business now."</blockquote>
-          <div class="who">Robert McGill, construction business owner</div>
-          <p class="stat">Before: "ridiculously long hours, weekends, not seeing my kids".</p>
-        </div>
-      </article>
-      <article class="story">
-        <div class="story-video" data-yt="4w0XjmkgUx0" data-title="Valy Stan's story"></div>
-        <div class="story-body">
-          <blockquote>"I had few doubts in my mind whether this is going to work"</blockquote>
-          <div class="who">Valy Stan, construction business owner</div>
-          <p class="stat">He'd read the book, had the call, and still wasn't sure. Processes and delegation freed up most of his time.</p>
-        </div>
-      </article>
-      <article class="story">
-        <div class="story-video" data-yt="gKrNClKEzVU" data-title="George's story"></div>
-        <div class="story-body">
-          <blockquote>"I was working probably 14 hour days ... the profit wasn't as good as what you thought it was going to be"</blockquote>
-          <div class="who">George, builder</div>
-          <p class="stat">He wanted his time back. Now every enquiry gets a set call-back time, set questions and a structured quote.</p>
-        </div>
-      </article>
-      <article class="story">
-        <div class="story-video" data-yt="r572G_WcimQ" data-start="139" data-end="146" data-title="Lukas' story"></div>
-        <div class="story-body">
-          <blockquote>"You have helped me not just to improve my business but in a way improve my life"</blockquote>
-          <div class="who">Lukas, building contractor</div>
-          <p class="stat">He set a £250,000 minimum job size and went after bigger projects. In his words, "eventually they came".</p>
-        </div>
-      </article>
-      <article class="story">
-        <div class="story-video" data-yt="GSEM3O9HYvg" data-title="Dale Marshall's story"></div>
-        <div class="story-body">
-          <blockquote>"What sort of range we should be working in, what projects we should be going after"</blockquote>
-          <div class="who">Dale Marshall, construction business owner</div>
-          <p class="stat">He got clear on which architects and which jobs to go after. In his words: "I think my turnover is probably doubled or almost doubled".</p>
-        </div>
-      </article>
-      <article class="story">
-        <div class="story-video" data-yt="HcS63FwTv_A" data-title="Sam and Nathan's story"></div>
-        <div class="story-body">
-          <blockquote>"We wanted to do larger scale projects"</blockquote>
-          <div class="who">Sam and Nathan, electrical contractors in Somerset</div>
-          <p class="stat">Their last coach, in their words, "promised the earth and didn't really deliver". More structure since, and ready for bigger projects.</p>
-        </div>
-      </article>
-      <!-- 12 more client wins videos (Chloe, 24 Nov 2026). Sophie and Neil left out so the grid is an even 24 (Greg). -->
-      <article class="story">
-        <div class="story-video" data-yt="ecKFCE1r-18" data-title="Marek's story"></div>
-        <div class="story-body">
-          <p class="stat"><em>Turnover and operations</em></p>
-          <div class="who">Marek</div>
-          <p class="summary">Marek reports turnover of just over £1 million before joining, then doubling within a year, alongside improvements to operations, marketing and the use of AI.</p>
         </div>
       </article>
       <article class="story">
@@ -889,51 +870,11 @@ fbq('track', 'ViewContent', {content_name: 'Trade to Company Live LP'});
         </div>
       </article>
       <article class="story">
-        <div class="story-video" data-yt="yXqEwu6FEog" data-title="Geoff Walker's story"></div>
-        <div class="story-body">
-          <p class="stat"><em>Coaching and community</em></p>
-          <div class="who">Geoff Walker</div>
-          <p class="summary">Geoff says coaching and community support helped him solve business problems as he doubled turnover in two consecutive years.</p>
-        </div>
-      </article>
-      <article class="story">
-        <div class="story-video" data-yt="H1eWYQjMaFA" data-title="Stephen and Salina's story"></div>
-        <div class="story-body">
-          <p class="stat"><em>Operating systems</em></p>
-          <div class="who">Stephen and Salina</div>
-          <p class="summary">Stephen and Salina report that stronger operating systems helped move turnover from about £870,000 towards a £1.4 million projection.</p>
-        </div>
-      </article>
-      <article class="story">
         <div class="story-video" data-yt="zhoS5F5oYy4" data-title="Dan Burke's story"></div>
         <div class="story-body">
           <p class="stat"><em>Brand and reviews</em></p>
           <div class="who">Dan Burke</div>
           <p class="summary">Dan reports that rebranding, improving the website and generating Google reviews helped move turnover from £470,000 towards a £700,000 to £800,000 projection.</p>
-        </div>
-      </article>
-      <article class="story">
-        <div class="story-video" data-yt="in8bRqFRC0I" data-title="Rachel Moors's story"></div>
-        <div class="story-body">
-          <p class="stat"><em>From chaos to consistency</em></p>
-          <div class="who">Rachel Moors</div>
-          <p class="summary">Rachel describes moving from a chaotic business with few systems towards greater consistency, time and cost savings, better profit and stronger turnover.</p>
-        </div>
-      </article>
-      <article class="story">
-        <div class="story-video" data-yt="oktEjmz9B6s" data-title="Dominic Marchant's story"></div>
-        <div class="story-body">
-          <p class="stat"><em>Targets and team</em></p>
-          <div class="who">Dominic Marchant</div>
-          <p class="summary">Dominic set clear targets, improved his financial position and promoted a labourer into a site manager role.</p>
-        </div>
-      </article>
-      <article class="story">
-        <div class="story-video" data-yt="i0p_SEU2xpg" data-title="Jordan Stubley's story"></div>
-        <div class="story-body">
-          <p class="stat"><em>Systems and lead handling</em></p>
-          <div class="who">Jordan Stubley</div>
-          <p class="summary">Jordan says better systems, CRM processes and lead handling improved day-to-day organisation and saved the team hours of work.</p>
         </div>
       </article>
       <article class="story">
@@ -945,6 +886,142 @@ fbq('track', 'ViewContent', {content_name: 'Trade to Company Live LP'});
         </div>
       </article>
       <article class="story">
+        <div class="story-video" data-yt="gKrNClKEzVU" data-title="George's story"></div>
+        <div class="story-body">
+          <blockquote>"I was working probably 14 hour days ... the profit wasn't as good as what you thought it was going to be"</blockquote>
+          <div class="who">George, builder</div>
+          <p class="stat">He wanted his time back. Now every enquiry gets a set call-back time, set questions and a structured quote.</p>
+        </div>
+      </article>
+      <article class="story">
+        <div class="story-video" data-yt="B5ZTJu97_Gs" data-start="40" data-end="46" data-title="Robert McGill's story"></div>
+        <div class="story-body">
+          <blockquote>"I don't feel as overwhelmed because I feel like I've got a strategy for each of the areas of the business now."</blockquote>
+          <div class="who">Robert McGill, construction business owner</div>
+          <p class="stat">Before: "ridiculously long hours, weekends, not seeing my kids".</p>
+        </div>
+      </article>
+      <article class="story" data-more hidden>
+        <div class="story-video" data-yt="D-M9a1i4PQU" data-start="50" data-title="James and Kate's story"></div>
+        <div class="story-body">
+          <blockquote>"It's a profitable year for the first time in what feels like a very long time"</blockquote>
+          <div class="who">James and Kate, design and build</div>
+          <p class="stat">£1.9m at a loss in 2022. Over £8m in 2026. From one part-timer in the office to seven office staff.</p>
+        </div>
+      </article>
+      <article class="story" data-more hidden>
+        <div class="story-video" data-yt="7iLnXeuYoMg" data-title="Bradley Wheaton's story"></div>
+        <div class="story-body">
+          <blockquote>"Go directly for the architects"</blockquote>
+          <div class="who">Bradley Wheaton, construction business owner</div>
+          <p class="stat">He'd been paying for leads on lead sites and overspending. £440k turnover in his second year. Now at £2m.</p>
+        </div>
+      </article>
+      <article class="story" data-more hidden>
+        <div class="story-video" data-yt="Kfx-SeLmNig" data-title="Will's story"></div>
+        <div class="story-body">
+          <blockquote>"We traded the year before at 1.5 million ... 2%, we broke even basically"</blockquote>
+          <div class="who">Will, bricklaying contractor</div>
+          <p class="stat">Then he added office support and tracked the money on every job. Later, one email moved a contract worth over £1m from monthly payments to fortnightly.</p>
+        </div>
+      </article>
+      <article class="story" data-more hidden>
+        <div class="story-video" data-yt="9i31Jk89THQ" data-thumb="/vsl/richard-j.jpg" data-title="Richard J's story"></div>
+        <div class="story-body">
+          <blockquote>"My time and my responsibilities have been delegated"</blockquote>
+          <div class="who">Richard J, construction business owner</div>
+          <p class="stat">Turnover up from about £750,000 to about £1.1m.</p>
+        </div>
+      </article>
+      <article class="story" data-more hidden>
+        <div class="story-video" data-yt="AePCs4liO0Q" data-title="Brad's story"></div>
+        <div class="story-body">
+          <blockquote>"Implementing cost tracking systems allows us to monitor each project individually"</blockquote>
+          <div class="who">Brad, family building company (new builds, extensions, lofts and refurbs)</div>
+          <p class="stat">He now tracks the cost of each project on its own. In his words, it "gives you a much better business".</p>
+        </div>
+      </article>
+      <article class="story" data-more hidden>
+        <div class="story-video" data-yt="4w0XjmkgUx0" data-title="Valy Stan's story"></div>
+        <div class="story-body">
+          <blockquote>"I had few doubts in my mind whether this is going to work"</blockquote>
+          <div class="who">Valy Stan, construction business owner</div>
+          <p class="stat">He'd read the book, had the call, and still wasn't sure. Processes and delegation freed up most of his time.</p>
+        </div>
+      </article>
+      <article class="story" data-more hidden>
+        <div class="story-video" data-yt="r572G_WcimQ" data-start="139" data-end="146" data-title="Lukas' story"></div>
+        <div class="story-body">
+          <blockquote>"You have helped me not just to improve my business but in a way improve my life"</blockquote>
+          <div class="who">Lukas, building contractor</div>
+          <p class="stat">He set a £250,000 minimum job size and went after bigger projects. In his words, "eventually they came".</p>
+        </div>
+      </article>
+      <article class="story" data-more hidden>
+        <div class="story-video" data-yt="GSEM3O9HYvg" data-title="Dale Marshall's story"></div>
+        <div class="story-body">
+          <blockquote>"What sort of range we should be working in, what projects we should be going after"</blockquote>
+          <div class="who">Dale Marshall, construction business owner</div>
+          <p class="stat">He got clear on which architects and which jobs to go after. In his words: "I think my turnover is probably doubled or almost doubled".</p>
+        </div>
+      </article>
+      <article class="story" data-more hidden>
+        <div class="story-video" data-yt="HcS63FwTv_A" data-title="Sam and Nathan's story"></div>
+        <div class="story-body">
+          <blockquote>"We wanted to do larger scale projects"</blockquote>
+          <div class="who">Sam and Nathan, electrical contractors in Somerset</div>
+          <p class="stat">Their last coach, in their words, "promised the earth and didn't really deliver". More structure since, and ready for bigger projects.</p>
+        </div>
+      </article>
+      <article class="story" data-more hidden>
+        <div class="story-video" data-yt="ecKFCE1r-18" data-title="Marek's story"></div>
+        <div class="story-body">
+          <p class="stat"><em>Turnover and operations</em></p>
+          <div class="who">Marek</div>
+          <p class="summary">Marek reports turnover of just over £1 million before joining, then doubling within a year, alongside improvements to operations, marketing and the use of AI.</p>
+        </div>
+      </article>
+      <article class="story" data-more hidden>
+        <div class="story-video" data-yt="yXqEwu6FEog" data-title="Geoff Walker's story"></div>
+        <div class="story-body">
+          <p class="stat"><em>Coaching and community</em></p>
+          <div class="who">Geoff Walker</div>
+          <p class="summary">Geoff says coaching and community support helped him solve business problems as he doubled turnover in two consecutive years.</p>
+        </div>
+      </article>
+      <article class="story" data-more hidden>
+        <div class="story-video" data-yt="H1eWYQjMaFA" data-title="Stephen and Salina's story"></div>
+        <div class="story-body">
+          <p class="stat"><em>Operating systems</em></p>
+          <div class="who">Stephen and Salina</div>
+          <p class="summary">Stephen and Salina report that stronger operating systems helped move turnover from about £870,000 towards a £1.4 million projection.</p>
+        </div>
+      </article>
+      <article class="story" data-more hidden>
+        <div class="story-video" data-yt="in8bRqFRC0I" data-title="Rachel Moors's story"></div>
+        <div class="story-body">
+          <p class="stat"><em>From chaos to consistency</em></p>
+          <div class="who">Rachel Moors</div>
+          <p class="summary">Rachel describes moving from a chaotic business with few systems towards greater consistency, time and cost savings, better profit and stronger turnover.</p>
+        </div>
+      </article>
+      <article class="story" data-more hidden>
+        <div class="story-video" data-yt="oktEjmz9B6s" data-title="Dominic Marchant's story"></div>
+        <div class="story-body">
+          <p class="stat"><em>Targets and team</em></p>
+          <div class="who">Dominic Marchant</div>
+          <p class="summary">Dominic set clear targets, improved his financial position and promoted a labourer into a site manager role.</p>
+        </div>
+      </article>
+      <article class="story" data-more hidden>
+        <div class="story-video" data-yt="i0p_SEU2xpg" data-title="Jordan Stubley's story"></div>
+        <div class="story-body">
+          <p class="stat"><em>Systems and lead handling</em></p>
+          <div class="who">Jordan Stubley</div>
+          <p class="summary">Jordan says better systems, CRM processes and lead handling improved day-to-day organisation and saved the team hours of work.</p>
+        </div>
+      </article>
+      <article class="story" data-more hidden>
         <div class="story-video" data-yt="tZxceh60Zc8" data-title="Richard Abrahams's story"></div>
         <div class="story-body">
           <p class="stat"><em>Guidance and accountability</em></p>
@@ -952,7 +1029,7 @@ fbq('track', 'ViewContent', {content_name: 'Trade to Company Live LP'});
           <p class="summary">Richard frames coaching as an investment in guidance, accountability and stronger foundations for business growth.</p>
         </div>
       </article>
-      <article class="story">
+      <article class="story" data-more hidden>
         <div class="story-video" data-yt="MGAD2pxmNrc" data-title="Stephen and Ashley's story"></div>
         <div class="story-body">
           <p class="stat"><em>Ready to scale</em></p>
@@ -960,7 +1037,7 @@ fbq('track', 'ViewContent', {content_name: 'Trade to Company Live LP'});
           <p class="summary">Clearer systems and processes prepared Stephen and Ashley to scale their renovation business and focus on attracting clients.</p>
         </div>
       </article>
-      <article class="story">
+      <article class="story" data-more hidden>
         <div class="story-video" data-yt="9J1c94plNRE" data-title="Paul Murphy's story"></div>
         <div class="story-body">
           <p class="stat"><em>Structure and community</em></p>
@@ -969,11 +1046,12 @@ fbq('track', 'ViewContent', {content_name: 'Trade to Company Live LP'});
         </div>
       </article>
     </div>
+    <div class="show-more-wrap"><button type="button" class="show-more" data-show-more>Show 18 more builder stories</button></div>
     <p class="proof-note">Members' own words. Self-reported. Individual results vary. Forecasts and targets are marked.</p>
     <div style="text-align: center; margin-top: 40px;">
       <a href="#" class="cta-button" data-checkout>Book your seat for £45</a>
-      <p class="cta-sub">£45, with the replay included for 72 hours.</p>
-      <p class="cta-guarantee">Not worth £45? We'll refund every penny.</p>
+      <p class="cta-sub">£45, with the 72-hour replay included.</p>
+      <p class="cta-guarantee">Not worth £45? Tell us within 24 hours and we'll refund every penny.</p>
     </div>
   </div>
 </section>
@@ -983,72 +1061,73 @@ fbq('track', 'ViewContent', {content_name: 'Trade to Company Live LP'});
   <div class="container">
     <div class="section-head">
       <h2>What members post in the group</h2>
-      <p>Straight from the members' WhatsApp group. Wins, big and small.</p>
+      <p>Straight from the members' WhatsApp group. Real wins, big and small.</p>
     </div>
-    <div class="wins-wall" data-masonry>
+    <div class="wins-wall" data-masonry data-collapse>
       <figure class="win-shot"><img src="/vsl/wins/win-40.webp" width="900" height="1243" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: 5 years ago: on the tools every hour, turning over around £350k. 5 years on, 3 with Develop: off the tools, pricing £300k-plus projects, turning over £2m a year plus, weekends off."></figure>
       <figure class="win-shot"><img src="/vsl/wins/win-41.webp" width="900" height="1437" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: A year since joining Develop Coaching: team doubled, new office and joinery workshop, almost £1.1 million turned over since January, up from around £500k."></figure>
       <figure class="win-shot"><img src="/vsl/wins/win-03.webp" width="486" height="360" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: After 6 to 9 months without winning a single project, won the biggest project to date, £230k. May have given up without the group's accountability."></figure>
       <figure class="win-shot"><img src="/vsl/wins/win-21.webp" width="900" height="952" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Part 1: after joining Develop Coaching everything fell through, and for nine months no project was won."></figure>
       <figure class="win-shot"><img src="/vsl/wins/win-22.webp" width="900" height="1280" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Part 2: Greg kept them going when they wanted to give up. Now £1.1 million of secured projects and about £1.4 million in active estimates."></figure>
       <figure class="win-shot"><img src="/vsl/wins/win-24.webp" width="900" height="451" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: From no work booked at Christmas to a turnover forecast of £1.5 million of work booked in."></figure>
-      <figure class="win-shot"><img src="/vsl/wins/win-23.webp" width="900" height="1360" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Accepted as a main contractor on a public sector framework, with three commercial tenders totalling around £7m."></figure>
-      <figure class="win-shot"><img src="/vsl/wins/win-42.webp" width="900" height="1289" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: After a tough first half, secured a £1.4m new build and a £1m-plus shell and core project, both deposits paid."></figure>
-      <figure class="win-shot"><img src="/vsl/wins/win-28.webp" width="900" height="590" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Won a Cotswolds contract at about £1.5m cost plus, offers accepted on 3 sites, and another £1.5m heritage conversion."></figure>
-      <figure class="win-shot"><img src="/vsl/wins/win-08.webp" width="600" height="360" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Won the biggest project to date, 4 new builds, approx £1.6m, starting Monday."></figure>
-      <figure class="win-shot"><img src="/vsl/wins/win-10.webp" width="714" height="359" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Won another Mayfair penthouse refurb, £1.1M plus VAT, the third in a row on almost the same street."></figure>
-      <figure class="win-shot"><img src="/vsl/wins/win-25.webp" width="900" height="617" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Verbal confirmation of the largest tender to date at £1.4m plus VAT, crediting the group's help with tendering and follow-up."></figure>
-      <figure class="win-shot"><img src="/vsl/wins/win-44.webp" width="900" height="546" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Heading into the new year with over £1.2m of work already booked and £10m-plus of projects priced."></figure>
-      <figure class="win-shot"><img src="/vsl/wins/win-26.webp" width="900" height="702" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: After a tricky few months, £1.4m of work across 2 projects landing in one week."></figure>
-      <figure class="win-shot"><img src="/vsl/wins/win-51.webp" width="900" height="461" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Submitting a £2.2m plus VAT tender, the largest residential tender to date, having not priced over £1m until this year."></figure>
-      <figure class="win-shot"><img src="/vsl/wins/win-52.webp" width="900" height="660" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Tender sent for £2.25m plus VAT, the largest to date, and go ahead on 2 new builds at £625k."></figure>
-      <figure class="win-shot"><img src="/vsl/wins/win-59.webp" width="900" height="237" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Joined last week, closed on a £300k job 5 hours later."></figure>
-      <figure class="win-shot"><img src="/vsl/wins/win-53.webp" width="900" height="1058" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Go ahead on the biggest project to date, £290k-plus. Average project size used to be £90k to £110k."></figure>
-      <figure class="win-shot"><img src="/vsl/wins/win-47.webp" width="900" height="547" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: About to sign a £984,000 project, with big tenders from local architects, and hiring a contracts manager."></figure>
-      <figure class="win-shot"><img src="/vsl/wins/win-43.webp" width="900" height="798" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Won the biggest project yet, £820k, and tendering for 2 more over £1m."></figure>
-      <figure class="win-shot"><img src="/vsl/wins/win-46.webp" width="900" height="623" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Taking a client to source fixtures for a £1.8m build, with a bespoke staircase made for them."></figure>
-      <figure class="win-shot"><img src="/vsl/wins/win-45.webp" width="900" height="568" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Appointed on a £1.2m renovation in the Cotswolds, on the third tender with a new architect practice."></figure>
-      <figure class="win-shot"><img src="/vsl/wins/win-35.webp" width="900" height="247" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Won 7 projects in a week, now fully booked until Christmas."></figure>
-      <figure class="win-shot"><img src="/vsl/wins/win-55.webp" width="900" height="232" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Just won the biggest project yet, £705k."></figure>
-      <figure class="win-shot"><img src="/vsl/wins/win-27.webp" width="900" height="335" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Started a second £1m-plus project and finalising another new build."></figure>
-      <figure class="win-shot"><img src="/vsl/wins/win-48.webp" width="900" height="377" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Won a new build around £400k and 99% there on a million pound project."></figure>
-      <figure class="win-shot"><img src="/vsl/wins/win-49.webp" width="900" height="504" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: The only contractor working with the architect and QS on a £1.4m project, and picked up a £100k extension."></figure>
-      <figure class="win-shot"><img src="/vsl/wins/win-50.webp" width="900" height="322" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Signed a £650k contract, and 3 big tenders arrived last week."></figure>
-      <figure class="win-shot"><img src="/vsl/wins/win-05.webp" width="359" height="154" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: A great win at the weekend, after being in a really tricky place 18 months ago."></figure>
-      <figure class="win-shot"><img src="/vsl/wins/win-04.webp" width="900" height="279" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Just won a £380k Passivhaus fit out on a 6,000 sq ft home, very local."></figure>
-      <figure class="win-shot"><img src="/vsl/wins/win-29.webp" width="900" height="237" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: A full refurb at £500k on a mews house in Holland Park."></figure>
-      <figure class="win-shot"><img src="/vsl/wins/win-30.webp" width="900" height="224" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: A £500k mews house refurb in South Kensington."></figure>
-      <figure class="win-shot"><img src="/vsl/wins/win-31.webp" width="900" height="288" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Submitted the largest tender return yet, £960k."></figure>
-      <figure class="win-shot"><img src="/vsl/wins/win-56.webp" width="900" height="340" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Won the biggest project to date, £490k plus VAT."></figure>
-      <figure class="win-shot"><img src="/vsl/wins/win-57.webp" width="900" height="249" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Secured the biggest project to date, £350k."></figure>
-      <figure class="win-shot"><img src="/vsl/wins/win-32.webp" width="900" height="256" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Won a £250k pool house project in Surrey."></figure>
-      <figure class="win-shot"><img src="/vsl/wins/win-33.webp" width="900" height="391" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Won a £305k-plus extension and renovation in a new area, with an architect nurtured for 6 to 9 months."></figure>
-      <figure class="win-shot"><img src="/vsl/wins/win-54.webp" width="900" height="244" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Largest contract to date starting today, £250k-plus."></figure>
-      <figure class="win-shot"><img src="/vsl/wins/win-11.webp" width="900" height="266" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Land development secured, turnover up 30% last month, new project secured."></figure>
-      <figure class="win-shot"><img src="/vsl/wins/win-34.webp" width="900" height="398" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Planning pre-approved a 6-house development in the green belt."></figure>
-      <figure class="win-shot"><img src="/vsl/wins/win-09.webp" width="900" height="328" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Locked in a deal with an investor to develop 2 new builds with a local land purchase."></figure>
-      <figure class="win-shot"><img src="/vsl/wins/win-07.webp" width="700" height="360" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Reaching out to land agents now adds a £400k new build project to the pipeline."></figure>
-      <figure class="win-shot"><img src="/vsl/wins/win-16.webp" width="432" height="360" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Tender sent out for £1.2m plus VAT, shortlisted for a £350k extension, £400k new build to start in 6 months."></figure>
-      <figure class="win-shot"><img src="/vsl/wins/win-13.webp" width="900" height="247" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Won a £440k new build, just need to sign the contract."></figure>
-      <figure class="win-shot"><img src="/vsl/wins/win-17.webp" width="632" height="360" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Estimating a Kensington project around £500k plus VAT, and won two smaller projects."></figure>
-      <figure class="win-shot"><img src="/vsl/wins/win-61.webp" width="900" height="331" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Won another £200k contract starting on 15 September."></figure>
-      <figure class="win-shot"><img src="/vsl/wins/win-60.webp" width="900" height="779" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Won a £200k-plus project and shortlisted for a £550k-plus project after a lull."></figure>
-      <figure class="win-shot"><img src="/vsl/wins/win-02.webp" width="900" height="281" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Just won Specifier of the Year at Designerati."></figure>
-      <figure class="win-shot"><img src="/vsl/wins/win-36.webp" width="900" height="237" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Just won another award at the KBB awards."></figure>
-      <figure class="win-shot"><img src="/vsl/wins/win-58.webp" width="900" height="410" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Contract signed on a project in Cobham, a week after being introduced."></figure>
-      <figure class="win-shot"><img src="/vsl/wins/win-01.webp" width="900" height="244" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Just turned over the largest month to date."></figure>
-      <figure class="win-shot"><img src="/vsl/wins/win-06.webp" width="704" height="360" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Spoke about the business in front of 50 strangers at a first networking event."></figure>
-      <figure class="win-shot"><img src="/vsl/wins/win-12.webp" width="900" height="321" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Connected with new architects and interior designers, nurture sequence set up, biggest tender to date."></figure>
-      <figure class="win-shot"><img src="/vsl/wins/win-14.webp" width="900" height="285" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: New site manager started, office refurbishment nearly finished, brochure nearly complete."></figure>
-      <figure class="win-shot"><img src="/vsl/wins/win-15.webp" width="900" height="188" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: New project won with a new client."></figure>
-      <figure class="win-shot"><img src="/vsl/wins/win-18.webp" width="900" height="288" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Working through the biggest project yet, and priced a new vets practice build."></figure>
-      <figure class="win-shot"><img src="/vsl/wins/win-19.webp" width="768" height="360" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Started the course, secured a new project for March, built relationships with 2 new architects."></figure>
-      <figure class="win-shot"><img src="/vsl/wins/win-20.webp" width="868" height="360" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Handed over 3 projects on time, connected with two new architects, invited to tender for two projects."></figure>
-      <figure class="win-shot"><img src="/vsl/wins/win-38.webp" width="900" height="387" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Second stage of a tender with a new architectural firm, and a tender sent for a £1.5m project."></figure>
-      <figure class="win-shot"><img src="/vsl/wins/win-39.webp" width="900" height="329" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Bought a first heritage project, a local landmark, and sold 2 houses."></figure>
-      <figure class="win-shot"><img src="/vsl/wins/win-62.webp" width="900" height="331" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: New hire starting this month and tendering 2 projects over £1m."></figure>
-      <figure class="win-shot"><img src="/vsl/wins/win-37.webp" width="900" height="1135" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Thank you to the group and to Develop Coaching for the support and encouragement."></figure>
+      <figure class="win-shot" data-more hidden><img src="/vsl/wins/win-23.webp" width="900" height="1360" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Accepted as a main contractor on a public sector framework, with three commercial tenders totalling around £7m."></figure>
+      <figure class="win-shot" data-more hidden><img src="/vsl/wins/win-42.webp" width="900" height="1289" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: After a tough first half, secured a £1.4m new build and a £1m-plus shell and core project, both deposits paid."></figure>
+      <figure class="win-shot" data-more hidden><img src="/vsl/wins/win-28.webp" width="900" height="590" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Won a Cotswolds contract at about £1.5m cost plus, offers accepted on 3 sites, and another £1.5m heritage conversion."></figure>
+      <figure class="win-shot" data-more hidden><img src="/vsl/wins/win-08.webp" width="600" height="360" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Won the biggest project to date, 4 new builds, approx £1.6m, starting Monday."></figure>
+      <figure class="win-shot" data-more hidden><img src="/vsl/wins/win-10.webp" width="714" height="359" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Won another Mayfair penthouse refurb, £1.1M plus VAT, the third in a row on almost the same street."></figure>
+      <figure class="win-shot" data-more hidden><img src="/vsl/wins/win-25.webp" width="900" height="617" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Verbal confirmation of the largest tender to date at £1.4m plus VAT, crediting the group's help with tendering and follow-up."></figure>
+      <figure class="win-shot" data-more hidden><img src="/vsl/wins/win-44.webp" width="900" height="546" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Heading into the new year with over £1.2m of work already booked and £10m-plus of projects priced."></figure>
+      <figure class="win-shot" data-more hidden><img src="/vsl/wins/win-26.webp" width="900" height="702" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: After a tricky few months, £1.4m of work across 2 projects landing in one week."></figure>
+      <figure class="win-shot" data-more hidden><img src="/vsl/wins/win-51.webp" width="900" height="461" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Submitting a £2.2m plus VAT tender, the largest residential tender to date, having not priced over £1m until this year."></figure>
+      <figure class="win-shot" data-more hidden><img src="/vsl/wins/win-52.webp" width="900" height="660" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Tender sent for £2.25m plus VAT, the largest to date, and go ahead on 2 new builds at £625k."></figure>
+      <figure class="win-shot" data-more hidden><img src="/vsl/wins/win-59.webp" width="900" height="237" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Joined last week, closed on a £300k job 5 hours later."></figure>
+      <figure class="win-shot" data-more hidden><img src="/vsl/wins/win-53.webp" width="900" height="1058" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Go ahead on the biggest project to date, £290k-plus. Average project size used to be £90k to £110k."></figure>
+      <figure class="win-shot" data-more hidden><img src="/vsl/wins/win-47.webp" width="900" height="547" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: About to sign a £984,000 project, with big tenders from local architects, and hiring a contracts manager."></figure>
+      <figure class="win-shot" data-more hidden><img src="/vsl/wins/win-43.webp" width="900" height="798" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Won the biggest project yet, £820k, and tendering for 2 more over £1m."></figure>
+      <figure class="win-shot" data-more hidden><img src="/vsl/wins/win-46.webp" width="900" height="623" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Taking a client to source fixtures for a £1.8m build, with a bespoke staircase made for them."></figure>
+      <figure class="win-shot" data-more hidden><img src="/vsl/wins/win-45.webp" width="900" height="568" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Appointed on a £1.2m renovation in the Cotswolds, on the third tender with a new architect practice."></figure>
+      <figure class="win-shot" data-more hidden><img src="/vsl/wins/win-35.webp" width="900" height="247" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Won 7 projects in a week, now fully booked until Christmas."></figure>
+      <figure class="win-shot" data-more hidden><img src="/vsl/wins/win-55.webp" width="900" height="232" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Just won the biggest project yet, £705k."></figure>
+      <figure class="win-shot" data-more hidden><img src="/vsl/wins/win-27.webp" width="900" height="335" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Started a second £1m-plus project and finalising another new build."></figure>
+      <figure class="win-shot" data-more hidden><img src="/vsl/wins/win-48.webp" width="900" height="377" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Won a new build around £400k and 99% there on a million pound project."></figure>
+      <figure class="win-shot" data-more hidden><img src="/vsl/wins/win-49.webp" width="900" height="504" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: The only contractor working with the architect and QS on a £1.4m project, and picked up a £100k extension."></figure>
+      <figure class="win-shot" data-more hidden><img src="/vsl/wins/win-50.webp" width="900" height="322" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Signed a £650k contract, and 3 big tenders arrived last week."></figure>
+      <figure class="win-shot" data-more hidden><img src="/vsl/wins/win-05.webp" width="359" height="154" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: A great win at the weekend, after being in a really tricky place 18 months ago."></figure>
+      <figure class="win-shot" data-more hidden><img src="/vsl/wins/win-04.webp" width="900" height="279" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Just won a £380k Passivhaus fit out on a 6,000 sq ft home, very local."></figure>
+      <figure class="win-shot" data-more hidden><img src="/vsl/wins/win-29.webp" width="900" height="237" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: A full refurb at £500k on a mews house in Holland Park."></figure>
+      <figure class="win-shot" data-more hidden><img src="/vsl/wins/win-30.webp" width="900" height="224" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: A £500k mews house refurb in South Kensington."></figure>
+      <figure class="win-shot" data-more hidden><img src="/vsl/wins/win-31.webp" width="900" height="288" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Submitted the largest tender return yet, £960k."></figure>
+      <figure class="win-shot" data-more hidden><img src="/vsl/wins/win-56.webp" width="900" height="340" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Won the biggest project to date, £490k plus VAT."></figure>
+      <figure class="win-shot" data-more hidden><img src="/vsl/wins/win-57.webp" width="900" height="249" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Secured the biggest project to date, £350k."></figure>
+      <figure class="win-shot" data-more hidden><img src="/vsl/wins/win-32.webp" width="900" height="256" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Won a £250k pool house project in Surrey."></figure>
+      <figure class="win-shot" data-more hidden><img src="/vsl/wins/win-33.webp" width="900" height="391" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Won a £305k-plus extension and renovation in a new area, with an architect nurtured for 6 to 9 months."></figure>
+      <figure class="win-shot" data-more hidden><img src="/vsl/wins/win-54.webp" width="900" height="244" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Largest contract to date starting today, £250k-plus."></figure>
+      <figure class="win-shot" data-more hidden><img src="/vsl/wins/win-11.webp" width="900" height="266" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Land development secured, turnover up 30% last month, new project secured."></figure>
+      <figure class="win-shot" data-more hidden><img src="/vsl/wins/win-34.webp" width="900" height="398" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Planning pre-approved a 6-house development in the green belt."></figure>
+      <figure class="win-shot" data-more hidden><img src="/vsl/wins/win-09.webp" width="900" height="328" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Locked in a deal with an investor to develop 2 new builds with a local land purchase."></figure>
+      <figure class="win-shot" data-more hidden><img src="/vsl/wins/win-07.webp" width="700" height="360" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Reaching out to land agents now adds a £400k new build project to the pipeline."></figure>
+      <figure class="win-shot" data-more hidden><img src="/vsl/wins/win-16.webp" width="432" height="360" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Tender sent out for £1.2m plus VAT, shortlisted for a £350k extension, £400k new build to start in 6 months."></figure>
+      <figure class="win-shot" data-more hidden><img src="/vsl/wins/win-13.webp" width="900" height="247" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Won a £440k new build, just need to sign the contract."></figure>
+      <figure class="win-shot" data-more hidden><img src="/vsl/wins/win-17.webp" width="632" height="360" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Estimating a Kensington project around £500k plus VAT, and won two smaller projects."></figure>
+      <figure class="win-shot" data-more hidden><img src="/vsl/wins/win-61.webp" width="900" height="331" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Won another £200k contract starting on 15 September."></figure>
+      <figure class="win-shot" data-more hidden><img src="/vsl/wins/win-60.webp" width="900" height="779" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Won a £200k-plus project and shortlisted for a £550k-plus project after a lull."></figure>
+      <figure class="win-shot" data-more hidden><img src="/vsl/wins/win-02.webp" width="900" height="281" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Just won Specifier of the Year at Designerati."></figure>
+      <figure class="win-shot" data-more hidden><img src="/vsl/wins/win-36.webp" width="900" height="237" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Just won another award at the KBB awards."></figure>
+      <figure class="win-shot" data-more hidden><img src="/vsl/wins/win-58.webp" width="900" height="410" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Contract signed on a project in Cobham, a week after being introduced."></figure>
+      <figure class="win-shot" data-more hidden><img src="/vsl/wins/win-01.webp" width="900" height="244" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Just turned over the largest month to date."></figure>
+      <figure class="win-shot" data-more hidden><img src="/vsl/wins/win-06.webp" width="704" height="360" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Spoke about the business in front of 50 strangers at a first networking event."></figure>
+      <figure class="win-shot" data-more hidden><img src="/vsl/wins/win-12.webp" width="900" height="321" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Connected with new architects and interior designers, nurture sequence set up, biggest tender to date."></figure>
+      <figure class="win-shot" data-more hidden><img src="/vsl/wins/win-14.webp" width="900" height="285" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: New site manager started, office refurbishment nearly finished, brochure nearly complete."></figure>
+      <figure class="win-shot" data-more hidden><img src="/vsl/wins/win-15.webp" width="900" height="188" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: New project won with a new client."></figure>
+      <figure class="win-shot" data-more hidden><img src="/vsl/wins/win-18.webp" width="900" height="288" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Working through the biggest project yet, and priced a new vets practice build."></figure>
+      <figure class="win-shot" data-more hidden><img src="/vsl/wins/win-19.webp" width="768" height="360" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Started the course, secured a new project for March, built relationships with 2 new architects."></figure>
+      <figure class="win-shot" data-more hidden><img src="/vsl/wins/win-20.webp" width="868" height="360" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Handed over 3 projects on time, connected with two new architects, invited to tender for two projects."></figure>
+      <figure class="win-shot" data-more hidden><img src="/vsl/wins/win-38.webp" width="900" height="387" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Second stage of a tender with a new architectural firm, and a tender sent for a £1.5m project."></figure>
+      <figure class="win-shot" data-more hidden><img src="/vsl/wins/win-39.webp" width="900" height="329" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Bought a first heritage project, a local landmark, and sold 2 houses."></figure>
+      <figure class="win-shot" data-more hidden><img src="/vsl/wins/win-62.webp" width="900" height="331" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: New hire starting this month and tendering 2 projects over £1m."></figure>
+      <figure class="win-shot" data-more hidden><img src="/vsl/wins/win-37.webp" width="900" height="1135" loading="lazy" decoding="async" alt="Message in the members' WhatsApp group: Thank you to the group and to Develop Coaching for the support and encouragement."></figure>
     </div>
+    <div class="show-more-wrap"><button type="button" class="show-more" data-show-more>Show 56 more WhatsApp wins</button></div>
     <p class="proof-note">Members' own words, shared in the members' group. Self-reported. Individual results vary.</p>
   </div>
 </section>
@@ -1060,77 +1139,78 @@ fbq('track', 'ViewContent', {content_name: 'Trade to Company Live LP'});
       <h2>Rated 5.0 on Google</h2>
       <p>Straight from our Google reviews.</p>
     </div>
-    <div class="reviews-wall" data-masonry>
+    <div class="reviews-wall" data-masonry data-collapse>
       <figure class="review-shot"><img src="/vsl/reviews/review-01.webp" width="784" height="437" loading="lazy" decoding="async" alt="Five-star Google review from Will Mcdermott: Six months in, it helped turn my business around, and our profits reflect it."></figure>
       <figure class="review-shot"><img src="/vsl/reviews/review-02.webp" width="784" height="314" loading="lazy" decoding="async" alt="Five-star Google review from Ellis Wiseman: We now have a two-year pipeline of work in place."></figure>
       <figure class="review-shot"><img src="/vsl/reviews/review-03.webp" width="784" height="478" loading="lazy" decoding="async" alt="Five-star Google review from Jonathan Andrews, Andrews Group: Ten weeks in: a complete shift in mindset, new branding, all new systems in place."></figure>
       <figure class="review-shot"><img src="/vsl/reviews/review-04.webp" width="784" height="355" loading="lazy" decoding="async" alt="Five-star Google review from Steve Massey: Greg helped me focus on bigger goals and set up the business to increase turnover and profits."></figure>
       <figure class="review-shot"><img src="/vsl/reviews/review-05.webp" width="784" height="437" loading="lazy" decoding="async" alt="Five-star Google review from Greg Partridge: Helped boost profits, gave more family time, and made running the business enjoyable again."></figure>
       <figure class="review-shot"><img src="/vsl/reviews/review-06.webp" width="784" height="273" loading="lazy" decoding="async" alt="Five-star Google review from Greg Timms: Now running a more efficient and profitable business."></figure>
-      <figure class="review-shot"><img src="/vsl/reviews/review-07.webp" width="784" height="314" loading="lazy" decoding="async" alt="Five-star Google review from Martin Hotham: Training that changed our business for the better."></figure>
-      <figure class="review-shot"><img src="/vsl/reviews/review-08.webp" width="784" height="519" loading="lazy" decoding="async" alt="Five-star Google review from R Darlow: Clicked the ad expecting another trainer, read the book in a day."></figure>
-      <figure class="review-shot"><img src="/vsl/reviews/review-09.webp" width="784" height="1911" loading="lazy" decoding="async" alt="Five-star Google review from Alabi Kayode: A clear roadmap for growing a construction business while getting time back."></figure>
-      <figure class="review-shot"><img src="/vsl/reviews/review-10.webp" width="784" height="314" loading="lazy" decoding="async" alt="Five-star Google review from Kayleigh: So helpful in implementing changes we didn&#x27;t even know existed."></figure>
-      <figure class="review-shot"><img src="/vsl/reviews/review-11.webp" width="784" height="519" loading="lazy" decoding="async" alt="Five-star Google review from Alexandra Powell: His DEVELOP framework is helping us streamline our processes."></figure>
-      <figure class="review-shot"><img src="/vsl/reviews/review-12.webp" width="784" height="273" loading="lazy" decoding="async" alt="Five-star Google review from Sean Ryan: On the Mastermind for a few years and can see the improvement in my company."></figure>
-      <figure class="review-shot"><img src="/vsl/reviews/review-13.webp" width="784" height="314" loading="lazy" decoding="async" alt="Five-star Google review from Tim Day: If you want to get off the tools, act now."></figure>
-      <figure class="review-shot"><img src="/vsl/reviews/review-14.webp" width="784" height="314" loading="lazy" decoding="async" alt="Five-star Google review from Sophie and Neil Harrold: Came in burnt out, leaving with fresh energy to make positive changes."></figure>
-      <figure class="review-shot"><img src="/vsl/reviews/review-15.webp" width="784" height="233" loading="lazy" decoding="async" alt="Five-star Google review from Robert McGill: Lots of new contracts and exciting ideas to work on."></figure>
-      <figure class="review-shot"><img src="/vsl/reviews/review-16.webp" width="784" height="314" loading="lazy" decoding="async" alt="Five-star Google review from David Darby: Great advice, great strategy, from amazing people."></figure>
-      <figure class="review-shot"><img src="/vsl/reviews/review-17.webp" width="784" height="601" loading="lazy" decoding="async" alt="Five-star Google review from A Rahat: Not your usual business coach."></figure>
-      <figure class="review-shot"><img src="/vsl/reviews/review-18.webp" width="784" height="355" loading="lazy" decoding="async" alt="Five-star Google review from Craig Biggadike: Greg can relate to problems on site and how to solve them."></figure>
-      <figure class="review-shot"><img src="/vsl/reviews/review-19.webp" width="784" height="355" loading="lazy" decoding="async" alt="Five-star Google review from Mostyn Pritchard: A must do for anyone in construction looking to scale."></figure>
-      <figure class="review-shot"><img src="/vsl/reviews/review-20.webp" width="784" height="314" loading="lazy" decoding="async" alt="Five-star Google review from Aileen Andrews: The Build and Scale Summit 2026 was absolutely unbelievable."></figure>
-      <figure class="review-shot"><img src="/vsl/reviews/review-21.webp" width="784" height="519" loading="lazy" decoding="async" alt="Five-star Google review from James Wilcock: Just joined, brilliant to meet the team at the Manchester workshop."></figure>
-      <figure class="review-shot"><img src="/vsl/reviews/review-22.webp" width="784" height="396" loading="lazy" decoding="async" alt="Five-star Google review from Ashley Honeyman: Really good info and no pushy sales."></figure>
-      <figure class="review-shot"><img src="/vsl/reviews/review-23.webp" width="784" height="683" loading="lazy" decoding="async" alt="Five-star Google review from bwillow: Information overload without the overwhelm."></figure>
-      <figure class="review-shot"><img src="/vsl/reviews/review-24.webp" width="784" height="355" loading="lazy" decoding="async" alt="Five-star Google review from Roxanne Davies: Practical tools I can apply immediately."></figure>
-      <figure class="review-shot"><img src="/vsl/reviews/review-25.webp" width="784" height="314" loading="lazy" decoding="async" alt="Five-star Google review from Miroslav Brezoev: Going home with ideas I&#x27;d never thought of."></figure>
-      <figure class="review-shot"><img src="/vsl/reviews/review-26.webp" width="784" height="355" loading="lazy" decoding="async" alt="Five-star Google review from Tim Charles: Jam packed full of actionable insights."></figure>
-      <figure class="review-shot"><img src="/vsl/reviews/review-27.webp" width="784" height="314" loading="lazy" decoding="async" alt="Five-star Google review from Jim Prior: Tips we could implement straight away."></figure>
-      <figure class="review-shot"><img src="/vsl/reviews/review-28.webp" width="784" height="314" loading="lazy" decoding="async" alt="Five-star Google review from Sean MacDonald: Helped me identify the areas I need to focus on."></figure>
-      <figure class="review-shot"><img src="/vsl/reviews/review-29.webp" width="784" height="233" loading="lazy" decoding="async" alt="Five-star Google review from Jordan Stubley: Really great to be working with Greg."></figure>
-      <figure class="review-shot"><img src="/vsl/reviews/review-30.webp" width="784" height="314" loading="lazy" decoding="async" alt="Five-star Google review from Paul Murphy: Massively inspiring."></figure>
-      <figure class="review-shot"><img src="/vsl/reviews/review-31.webp" width="784" height="273" loading="lazy" decoding="async" alt="Five-star Google review from Bradley Jackson: Loads of useful business tools to expand my business."></figure>
-      <figure class="review-shot"><img src="/vsl/reviews/review-32.webp" width="784" height="273" loading="lazy" decoding="async" alt="Five-star Google review from Robert Biegala: Learned how to reach potential leads and market my business."></figure>
-      <figure class="review-shot"><img src="/vsl/reviews/review-33.webp" width="784" height="273" loading="lazy" decoding="async" alt="Five-star Google review from Katie Doyle: Lots of information I&#x27;m using right now."></figure>
-      <figure class="review-shot"><img src="/vsl/reviews/review-34.webp" width="784" height="273" loading="lazy" decoding="async" alt="Five-star Google review from Martin McLeish: The right way to scale a construction business."></figure>
-      <figure class="review-shot"><img src="/vsl/reviews/review-35.webp" width="784" height="273" loading="lazy" decoding="async" alt="Five-star Google review from Matthew McFarlane: Well worth doing the course."></figure>
-      <figure class="review-shot"><img src="/vsl/reviews/review-36.webp" width="784" height="273" loading="lazy" decoding="async" alt="Five-star Google review from Vitezslav Hovorka: How to scale and systemise a construction business."></figure>
-      <figure class="review-shot"><img src="/vsl/reviews/review-37.webp" width="784" height="273" loading="lazy" decoding="async" alt="Five-star Google review from Taylor Roofs: A good reminder to go back to the basics of business."></figure>
-      <figure class="review-shot"><img src="/vsl/reviews/review-38.webp" width="784" height="273" loading="lazy" decoding="async" alt="Five-star Google review from Michael Angelo: Greg&#x27;s ability to simplify complex business issues."></figure>
-      <figure class="review-shot"><img src="/vsl/reviews/review-39.webp" width="784" height="273" loading="lazy" decoding="async" alt="Five-star Google review from Catherine Day: A new network of like-minded construction experts."></figure>
-      <figure class="review-shot"><img src="/vsl/reviews/review-40.webp" width="784" height="273" loading="lazy" decoding="async" alt="Five-star Google review from Mike Calvert: Lots of value to take away."></figure>
-      <figure class="review-shot"><img src="/vsl/reviews/review-41.webp" width="784" height="273" loading="lazy" decoding="async" alt="Five-star Google review from Krzysztof Poplawski: Worth joining for anyone who wants to grow their business."></figure>
-      <figure class="review-shot"><img src="/vsl/reviews/review-42.webp" width="784" height="273" loading="lazy" decoding="async" alt="Five-star Google review from Nick Cahill: Felt inspired and very excited about the future."></figure>
-      <figure class="review-shot"><img src="/vsl/reviews/review-43.webp" width="784" height="233" loading="lazy" decoding="async" alt="Five-star Google review from Nick Cahill: Yet another amazing day."></figure>
-      <figure class="review-shot"><img src="/vsl/reviews/review-44.webp" width="784" height="233" loading="lazy" decoding="async" alt="Five-star Google review from Chris James: Great insights into how AI can help construction companies."></figure>
-      <figure class="review-shot"><img src="/vsl/reviews/review-45.webp" width="784" height="233" loading="lazy" decoding="async" alt="Five-star Google review from Michael Murphy: Really informative AI webinar."></figure>
-      <figure class="review-shot"><img src="/vsl/reviews/review-46.webp" width="784" height="355" loading="lazy" decoding="async" alt="Five-star Google review from Lewis Hunter: He really knows his stuff."></figure>
-      <figure class="review-shot"><img src="/vsl/reviews/review-47.webp" width="784" height="233" loading="lazy" decoding="async" alt="Five-star Google review from Karl Gosbee: So many take aways and inspirational stories."></figure>
-      <figure class="review-shot"><img src="/vsl/reviews/review-48.webp" width="784" height="233" loading="lazy" decoding="async" alt="Five-star Google review from John Eastwood: Really insightful, great community."></figure>
-      <figure class="review-shot"><img src="/vsl/reviews/review-49.webp" width="784" height="233" loading="lazy" decoding="async" alt="Five-star Google review from Adam Cook: Incredible environment."></figure>
-      <figure class="review-shot"><img src="/vsl/reviews/review-50.webp" width="784" height="233" loading="lazy" decoding="async" alt="Five-star Google review from Richard Jenkinson: Easy to understand and very motivational."></figure>
-      <figure class="review-shot"><img src="/vsl/reviews/review-51.webp" width="784" height="233" loading="lazy" decoding="async" alt="Five-star Google review from Ivan Cheprak: Packed with highly useful marketing information."></figure>
-      <figure class="review-shot"><img src="/vsl/reviews/review-52.webp" width="784" height="233" loading="lazy" decoding="async" alt="Five-star Google review from William Loughridge: Excellent advice on running a construction business."></figure>
-      <figure class="review-shot"><img src="/vsl/reviews/review-53.webp" width="784" height="233" loading="lazy" decoding="async" alt="Five-star Google review from Jason Burns: Really beneficial, 100% recommend."></figure>
-      <figure class="review-shot"><img src="/vsl/reviews/review-54.webp" width="784" height="233" loading="lazy" decoding="async" alt="Five-star Google review from Martin Durham: Highly motivational in depth seminar."></figure>
-      <figure class="review-shot"><img src="/vsl/reviews/review-55.webp" width="784" height="207" loading="lazy" decoding="async" alt="Five-star Google review from Ajaz Mustafa: Very motivational and informative."></figure>
-      <figure class="review-shot"><img src="/vsl/reviews/review-56.webp" width="784" height="233" loading="lazy" decoding="async" alt="Five-star Google review from Robert Armstrong: Really useful tips and ideas."></figure>
-      <figure class="review-shot"><img src="/vsl/reviews/review-57.webp" width="784" height="207" loading="lazy" decoding="async" alt="Five-star Google review from Ben Owen: Loads of information to put to use."></figure>
-      <figure class="review-shot"><img src="/vsl/reviews/review-58.webp" width="784" height="204" loading="lazy" decoding="async" alt="Five-star Google review from Andrew: Lots of value and information."></figure>
-      <figure class="review-shot"><img src="/vsl/reviews/review-59.webp" width="784" height="207" loading="lazy" decoding="async" alt="Five-star Google review from Deji Oluyemi: Very helpful session."></figure>
-      <figure class="review-shot"><img src="/vsl/reviews/review-60.webp" width="784" height="207" loading="lazy" decoding="async" alt="Five-star Google review from Sharif El-Sayed: A really insightful programme."></figure>
-      <figure class="review-shot"><img src="/vsl/reviews/review-61.webp" width="784" height="207" loading="lazy" decoding="async" alt="Five-star Google review from Ajaxamillion: Top coaching, top support."></figure>
-      <figure class="review-shot"><img src="/vsl/reviews/review-62.webp" width="784" height="204" loading="lazy" decoding="async" alt="Five-star Google review from Krishan Pattni: Inspirational session."></figure>
-      <figure class="review-shot"><img src="/vsl/reviews/review-63.webp" width="784" height="207" loading="lazy" decoding="async" alt="Five-star Google review from Serge: Great event."></figure>
-      <figure class="review-shot"><img src="/vsl/reviews/review-64.webp" width="784" height="207" loading="lazy" decoding="async" alt="Five-star Google review from Richard Saunders: Great talk."></figure>
+      <figure class="review-shot" data-more hidden><img src="/vsl/reviews/review-07.webp" width="784" height="314" loading="lazy" decoding="async" alt="Five-star Google review from Martin Hotham: Training that changed our business for the better."></figure>
+      <figure class="review-shot" data-more hidden><img src="/vsl/reviews/review-08.webp" width="784" height="519" loading="lazy" decoding="async" alt="Five-star Google review from R Darlow: Clicked the ad expecting another trainer, read the book in a day."></figure>
+      <figure class="review-shot" data-more hidden><img src="/vsl/reviews/review-09.webp" width="784" height="1911" loading="lazy" decoding="async" alt="Five-star Google review from Alabi Kayode: A clear roadmap for growing a construction business while getting time back."></figure>
+      <figure class="review-shot" data-more hidden><img src="/vsl/reviews/review-10.webp" width="784" height="314" loading="lazy" decoding="async" alt="Five-star Google review from Kayleigh: So helpful in implementing changes we didn&#x27;t even know existed."></figure>
+      <figure class="review-shot" data-more hidden><img src="/vsl/reviews/review-11.webp" width="784" height="519" loading="lazy" decoding="async" alt="Five-star Google review from Alexandra Powell: His DEVELOP framework is helping us streamline our processes."></figure>
+      <figure class="review-shot" data-more hidden><img src="/vsl/reviews/review-12.webp" width="784" height="273" loading="lazy" decoding="async" alt="Five-star Google review from Sean Ryan: On the Mastermind for a few years and can see the improvement in my company."></figure>
+      <figure class="review-shot" data-more hidden><img src="/vsl/reviews/review-13.webp" width="784" height="314" loading="lazy" decoding="async" alt="Five-star Google review from Tim Day: If you want to get off the tools, act now."></figure>
+      <figure class="review-shot" data-more hidden><img src="/vsl/reviews/review-14.webp" width="784" height="314" loading="lazy" decoding="async" alt="Five-star Google review from Sophie and Neil Harrold: Came in burnt out, leaving with fresh energy to make positive changes."></figure>
+      <figure class="review-shot" data-more hidden><img src="/vsl/reviews/review-15.webp" width="784" height="233" loading="lazy" decoding="async" alt="Five-star Google review from Robert McGill: Lots of new contracts and exciting ideas to work on."></figure>
+      <figure class="review-shot" data-more hidden><img src="/vsl/reviews/review-16.webp" width="784" height="314" loading="lazy" decoding="async" alt="Five-star Google review from David Darby: Great advice, great strategy, from amazing people."></figure>
+      <figure class="review-shot" data-more hidden><img src="/vsl/reviews/review-17.webp" width="784" height="601" loading="lazy" decoding="async" alt="Five-star Google review from A Rahat: Not your usual business coach."></figure>
+      <figure class="review-shot" data-more hidden><img src="/vsl/reviews/review-18.webp" width="784" height="355" loading="lazy" decoding="async" alt="Five-star Google review from Craig Biggadike: Greg can relate to problems on site and how to solve them."></figure>
+      <figure class="review-shot" data-more hidden><img src="/vsl/reviews/review-19.webp" width="784" height="355" loading="lazy" decoding="async" alt="Five-star Google review from Mostyn Pritchard: A must do for anyone in construction looking to scale."></figure>
+      <figure class="review-shot" data-more hidden><img src="/vsl/reviews/review-20.webp" width="784" height="314" loading="lazy" decoding="async" alt="Five-star Google review from Aileen Andrews: The Build and Scale Summit 2026 was absolutely unbelievable."></figure>
+      <figure class="review-shot" data-more hidden><img src="/vsl/reviews/review-21.webp" width="784" height="519" loading="lazy" decoding="async" alt="Five-star Google review from James Wilcock: Just joined, brilliant to meet the team at the Manchester workshop."></figure>
+      <figure class="review-shot" data-more hidden><img src="/vsl/reviews/review-22.webp" width="784" height="396" loading="lazy" decoding="async" alt="Five-star Google review from Ashley Honeyman: Really good info and no pushy sales."></figure>
+      <figure class="review-shot" data-more hidden><img src="/vsl/reviews/review-23.webp" width="784" height="683" loading="lazy" decoding="async" alt="Five-star Google review from bwillow: Information overload without the overwhelm."></figure>
+      <figure class="review-shot" data-more hidden><img src="/vsl/reviews/review-24.webp" width="784" height="355" loading="lazy" decoding="async" alt="Five-star Google review from Roxanne Davies: Practical tools I can apply immediately."></figure>
+      <figure class="review-shot" data-more hidden><img src="/vsl/reviews/review-25.webp" width="784" height="314" loading="lazy" decoding="async" alt="Five-star Google review from Miroslav Brezoev: Going home with ideas I&#x27;d never thought of."></figure>
+      <figure class="review-shot" data-more hidden><img src="/vsl/reviews/review-26.webp" width="784" height="355" loading="lazy" decoding="async" alt="Five-star Google review from Tim Charles: Jam packed full of actionable insights."></figure>
+      <figure class="review-shot" data-more hidden><img src="/vsl/reviews/review-27.webp" width="784" height="314" loading="lazy" decoding="async" alt="Five-star Google review from Jim Prior: Tips we could implement straight away."></figure>
+      <figure class="review-shot" data-more hidden><img src="/vsl/reviews/review-28.webp" width="784" height="314" loading="lazy" decoding="async" alt="Five-star Google review from Sean MacDonald: Helped me identify the areas I need to focus on."></figure>
+      <figure class="review-shot" data-more hidden><img src="/vsl/reviews/review-29.webp" width="784" height="233" loading="lazy" decoding="async" alt="Five-star Google review from Jordan Stubley: Really great to be working with Greg."></figure>
+      <figure class="review-shot" data-more hidden><img src="/vsl/reviews/review-30.webp" width="784" height="314" loading="lazy" decoding="async" alt="Five-star Google review from Paul Murphy: Massively inspiring."></figure>
+      <figure class="review-shot" data-more hidden><img src="/vsl/reviews/review-31.webp" width="784" height="273" loading="lazy" decoding="async" alt="Five-star Google review from Bradley Jackson: Loads of useful business tools to expand my business."></figure>
+      <figure class="review-shot" data-more hidden><img src="/vsl/reviews/review-32.webp" width="784" height="273" loading="lazy" decoding="async" alt="Five-star Google review from Robert Biegala: Learned how to reach potential leads and market my business."></figure>
+      <figure class="review-shot" data-more hidden><img src="/vsl/reviews/review-33.webp" width="784" height="273" loading="lazy" decoding="async" alt="Five-star Google review from Katie Doyle: Lots of information I&#x27;m using right now."></figure>
+      <figure class="review-shot" data-more hidden><img src="/vsl/reviews/review-34.webp" width="784" height="273" loading="lazy" decoding="async" alt="Five-star Google review from Martin McLeish: The right way to scale a construction business."></figure>
+      <figure class="review-shot" data-more hidden><img src="/vsl/reviews/review-35.webp" width="784" height="273" loading="lazy" decoding="async" alt="Five-star Google review from Matthew McFarlane: Well worth doing the course."></figure>
+      <figure class="review-shot" data-more hidden><img src="/vsl/reviews/review-36.webp" width="784" height="273" loading="lazy" decoding="async" alt="Five-star Google review from Vitezslav Hovorka: How to scale and systemise a construction business."></figure>
+      <figure class="review-shot" data-more hidden><img src="/vsl/reviews/review-37.webp" width="784" height="273" loading="lazy" decoding="async" alt="Five-star Google review from Taylor Roofs: A good reminder to go back to the basics of business."></figure>
+      <figure class="review-shot" data-more hidden><img src="/vsl/reviews/review-38.webp" width="784" height="273" loading="lazy" decoding="async" alt="Five-star Google review from Michael Angelo: Greg&#x27;s ability to simplify complex business issues."></figure>
+      <figure class="review-shot" data-more hidden><img src="/vsl/reviews/review-39.webp" width="784" height="273" loading="lazy" decoding="async" alt="Five-star Google review from Catherine Day: A new network of like-minded construction experts."></figure>
+      <figure class="review-shot" data-more hidden><img src="/vsl/reviews/review-40.webp" width="784" height="273" loading="lazy" decoding="async" alt="Five-star Google review from Mike Calvert: Lots of value to take away."></figure>
+      <figure class="review-shot" data-more hidden><img src="/vsl/reviews/review-41.webp" width="784" height="273" loading="lazy" decoding="async" alt="Five-star Google review from Krzysztof Poplawski: Worth joining for anyone who wants to grow their business."></figure>
+      <figure class="review-shot" data-more hidden><img src="/vsl/reviews/review-42.webp" width="784" height="273" loading="lazy" decoding="async" alt="Five-star Google review from Nick Cahill: Felt inspired and very excited about the future."></figure>
+      <figure class="review-shot" data-more hidden><img src="/vsl/reviews/review-43.webp" width="784" height="233" loading="lazy" decoding="async" alt="Five-star Google review from Nick Cahill: Yet another amazing day."></figure>
+      <figure class="review-shot" data-more hidden><img src="/vsl/reviews/review-44.webp" width="784" height="233" loading="lazy" decoding="async" alt="Five-star Google review from Chris James: Great insights into how AI can help construction companies."></figure>
+      <figure class="review-shot" data-more hidden><img src="/vsl/reviews/review-45.webp" width="784" height="233" loading="lazy" decoding="async" alt="Five-star Google review from Michael Murphy: Really informative AI webinar."></figure>
+      <figure class="review-shot" data-more hidden><img src="/vsl/reviews/review-46.webp" width="784" height="355" loading="lazy" decoding="async" alt="Five-star Google review from Lewis Hunter: He really knows his stuff."></figure>
+      <figure class="review-shot" data-more hidden><img src="/vsl/reviews/review-47.webp" width="784" height="233" loading="lazy" decoding="async" alt="Five-star Google review from Karl Gosbee: So many take aways and inspirational stories."></figure>
+      <figure class="review-shot" data-more hidden><img src="/vsl/reviews/review-48.webp" width="784" height="233" loading="lazy" decoding="async" alt="Five-star Google review from John Eastwood: Really insightful, great community."></figure>
+      <figure class="review-shot" data-more hidden><img src="/vsl/reviews/review-49.webp" width="784" height="233" loading="lazy" decoding="async" alt="Five-star Google review from Adam Cook: Incredible environment."></figure>
+      <figure class="review-shot" data-more hidden><img src="/vsl/reviews/review-50.webp" width="784" height="233" loading="lazy" decoding="async" alt="Five-star Google review from Richard Jenkinson: Easy to understand and very motivational."></figure>
+      <figure class="review-shot" data-more hidden><img src="/vsl/reviews/review-51.webp" width="784" height="233" loading="lazy" decoding="async" alt="Five-star Google review from Ivan Cheprak: Packed with highly useful marketing information."></figure>
+      <figure class="review-shot" data-more hidden><img src="/vsl/reviews/review-52.webp" width="784" height="233" loading="lazy" decoding="async" alt="Five-star Google review from William Loughridge: Excellent advice on running a construction business."></figure>
+      <figure class="review-shot" data-more hidden><img src="/vsl/reviews/review-53.webp" width="784" height="233" loading="lazy" decoding="async" alt="Five-star Google review from Jason Burns: Really beneficial, 100% recommend."></figure>
+      <figure class="review-shot" data-more hidden><img src="/vsl/reviews/review-54.webp" width="784" height="233" loading="lazy" decoding="async" alt="Five-star Google review from Martin Durham: Highly motivational in depth seminar."></figure>
+      <figure class="review-shot" data-more hidden><img src="/vsl/reviews/review-55.webp" width="784" height="207" loading="lazy" decoding="async" alt="Five-star Google review from Ajaz Mustafa: Very motivational and informative."></figure>
+      <figure class="review-shot" data-more hidden><img src="/vsl/reviews/review-56.webp" width="784" height="233" loading="lazy" decoding="async" alt="Five-star Google review from Robert Armstrong: Really useful tips and ideas."></figure>
+      <figure class="review-shot" data-more hidden><img src="/vsl/reviews/review-57.webp" width="784" height="207" loading="lazy" decoding="async" alt="Five-star Google review from Ben Owen: Loads of information to put to use."></figure>
+      <figure class="review-shot" data-more hidden><img src="/vsl/reviews/review-58.webp" width="784" height="204" loading="lazy" decoding="async" alt="Five-star Google review from Andrew: Lots of value and information."></figure>
+      <figure class="review-shot" data-more hidden><img src="/vsl/reviews/review-59.webp" width="784" height="207" loading="lazy" decoding="async" alt="Five-star Google review from Deji Oluyemi: Very helpful session."></figure>
+      <figure class="review-shot" data-more hidden><img src="/vsl/reviews/review-60.webp" width="784" height="207" loading="lazy" decoding="async" alt="Five-star Google review from Sharif El-Sayed: A really insightful programme."></figure>
+      <figure class="review-shot" data-more hidden><img src="/vsl/reviews/review-61.webp" width="784" height="207" loading="lazy" decoding="async" alt="Five-star Google review from Ajaxamillion: Top coaching, top support."></figure>
+      <figure class="review-shot" data-more hidden><img src="/vsl/reviews/review-62.webp" width="784" height="204" loading="lazy" decoding="async" alt="Five-star Google review from Krishan Pattni: Inspirational session."></figure>
+      <figure class="review-shot" data-more hidden><img src="/vsl/reviews/review-63.webp" width="784" height="207" loading="lazy" decoding="async" alt="Five-star Google review from Serge: Great event."></figure>
+      <figure class="review-shot" data-more hidden><img src="/vsl/reviews/review-64.webp" width="784" height="207" loading="lazy" decoding="async" alt="Five-star Google review from Richard Saunders: Great talk."></figure>
     </div>
+    <div class="show-more-wrap"><button type="button" class="show-more" data-show-more>Show 58 more Google reviews</button></div>
     <p class="proof-note"><a href="https://www.google.com/maps/place/?q=place_id:ChIJ-Xs99F8FdkgRYoC1NcPV18c" target="_blank" rel="noopener">See them all on Google</a></p>
   </div>
 </section>
 
-<!-- 7. Guarantee (Greg's v5 draft wording; Greg still to confirm the terms) -->
+<!-- 7. Guarantee (v6 24-hour wording; Greg to confirm on preview vs his v5 line) -->
 <section class="guarantee-section">
     <div class="container">
         <div class="guarantee-box">
@@ -1145,7 +1225,7 @@ fbq('track', 'ViewContent', {content_name: 'Trade to Company Live LP'});
             </svg>
             <div>
                 <h3>Simple £45 guarantee</h3>
-                <p>If you turn up, do the work and don't think it was worth £45, tell us and we'll refund every penny.</p>
+                <p>Come to the workshop. If you don't think it was worth £45, tell us within 24 hours and we'll refund every penny.</p>
             </div>
         </div>
     </div>
@@ -1159,16 +1239,18 @@ fbq('track', 'ViewContent', {content_name: 'Trade to Company Live LP'});
             <div class="target-box target-for">
                 <h3>For you if:</h3>
                 <ul>
-                    <li>You run a UK building or trades business turning over under £750k.</li>
-                    <li>You are still on the tools most days, whether solo with subbies or running a small team.</li>
-                    <li>You are ready to sit down for 75 minutes with your real numbers so 2027 does not look like a repeat of last year.</li>
+                    <li>You run a UK building or trades business turning over under £750k, whether solo with subbies or running a small team.</li>
+                    <li>You're grafting on site all day, quoting at the kitchen table until 10pm, and have zero time left to grow the business.</li>
+                    <li>You're fed up working flat out with too little left in the bank, and worried quality will slip or the work will dry up the minute you step back.</li>
+                    <li>You want a simple, proven plan you can follow straight away, so 2027 isn't another repeat of last year.</li>
                 </ul>
             </div>
             <div class="target-box target-not">
                 <h3>Not for you if:</h3>
                 <ul>
-                    <li>You already turn over more than £750k.</li>
-                    <li>You want a pep talk rather than doing the sums on your own business.</li>
+                    <li>You already turn over more than £750k and are fully off the tools.</li>
+                    <li>You want a motivational pep talk instead of sitting down for 75 minutes and doing the sums on your own business.</li>
+                    <li>You're happy staying up a ladder all day and writing free quotes every evening.</li>
                 </ul>
             </div>
         </div>
@@ -1178,27 +1260,27 @@ fbq('track', 'ViewContent', {content_name: 'Trade to Company Live LP'});
 <!-- 9. FAQ -->
 <section class="faq-section grey-faq">
     <div class="container">
-        <h2 class="section-headline">FAQ</h2>
+        <h2 class="section-headline">Quick answers</h2>
         <div class="faq-list">
             <details>
                 <summary>What if a job runs over and I miss it live?</summary>
-                <p>You still get the full 72-hour replay, both 1-page worksheets, and Greg's 3 follow-up scripts, so you can work through it in your own time.</p>
+                <p>You still get the full 72-hour replay, both 1-page worksheets, and Greg's 3 follow-up scripts, so you can work through it when site quietens down.</p>
             </details>
             <details>
                 <summary>Do I have to share my figures with the room?</summary>
-                <p>No. Your numbers stay on your own sheet. We use anonymous one-click polls so nobody types turnover or margin into the chat.</p>
+                <p>No. Nobody types turnover or margin into a public chat. Your numbers stay on your own sheet, and we use anonymous one-click polls so you can see where you stand alongside other builders without putting your business on show.</p>
             </details>
             <details>
                 <summary>What should I bring?</summary>
-                <p>A pen, a calculator, and a rough idea of your last 12 months' turnover and monthly overheads.</p>
+                <p>A pen, a calculator, and a rough idea of your last 12 months' turnover and monthly overheads. You don't need neat spreadsheets or exact accounts.</p>
             </details>
             <details>
                 <summary>Is this just a 75-minute sales pitch?</summary>
-                <p>No. You work through all four parts live and leave with your Off-the-Tools number worked out, your Lead and Quote Chase Sheet, and 3 follow-up scripts. At the end, I walk through <strong data-programme-name>Trade to Company</strong> for anyone who wants to go further, then open live Q&amp;A.</p>
+                <p>No. You'll spend 75 minutes working through all four parts live and leave with your Off-the-Tools number worked out, your Lead and Quote Chase Sheet, and 3 follow-up scripts ready for the next morning. At the very end, Greg briefly shares <strong data-programme-name>Trade to Company</strong> for anyone who wants help implementing it, then stays on for 15 minutes of live Q&amp;A.</p>
             </details>
             <details>
                 <summary>How does the £45 credit work?</summary>
-                <p>Join <strong data-programme-name>Trade to Company</strong> after the workshop and the full £45 comes straight off your course fee.</p>
+                <p>If you decide to join <strong data-programme-name>Trade to Company</strong> afterwards, your full £45 comes straight off the fee.</p>
             </details>
         </div>
     </div>
@@ -1207,16 +1289,18 @@ fbq('track', 'ViewContent', {content_name: 'Trade to Company Live LP'});
 <!-- 10. Final CTA: when and how to book -->
 <section class="final-cta-section">
     <div class="container">
-        <h2 class="section-headline"><span data-programme-name>Trade to Company</span> Live</h2>
+        <p class="final-eyebrow"><span data-programme-name>Trade to Company</span> Live</p>
+        <h2 class="section-headline">Ready to step off site without the wheels falling off?</h2>
         <div class="cta-details">
-            <p><strong>Date and time:</strong> Wednesday 6 January 2027, 7.30pm to 9.00pm UK (75 minutes live working session plus 15 minutes Q&amp;A)</p>
-            <p><strong>Ticket:</strong> £45, including all 4 takeaways and the 72-hour replay. Your £45 comes straight off <span data-programme-name>Trade to Company</span> if you join afterwards.</p>
+            <p><strong>Date and time:</strong> Wednesday 6 January 2027, 7.30pm to 9.00pm UK (75-minute working session plus 15 minutes live Q&amp;A)</p>
+            <p><strong>Format:</strong> Live online</p>
+            <p><strong>Ticket:</strong> £45, including both 1-page worksheets, Greg's 3 follow-up scripts, and the 72-hour replay. Your full £45 comes straight off <span data-programme-name>Trade to Company</span> if you join afterwards.</p>
             <div class="countdown">Live in <span id="countdown-timer" data-countdown>Loading...</span></div>
         </div>
         <div style="text-align: center; margin-top: 40px;">
             <a href="#" class="cta-button" data-checkout>Book your seat for £45</a>
-            <p class="cta-sub on-dark">£45, with the replay included for 72 hours.</p>
-            <p class="cta-guarantee on-dark">Not worth £45? We'll refund every penny.</p>
+            <p class="cta-sub on-dark">£45, with the 72-hour replay included.</p>
+            <p class="cta-guarantee on-dark">Not worth £45? Tell us within 24 hours and we'll refund every penny.</p>
         </div>
     </div>
 </section>
@@ -1227,6 +1311,7 @@ fbq('track', 'ViewContent', {content_name: 'Trade to Company Live LP'});
 <footer>
     <p>© 2026 Develop Coaching. All rights reserved.</p>
     <p><a href="mailto:hello@develop-coaching.com">hello@develop-coaching.com</a> | <a href="https://develop-coaching.com">develop-coaching.com</a></p>
+    <p class="footer-legal"><a href="/privacy/">Privacy Policy</a> · <a href="#" class="cky-banner-element dc-cookie-settings">Cookie settings</a></p>
 </footer>
 
 <script>
@@ -1309,7 +1394,6 @@ fbq('track', 'ViewContent', {content_name: 'Trade to Company Live LP'});
 })();
 </script>
 
-<p class="dc-cookie-fallback" style="text-align:center;font-size:12px;margin:0;padding:12px 16px"><a href="/privacy/">Privacy Policy</a> · <a href="#" class="cky-banner-element dc-cookie-settings">Cookie settings</a></p>
 <script>
   // Client story tiles: thumbnail first, YouTube loads only on click.
   [].forEach.call(document.querySelectorAll('.story-video'), function(box){
@@ -1344,16 +1428,20 @@ fbq('track', 'ViewContent', {content_name: 'Trade to Company Live LP'});
     var shots = [].slice.call(wall.children);
     var now = 0;
     function want(){ return window.innerWidth >= 1000 ? 3 : window.innerWidth >= 640 ? 2 : 1; }
-    function lay(){
+    function lay(force){
       var n = want();
-      if (n === now) return;
+      if (n === now && !force) return;
       now = n;
       wall.innerHTML = '';
+      // Hidden items (behind "Show more") stay in page order at the end, out of the columns.
+      var shown = shots.filter(function(f){ return !f.hidden; });
+      var held = shots.filter(function(f){ return f.hidden; });
       if (n === 1) { wall.classList.remove('is-masonry'); shots.forEach(function(f){ wall.appendChild(f); }); return; }
       wall.classList.add('is-masonry');
       var cols = [], h = [];
       for (var i = 0; i < n; i++) { var d = document.createElement('div'); d.className = 'wins-col'; wall.appendChild(d); cols.push(d); h.push(0); }
-      shots.forEach(function(f){
+      held.forEach(function(f){ wall.appendChild(f); });
+      shown.forEach(function(f){
         var img = f.querySelector('img');
         var k = h.indexOf(Math.min.apply(null, h));
         cols[k].appendChild(f);
@@ -1361,12 +1449,28 @@ fbq('track', 'ViewContent', {content_name: 'Trade to Company Live LP'});
       });
     }
     lay();
-    window.addEventListener('resize', lay);
+    window.addEventListener('resize', function(){ lay(); });
+    wall.addEventListener('dc:expanded', function(){ lay(true); });
+  });
+})();
+
+/* "Show more" buttons (v6): each proof block shows its first 6 items; the button reveals
+   the rest (images are lazy, so hidden ones do not load until shown). */
+(function(){
+  [].forEach.call(document.querySelectorAll('[data-show-more]'), function(btn){
+    var section = btn.closest('section');
+    var box = section && section.querySelector('[data-collapse]');
+    if (!box) return;
+    btn.addEventListener('click', function(){
+      [].forEach.call(box.querySelectorAll('[data-more]'), function(el){ el.hidden = false; });
+      box.dispatchEvent(new CustomEvent('dc:expanded'));
+      btn.parentNode.remove();
+    });
   });
 })();
 </script>
 <script>
-/* Seats filling bar + booking popup. Both read the live ticket count (a number only, no
+/* Ticket progress bar (hidden until the first real sale) + booking popup. Both read the live ticket count (a number only, no
    names) from the Stripe to Sheet counter. The bar fills towards 100. The popup only runs
    once real tickets exist, and says "just booked" only when the count goes up while the
    page is open. No made-up names or bookings. */
@@ -1380,7 +1484,10 @@ fbq('track', 'ViewContent', {content_name: 'Trade to Company Live LP'});
   if (!window.fetch) return;
   function setBar(n){
     if (!bar) return;
-    bar.querySelector('.signup-track').setAttribute('aria-valuenow', Math.min(n, GOAL));
+    var track = bar.querySelector('.signup-track');
+    if (n < 1) { track.hidden = true; bar.classList.remove('has-count'); return; }
+    track.hidden = false; bar.classList.add('has-count');
+    track.setAttribute('aria-valuenow', Math.min(n, GOAL));
     bar.querySelector('.signup-fill').style.width = Math.min(100, Math.max(4, n / GOAL * 100)) + '%';
   }
   function show(html){
