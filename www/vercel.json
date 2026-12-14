@@ -1,5 +1,10 @@
 {
  "trailingSlash": true,
+ "functions": {
+  "api/quote-chaser.js": {
+   "maxDuration": 30
+  }
+ },
  "bulkRedirectsPath": "priority-redirects.json",
  "redirects": [
   {
