@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>The Website Check | Develop Coaching</title>
-<meta name="description" content="See your website the way a client with a big job sees it, with seven checks and your top five fixes. About 60 seconds, no sign-up.">
+<meta name="description" content="See your website the way a client with a big job sees it, with seven checks and your top three fixes. About 60 seconds, no sign-up.">
 <link rel="canonical" href="https://develop-coaching.com/website-check/">
 
 <!-- Google tag (consent-gated, same pattern as /vsl/) -->
@@ -110,6 +110,11 @@ footer a,.small a{color:inherit}
 .badge.no{background:#fbe3e1;color:#9a1c14}
 .badge.grey{background:#ececec;color:var(--muted)}
 .seen{margin:8px 0 0;font-size:15.5px}
+.row{padding:12px 0;border-top:1px solid var(--border);clear:both}
+.row:first-of-type{border-top:0}
+.row .seen{margin:4px 0 0;font-size:14.5px}
+.row details{margin:4px 0 0;font-size:13.5px;color:var(--muted)}
+.row summary{cursor:pointer;color:var(--muted)}
 .note.dark{color:var(--ink);font-size:15.5px}
 .num{float:left;width:30px;height:30px;border-radius:50%;background:var(--gold);font:800 15px/30px Archivo,sans-serif;text-align:center;margin:-3px 10px 0 0}
 .step{clear:both}
@@ -259,9 +264,7 @@ function check(){
   var onLine = function(o){
     if (!o || typeof o !== "object") return;
     if (o.stage === "read" && o.read) {
-      wait.textContent = "Found " + o.read.site + ".";
-      if (o.read.headline) say("Your headline says: \"" + o.read.headline + "\"");
-      say("Read " + o.read.pages + (o.read.pages === 1 ? " page" : " pages") + " and counted " + o.read.pictures + " pictures on your home page. Now looking at it as a client with " + jobPhrase(a.size) + "...");
+      wait.textContent = "Read " + o.read.pages + (o.read.pages === 1 ? " page" : " pages") + " of " + o.read.site + ". Now looking at it as a client with " + jobPhrase(a.size) + "...";
     }
     if (o.stage === "result" && o.result) { if (o.result.self_check) { wait.remove(); selfCheck(o.result); } else show(o.result, o.mode, false); }
   };
@@ -316,12 +319,12 @@ function show(r, mode, isSample){
     '<div class="group">Seven checks · ' + scoreLine + '</div>' +
     r.items.map(function(it){
       var s = STATUS[it.status] || STATUS.check;
-      return '<div class="step"><span class="badge ' + s[1] + '">' + s[0] + '</span><strong>' + esc(it.name) + '</strong><p class="note">' + esc(it.want) + '</p><p class="seen">' + esc(it.seen) + '</p></div>';
+      return '<div class="row"><span class="badge ' + s[1] + '">' + s[0] + '</span><strong>' + esc(it.name) + '</strong><p class="seen">' + esc(it.seen) + '</p><details><summary>What good looks like</summary>' + esc(it.want) + '</details></div>';
     }).join("");
   add(c1);
 
   var c2 = el("section", "card");
-  c2.innerHTML = '<div class="tag">Your top five fixes</div><h2>Do these first, in this order</h2>' +
+  c2.innerHTML = '<div class="tag">Your top three fixes</div><h2>Do these first, in this order</h2>' +
     r.fixes.map(function(f, i){
       return '<div class="step"><div class="num">' + (i + 1) + '</div><strong>' + esc(f.title) + '</strong><p class="seen">' + esc(f.seen) + '</p><p class="note">' + esc(f.why) + '</p></div>';
     }).join("") +

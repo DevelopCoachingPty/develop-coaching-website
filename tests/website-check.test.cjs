@@ -257,7 +257,7 @@ test("check with no AI key: a code-only result, with Greg's 7 items and top 5 fi
   assert.strictEqual(r.result.headline, "Welcome to J&D Construction, a family-run firm established in 1998");
   assert.strictEqual(r.result.items.length, 7);
   assert.deepStrictEqual(r.result.items.map((i) => i.key), ["promise", "brand", "projects", "trust_team", "button", "ai_faqs", "site_structure"]);
-  assert.strictEqual(r.result.fixes.length, 5);
+  assert.strictEqual(r.result.fixes.length, 3);
   assert.strictEqual(Object.keys(T.FIXES).length, 10);
   r.result.fixes.forEach((f) => { assert.strictEqual(f.title, T.FIXES[f.id].title); assert.strictEqual(f.why, T.FIXES[f.id].why("£500k to £1m")); });
   assert.ok(r.result.new_headline.includes("[your promise]"));
@@ -294,7 +294,7 @@ test("check with AI: its findings are used, the fix titles and reasons stay ours
   assert.strictEqual(r.mode, "ai");
   assert.strictEqual(r.result.headline_note, GOOD_AI.headline_note);
   assert.strictEqual(r.result.items.length, 7);
-  assert.deepStrictEqual(r.result.fixes.map((f) => f.id), ["lead_big", "client_hero", "real_photos", "ai_faqs", "specific_usp"]);
+  assert.deepStrictEqual(r.result.fixes.map((f) => f.id), ["lead_big", "client_hero", "real_photos"]);
   assert.strictEqual(r.result.fixes[0].why, T.FIXES.lead_big.why("£500k to £1m"));
   assert.strictEqual(r.result.in_place, 1);
   assert.strictEqual(r.result.new_headline, GOOD_AI.new_headline);
@@ -321,8 +321,8 @@ test("check with AI: an invented headline, a link, hype and a made-up number are
   const r = out.lines[1].result, all = JSON.stringify(r);
   assert.strictEqual(r.headline, "Welcome to J&D Construction, a family-run firm established in 1998");
   assert.ok(!/1975|evil|09011|bespoke|dream home|page speed|backlinks|delete_everything|cowboys/i.test(all));
-  assert.strictEqual(r.fixes.length, 5);
-  assert.strictEqual(new Set(r.fixes.map((f) => f.id)).size, 5);
+  assert.strictEqual(r.fixes.length, 3);
+  assert.strictEqual(new Set(r.fixes.map((f) => f.id)).size, 3);
   assert.ok(r.fixes.some((f) => f.id === "reviews" && f.seen === "No reviews are shown on the home page."));
   assert.strictEqual(r.new_headline, "[What you build] in [where you work]. [your promise]");
 });

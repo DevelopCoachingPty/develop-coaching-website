@@ -473,16 +473,16 @@ const ITEMS = [
   { key: 'site_structure', name: 'Service pillar pages and schema', want: 'Dedicated page per core service with specific local areas and structured schema, not everything crammed on one page.' }
 ];
 const FIXES = {
-  lead_big: { title: 'Lead with your biggest, best projects. Drop the small ones.', why: size => `Look like the company that wins the work you want. A home page full of patios and small repairs tells a client with a ${size} job that you're the wrong size.` },
-  client_hero: { title: 'Make your client the hero, not you.', why: () => "Most builders' websites open with \"We are a family-run firm established in...\". Nobody cares yet. Your client cares about their build, their budget and whether they can trust a builder. Open with their problem, what you build, where, and your promise." },
-  real_photos: { title: 'Use real finished photos and video of your own jobs, not stock or mid-build mess.', why: () => 'Finished photos and real site video sell £100k to £1m jobs. Stock photos or half-ripped-apart mid-build shots create stress instead of trust. Start with your biggest, best finished jobs, the size you want more of.' },
-  reviews: { title: 'Put real reviews on the home page, word for word.', why: () => 'Reviews, your years in the trade and your guarantee are why a client trusts you before they ring. Copy reviews from Google word for word with five stars visible, and collate reviews across platforms where you can. Never make one up.' },
-  button: { title: 'Put a clear enquiry button at the top and the bottom.', why: () => "On £100,000 to £1 million jobs, your client will look you up before they ever ring you. Make the next step obvious: one \"Get a quote\" button, top and bottom of the page." },
-  specific_usp: { title: 'Replace vague claims with specific deliverables.', why: () => 'Every builder claims "good communication", "high quality" and "reliable". Clients expect that as standard. Stand out with concrete deliverables you can keep, such as a quote within 7 days, a reply within 24 hours, a 10-year guarantee or named aftercare.' },
-  ai_faqs: { title: 'Add direct-answer FAQs so Google AI and ChatGPT recommend you.', why: () => 'Homeowners now ask Google AI Overviews and ChatGPT direct questions about costs, planning, process and the best local builders. Without plain question-and-answer sections on your pages, AI skips you and recommends someone else.' },
-  authority_team: { title: 'Show real people, awards and accreditations.', why: () => 'Around 70% of buyers decide who they want before they ever pick up the phone. Visible accreditations, industry awards, real video and a Meet the Team page for your employed staff build trust fast. Keep CIS subcontractors off Meet the Team so you do not blur employed and self-employed status.' },
-  service_pillars: { title: 'Give each core service its own page with real local areas.', why: () => 'Cramming every service onto one page makes it hard for Google and AI search to recommend you. Build one dedicated pillar page per core service covering the exact towns or boroughs you serve, your process, costs and FAQs, linked cleanly together with structured schema.' },
-  lead_capture: { title: 'Capture browsers who are not ready to ring yet.', why: () => 'Most visitors are still researching and will leave without calling. Give them a soft next step such as a rough cost calculator, a downloadable planning or cost guide, a company brochure PDF or a 24/7 website chatbot to capture their email and follow up.' }
+  lead_big: { title: 'Lead with your biggest, best projects. Drop the small ones.', why: size => `A home page full of small jobs tells a client with a ${size} job that you're the wrong size.` },
+  client_hero: { title: 'Make your client the hero, not you.', why: () => 'Open with your client\'s build, budget and worries, then what you build, where, and your promise.' },
+  real_photos: { title: 'Use real finished photos and video of your own jobs, not stock or mid-build mess.', why: () => 'Finished photos of your own jobs build trust; stock and mid-build mess create stress.' },
+  reviews: { title: 'Put real reviews on the home page, word for word.', why: () => 'Copy your Google reviews word for word with the stars showing. Never make one up.' },
+  button: { title: 'Put a clear enquiry button at the top and the bottom.', why: () => 'Your client looks you up before they ring, so make the next step obvious.' },
+  specific_usp: { title: 'Replace vague claims with specific deliverables.', why: () => 'Every builder says "quality". Promise something you can keep, like a quote within 7 days or a 10-year guarantee.' },
+  ai_faqs: { title: 'Add direct-answer FAQs so Google AI and ChatGPT recommend you.', why: () => 'Clients now ask Google AI and ChatGPT about costs and planning. Without plain answers on your site, they recommend someone else.' },
+  authority_team: { title: 'Show real people, awards and accreditations.', why: () => 'Around 70% of clients pick a builder before they ring. Show your employed team, awards and video, and keep CIS subbies off Meet the Team.' },
+  service_pillars: { title: 'Give each core service its own page with real local areas.', why: () => 'One page per core service, naming your exact towns, helps Google and AI search recommend you.' },
+  lead_capture: { title: 'Capture browsers who are not ready to ring yet.', why: () => 'Most visitors are still researching. Offer a cost guide or calculator so you get their email.' }
 };
 const SECTIONS = [
   ['headline', 'Headline', 'What you build, exact local area, and a specific deliverable or promise.', '[What you build] in [your exact towns or boroughs]. [your promise]'],
@@ -557,7 +557,7 @@ function basicCheck(site, a) {
   if (!site.hasLeadCapture) order.push(['lead_capture', "We couldn't find a cost guide, calculator, brochure or chatbot for browsers who are still researching."]);
   order.push(['reviews', 'Check your reviews are on the home page, word for word, not on a page of their own.']);
   const picked = new Set(), fixes = [];
-  order.forEach(([id, seen]) => { if (!picked.has(id) && fixes.length < 5) { picked.add(id); fixes.push({ id, seen }); } });
+  order.forEach(([id, seen]) => { if (!picked.has(id) && fixes.length < 3) { picked.add(id); fixes.push({ id, seen }); } });
   return finishResult({ headline, headline_note: headline ? 'Does it say what you build, your exact area, and a specific deliverable? A client decides in a few seconds.' : '', items, fixes, new_headline: '' }, site, a);
 }
 function finishResult(r, site, a) {
@@ -640,21 +640,21 @@ ${RULES}
 JSON shape:
 {
  "headline": "the main headline of the home page, copied exactly, word for word",
- "headline_note": "one or two sentences. Say what the headline does and does not tell a client: what they build, exact local area, and specific promise.",
+ "headline_note": "one short sentence, 25 words at most, on what the headline does and does not tell a client: what they build, exact local area, and specific promise.",
  "what": "what they build, in a few of their own words copied from the site, or empty",
  "where": "the town or area they say they work in, copied from the site, or empty",
  "items": {
-  "promise": {"status": "in_place | missing", "seen": "one or two sentences on the headline, local area and whether the site states a concrete deliverable or only vague claims"},
-  "projects": {"status": "in_place | missing", "seen": "one or two sentences. Name the first projects or jobs a client sees, in the site's own words, and say whether they look like finished jobs of the size wanted with a client story."},
-  "trust_team": {"status": "in_place | missing", "seen": "one or two sentences on reviews, awards or accreditations, video and whether there is a Meet the Team section."},
-  "button": {"status": "in_place | missing", "seen": "one or two sentences on the enquiry button (what it says and whether it is at top and bottom) and whether there is a soft lead capture like a guide, calculator, brochure or chatbot."},
-  "ai_faqs": {"status": "in_place | missing", "seen": "one sentence on whether direct-answer FAQs covering costs, planning or process appear on the site."},
-  "site_structure": {"status": "in_place | missing", "seen": "one or two sentences on whether core services have dedicated pages with exact local areas and structured schema (never mention code in your reply)."}
+  "promise": {"status": "in_place | missing", "seen": "one short sentence, 20 words at most on the headline, local area and whether the site states a concrete deliverable or only vague claims"},
+  "projects": {"status": "in_place | missing", "seen": "one short sentence, 20 words at most. Name the first projects or jobs a client sees, in the site's own words, and say whether they look like finished jobs of the size wanted with a client story."},
+  "trust_team": {"status": "in_place | missing", "seen": "one short sentence, 20 words at most on reviews, awards or accreditations, video and whether there is a Meet the Team section."},
+  "button": {"status": "in_place | missing", "seen": "one short sentence, 20 words at most on the enquiry button (what it says and whether it is at top and bottom) and whether there is a soft lead capture like a guide, calculator, brochure or chatbot."},
+  "ai_faqs": {"status": "in_place | missing", "seen": "one short sentence, 20 words at most, on whether direct-answer FAQs covering costs, planning or process appear on the site."},
+  "site_structure": {"status": "in_place | missing", "seen": "one short sentence, 20 words at most on whether core services have dedicated pages with exact local areas and structured schema (never mention code in your reply)."}
  },
- "fixes": [{"id": "one of lead_big, client_hero, real_photos, reviews, button, specific_usp, ai_faqs, authority_team, service_pillars, lead_capture", "seen": "one or two sentences on what you saw on their site that makes this a fix, quoting their own words where you can"}],
+ "fixes": [{"id": "one of lead_big, client_hero, real_photos, reviews, button, specific_usp, ai_faqs, authority_team, service_pillars, lead_capture", "seen": "one short sentence, 20 words at most on what you saw on their site that makes this a fix, quoting their own words where you can"}],
  "new_headline": "a better headline built only from facts on their site: what they build and where, then the exact text [your promise] for them to fill in. Twenty words at most."
 }
-Give exactly five fixes, the most important first, each with a different id. What each fix id means, so you pick the right ones:
+Give exactly three fixes, the most important first, each with a different id. What each fix id means, so you pick the right ones:
 - lead_big: small jobs are shown first, or the biggest jobs are hidden, unnamed or missing.
 - client_hero: the page opens by talking about the firm, not the client and their problem.
 - real_photos: pictures that look like stock photos, mid-build mess, or no real finished photos of their own jobs. Do not use it for missing captions or job names.
@@ -665,6 +665,7 @@ Give exactly five fixes, the most important first, each with a different id. Wha
 - authority_team: missing accreditations or awards, real video, or a Meet the Team section showing real people.
 - service_pillars: services are bundled onto one page, local areas are too broad or missing, or structured schema is missing.
 - lead_capture: no soft capture (cost calculator, downloadable guide, brochure or chatbot) for visitors not ready to call yet.
+Keep every "seen" to one short sentence: name the single most telling thing you found, not everything.
 Status rules: "in_place" only when it is clearly there. The button item is "in_place" only if a clear enquiry button is at BOTH the top and the bottom of the home page; a plain contact link, an email address or a phone number is not a button. What you write in "seen" must agree with the status you give.`;
 
 function siteForModel(site, a) {
@@ -699,17 +700,17 @@ async function aiCheck(site, a) {
   base.items.forEach(i => { r.items[i.key] = { status: i.status, seen: i.seen }; });
   let used = 0;
   const hl = tidy(out.headline, 200);
-  if (hl && onPage(corpus, hl, 3)) { r.headline = hl; const n = said(corpus, out.headline_note, 420); if (n) { r.headline_note = n; used++; } }
+  if (hl && onPage(corpus, hl, 3)) { r.headline = hl; const n = said(corpus, out.headline_note, 240); if (n) { r.headline_note = n; used++; } }
   ['promise', 'projects', 'trust_team', 'button', 'ai_faqs', 'site_structure'].forEach(k => {
-    const it = out.items && out.items[k], seen = it && said(corpus, it.seen, 420);
+    const it = out.items && out.items[k], seen = it && said(corpus, it.seen, 200);
     if (seen && (it.status === 'in_place' || it.status === 'missing')) { r.items[k] = { status: it.status, seen }; used++; }
   });
   const ids = new Set();
   (Array.isArray(out.fixes) ? out.fixes : []).forEach(f => {
-    const seen = f && said(corpus, f.seen, 420);
-    if (seen && Object.prototype.hasOwnProperty.call(FIXES, f.id) && !ids.has(f.id) && r.fixes.length < 5) { ids.add(f.id); r.fixes.push({ id: f.id, seen }); used++; }
+    const seen = f && said(corpus, f.seen, 200);
+    if (seen && Object.prototype.hasOwnProperty.call(FIXES, f.id) && !ids.has(f.id) && r.fixes.length < 3) { ids.add(f.id); r.fixes.push({ id: f.id, seen }); used++; }
   });
-  base.fixes.forEach(f => { if (r.fixes.length < 5 && !ids.has(f.id)) { ids.add(f.id); r.fixes.push({ id: f.id, seen: f.seen }); } });
+  base.fixes.forEach(f => { if (r.fixes.length < 3 && !ids.has(f.id)) { ids.add(f.id); r.fixes.push({ id: f.id, seen: f.seen }); } });
   const nh = okText(out.new_headline, 190);
   // The new headline may only use numbers that are already on their site.
   if (nh && nh.includes('[your promise]') && nh.split(/\s+/).length <= 24 && (nh.match(/\d+/g) || []).every(n => corpus.includes(n))) { r.new_headline = nh; used++; }
