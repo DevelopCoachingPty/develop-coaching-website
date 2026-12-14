@@ -3,6 +3,9 @@
  "functions": {
   "api/quote-chaser.js": {
    "maxDuration": 30
+  },
+  "api/website-check.js": {
+   "maxDuration": 120
   }
  },
  "bulkRedirectsPath": "priority-redirects.json",
