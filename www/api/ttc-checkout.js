@@ -1,8 +1,10 @@
 'use strict';
-// POST /api/ttc-checkout/  { email, plan: 'full' | 'monthly', attemptId, softwareConsent: true,
-//                            holdToken?, turnstileToken?, attribution? }
-// -> { status: 'ok', url, holdToken } to redirect to Stripe Checkout, or { status, message }.
-// GET  /api/ttc-checkout/  -> { turnstileSiteKey, instalments } (public settings for the join form).
+// POST /api/ttc-checkout/  { email, plan: 'full' | 'monthly', attemptId,
+//                            paymentConsent + consentId (3-payment plan only), holdToken?, turnstileToken?, attribution? }
+// -> { status: 'ok', url, holdToken } to redirect to Stripe Checkout,
+//    { status: 'confirm_consent', consentId, consentText, message } (show this tick wording, ask again), or { status, message }.
+// GET  /api/ttc-checkout/  -> public settings for the join form: Turnstile site key, instalments on/off,
+//                             the card notice and both 3-payment tick wordings (exact text and ids).
 // Drops into develop-coaching-website/www/api/ next to the old workshop checkout.
 const ttc = require('./_lib/ttc');
 
@@ -30,13 +32,18 @@ const TOO_MANY = { status: 'busy', message: 'Too many attempts. Please wait a fe
 async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   const c = ttc.config();
-  if (req.method === 'GET') return res.status(200).json({ turnstileSiteKey: c.turnstileSiteKey, instalments: c.instalmentsEnabled });
+  if (req.method === 'GET') {
+    return res.status(200).json({
+      turnstileSiteKey: c.turnstileSiteKey, instalments: c.instalmentsEnabled, cardNotice: c.cardNotice,
+      monthlyConsent: c.instalmentsEnabled ? { plain: ttc.instalmentConsent(c, false), withCredit: ttc.instalmentConsent(c, true) } : null,
+    });
+  }
   if (req.method !== 'POST') { res.setHeader('Allow', 'GET, POST'); return res.status(405).json({ error: 'Method not allowed' }); }
   const key = process.env.STRIPE_TTC_SECRET_KEY;
   const testTurnstileWithLive = /^(sk|rk)_live_/.test(key || '') && [ttc.TURNSTILE_TEST_PASS, ttc.TURNSTILE_TEST_FAIL].includes(c.turnstileSecret);
-  if (!key || !ttc.keyAllowed(key, c) || !c.manageSecret || c.manageSecret.length < 32 || testTurnstileWithLive) {
-    // Without the link secret the per-connection hold limit and hold tokens are off, and paid orders could not be confirmed.
-    console.error('[ttc] checkout misconfigured: Stripe key missing, live key without TTC_LIVE_MODE=on, TTC_MANAGE_LINK_SECRET missing/short, or a Turnstile test secret with a live key');
+  if (!key || !ttc.keyAllowed(key, c) || !c.signingSecret || c.signingSecret.length < 32 || testTurnstileWithLive) {
+    // Without the signing secret the per-connection hold limit and hold tokens are off.
+    console.error('[ttc] checkout misconfigured: Stripe key missing, live key without TTC_LIVE_MODE=on, TTC_SIGNING_SECRET missing/short, or a Turnstile test secret with a live key');
     return res.status(503).json({ status: 'unavailable', message: ttc.MESSAGES.unavailable(c) });
   }
   const host = String(req.headers.host || '').toLowerCase();
@@ -60,10 +67,11 @@ async function handler(req, res) {
   }
   try {
     const result = await ttc.startCheckout(ttc.makeStripe({ key }), {
-      email: body.email, plan: body.plan, attemptId: body.attemptId, softwareConsent: body.softwareConsent === true,
+      email: body.email, plan: body.plan, attemptId: body.attemptId, paymentConsent: body.paymentConsent === true, consentId: body.consentId,
       holdToken: body.holdToken, ip, attribution: body.attribution,
     }, c);
     if (result.status === 'ok') return res.status(200).json({ status: 'ok', url: result.url, holdToken: result.holdToken });
+    if (result.status === 'confirm_consent') return res.status(200).json({ status: result.status, consentId: result.consentId, consentText: result.consentText, message: result.message });
     return res.status(result.status === 'invalid' ? 400 : 200).json({ status: result.status, message: result.message });
   } catch (e) {
     console.error('[ttc] checkout failed', e.status || '', e.code || e.type || '', e.status ? '' : String(e.message || '').slice(0, 120));

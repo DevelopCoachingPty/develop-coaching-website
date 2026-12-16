@@ -1,7 +1,6 @@
 'use strict';
 // Stripe webhook logic, independent of the HTTP wrapper (ttc-stripe-webhook.mjs).
-// Events to subscribe: checkout.session.completed, checkout.session.async_payment_succeeded,
-// customer.subscription.updated, customer.subscription.deleted, charge.refunded.
+// Events to subscribe: checkout.session.completed, checkout.session.async_payment_succeeded, charge.refunded.
 // Everything not TTC or the workshop is ignored. Every step decides on current Stripe state,
 // so Stripe's retries are safe.
 const ttc = require('./ttc');
@@ -38,7 +37,7 @@ async function handleStripeWebhook({ payload, signature, env = process.env, fetc
   const c = ttc.config(env);
   const key = env.STRIPE_TTC_SECRET_KEY;
   const secret = env.STRIPE_TTC_WEBHOOK_SECRET;
-  const missing = [!key && 'STRIPE_TTC_SECRET_KEY', !secret && 'STRIPE_TTC_WEBHOOK_SECRET', (!c.manageSecret || c.manageSecret.length < 32) && 'TTC_MANAGE_LINK_SECRET', !c.notifyUrl && 'TTC_NOTIFY_WEBHOOK_URL'].filter(Boolean);
+  const missing = [!key && 'STRIPE_TTC_SECRET_KEY', !secret && 'STRIPE_TTC_WEBHOOK_SECRET', !c.notifyUrl && 'TTC_NOTIFY_WEBHOOK_URL'].filter(Boolean);
   if (missing.length || !ttc.keyAllowed(key, c)) {
     console.error('[ttc] webhook misconfigured, Stripe will retry:', missing.join(', ') || 'live key without TTC_LIVE_MODE=on');
     return { status: 503, body: { error: 'unavailable' } };
@@ -52,9 +51,6 @@ async function handleStripeWebhook({ payload, signature, env = process.env, fetc
   const obj = (event.data && event.data.object) || {};
   const ok = (body) => ({ status: 200, body });
   try {
-    if (event.type === 'customer.subscription.updated' || event.type === 'customer.subscription.deleted') {
-      return ok({ outcome: await ttc.onSoftwareSubscriptionEvent(stripe, event, c, { fetch: fetchImpl }) });
-    }
     if (event.type === 'charge.refunded') {
       return ok({ outcome: await ttc.onChargeRefunded(stripe, obj, c, await workshopPriceId(stripe, c)) });
     }

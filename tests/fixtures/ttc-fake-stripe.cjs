@@ -113,7 +113,7 @@ function createFake({ start = 1_800_000_000 } = {}) {
     }],
     ['GET', /^\/checkout\/sessions$/, (m, q) => {
       refreshSessions();
-      const items = Object.values(db.sessions).filter((s) => (!q.created || s.created >= q.created.gte) && (!q.status || s.status === q.status) && (!q.payment_intent || s.payment_intent === q.payment_intent));
+      const items = Object.values(db.sessions).filter((s) => (!q.created || s.created >= q.created.gte) && (!q.status || s.status === q.status) && (!q.payment_intent || s.payment_intent === q.payment_intent) && (!q.customer || s.customer === q.customer));
       const page = list(items, q);
       return { ...page, data: page.data.map((s) => expandSession(s, q.expand || [])) };
     }],

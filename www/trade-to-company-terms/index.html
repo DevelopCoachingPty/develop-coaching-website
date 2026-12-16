@@ -6,7 +6,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- TRADE TO COMPANY TERMS. noindex,nofollow, kept out of the sitemap, search index and navigation.
-         Words: ttc-launch-readiness course-terms-draft.html (Strategy draft, 17 Dec), kept exactly.
+         Words: ttc-launch-readiness course-terms-draft.html (Strategy draft, 17 Dec), kept exactly except
+         the software after the 12 weeks (Greg, 17 Dec, option A: opt-in by confirming on a link): section 6
+         rewritten, the old automatic billing date and the guarantee's software line removed.
          Highlighted [INSERT ...] / [CONFIRM ...] gaps (data-todo) and the draft banner must be resolved
          by the owner and a UK solicitor before launch. At go-live this URL goes in Stripe's public
          details (Terms of Service) and in TTC_TERMS_URL. -->
@@ -721,6 +723,7 @@
         .join-turnstile:empty { display: none; }
         .join-buttons { display: grid; gap: 12px; }
         .pay-button[disabled] { opacity: 0.7; cursor: wait; transform: none; box-shadow: none; }
+        .join-notice { text-align: center; font-size: 0.95rem; color: var(--grey); font-weight: 600; margin-top: 12px; line-height: 1.5; }
         .join-secure { text-align: center; font-size: 0.9rem; color: #666; margin-top: 10px; }
         .join-secure a { color: var(--blue); font-weight: 600; }
         .join-msg { margin-top: 16px; padding: 14px 16px; background: #fff5e0; border: 1px solid #f0d49a; border-radius: 8px; color: #6b4500; font-weight: 700; line-height: 1.5; }
@@ -813,7 +816,6 @@
       <li><strong>Optional £45 live workshop ("Trade to Company Live"):</strong> Wednesday 6 January 2027, 7.30pm to 9.00pm UK.</li>
       <li><strong>Public enrolment closes:</strong> Tuesday 12 January 2027 (or earlier if all 25 places fill).</li>
       <li><strong>12 live weekly sessions:</strong> Every Wednesday at 7.30pm UK, starting Wednesday 13 January 2027 (Week 1) and finishing Wednesday 31 March 2027 (Week 12).</li>
-      <li><strong>Week 13 software billing starts:</strong> Wednesday 7 April 2027, unless you cancel the software before then.</li>
     </ul>
   </section>
         <section class="terms-card">
@@ -845,22 +847,17 @@
       <li>We confirm your cancellation by email.</li>
       <li>We refund every penny you have paid for Trade to Company back to your original card within 14 days (most cards show it in 5 to 10 working days).</li>
       <li>If you chose the 3-payment plan, we cancel all remaining instalments.</li>
-      <li>Your course access ends and your Week 13 software plan is cancelled too, so you will not be charged £247.</li>
+      <li>Your course access ends.</li>
     </ol>
     <p>The £45 workshop is separate and covered by its own 24-hour refund window, so a course buy-back refunds your Trade to Company payments only. This voluntary guarantee sits alongside, and does not reduce, any statutory rights that apply to you.</p>
   </section>
         <section class="terms-card key">
-    <h2>6. The software from Week 13 (and how to cancel it)</h2>
+    <h2>6. Your tools after the 12 weeks</h2>
     <p>CostTracker Pro and Architect Attractor Lite are included for all 12 weeks of the course. There is no rolling coaching membership after Week 12.</p>
-    <p><strong>Saved card and ongoing plan:</strong> We save your card securely in Stripe when you join so your software keeps running on your live jobs. From Week 13 (Wednesday 7 April 2027), CostTracker Pro continues automatically at <strong>£247 a month</strong> on your saved card, with Architect Attractor Lite included at no extra cost.</p>
-    <p>Optional extras, such as switching to annual billing (2 months free) or adding FlowBuild CRM (£197 a month), are never added automatically. You are only billed for them if you choose to add them.</p>
-    <p><strong>Reminder before you are charged:</strong> We will email you at least 7 days before Wednesday 7 April 2027 to remind you about the £247 charge, the exact date, and how to cancel.</p>
-    <p><strong>How to cancel before Week 13 (or any month after):</strong> Cancel any time before 11.59pm UK on Tuesday 6 April 2027 and you will not be charged £247. After Week 13, you can cancel any time before your next monthly billing date to stop future payments (no partial refunds for a month already started).</p>
-    <ul>
-      <li><strong>Online (fastest):</strong> Click the "Manage or cancel plan" link in your reminder email or billing emails (<span class="gap" data-todo="INSERT STRIPE BILLING PORTAL LINK">[INSERT STRIPE BILLING PORTAL LINK]</span>).</li>
-      <li><strong>By email:</strong> Email <a href="mailto:hello@develop-coaching.com">hello@develop-coaching.com</a> with "Cancel software" and your name and business name.</li>
-    </ul>
-    <p>We will confirm every cancellation by email. If you cancel, you will have <span class="gap" data-todo="CONFIRM EXPORT WINDOW, E.G. 30 DAYS">[CONFIRM EXPORT WINDOW, E.G. 30 DAYS]</span> to download your job data from CostTracker Pro before access closes.</p>
+    <p><strong>Keeping them is optional:</strong> Near the end of the 12 weeks, we will send you a link where you can choose to keep both tools for <strong>£247 a month</strong> (CostTracker Pro, with Architect Attractor Lite included at no extra cost) by confirming on that link.</p>
+    <p><strong>Your saved card:</strong> We save your card when you join. It is only charged for the software after you confirm on that link, never before.</p>
+    <p><strong>Cancel any time:</strong> If you keep the tools, you can cancel any time before your next monthly billing date to stop future payments.</p>
+    <p><strong>If you don't continue:</strong> You have 30 days after your 12 included weeks end to download your job data from CostTracker Pro before access closes.</p>
   </section>
         <section class="terms-card">
     <h2>7. Missed sessions and recordings</h2>

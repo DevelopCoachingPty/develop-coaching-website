@@ -5,12 +5,12 @@
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- TRADE TO COMPANY CALL BOOKED. Where Simon's 30 Minute Strategy Call calendar sends people
+    <!-- TRADE TO COMPANY CALL BOOKED. Where the 30 Minute Strategy Call calendar sends people
          after booking. noindex,nofollow, kept out of the sitemap, search index and navigation.
          Layout and styles match /trade-to-company/. No Zoom or private links on this page. -->
     <meta name="robots" content="noindex,nofollow">
     <title>Your call is booked | Trade to Company | Develop Coaching</title>
-    <meta name="description" content="Your call with Simon about Trade to Company is booked.">
+    <meta name="description" content="Your call about Trade to Company is booked.">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏗</text></svg>">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -719,6 +719,7 @@
         .join-turnstile:empty { display: none; }
         .join-buttons { display: grid; gap: 12px; }
         .pay-button[disabled] { opacity: 0.7; cursor: wait; transform: none; box-shadow: none; }
+        .join-notice { text-align: center; font-size: 0.95rem; color: var(--grey); font-weight: 600; margin-top: 12px; line-height: 1.5; }
         .join-secure { text-align: center; font-size: 0.9rem; color: #666; margin-top: 10px; }
         .join-secure a { color: var(--blue); font-weight: 600; }
         .join-msg { margin-top: 16px; padding: 14px 16px; background: #fff5e0; border: 1px solid #f0d49a; border-radius: 8px; color: #6b4500; font-weight: 700; line-height: 1.5; }
@@ -781,7 +782,7 @@ fbq('track', 'PageView');
 (function () {
   var seen = false;
   try { seen = sessionStorage.getItem('ttc_call_booked') === '1'; sessionStorage.setItem('ttc_call_booked', '1'); } catch (e) {}
-  if (!seen) fbq('track', 'Schedule', { content_name: 'Trade to Company call with Simon' });
+  if (!seen) fbq('track', 'Schedule', { content_name: 'Trade to Company call' });
 })();
 </script>
 <!-- End Meta Pixel -->
@@ -800,7 +801,7 @@ fbq('track', 'PageView');
 <section class="hero welcome-hero">
     <div class="hero-content">
         <p class="event-name"><span data-programme-name>Trade to Company</span></p>
-        <h1>Your call with Simon is booked</h1>
+        <h1>Your call is booked</h1>
         <p class="call-when" data-call-when hidden>Your call: <strong data-call-when-text></strong></p>
         <p class="subheadline">Check your confirmation email for the date and time of your call.</p>
     </div>
@@ -811,7 +812,7 @@ fbq('track', 'PageView');
         <div class="step-card">
             <div class="step-head"><span class="step-num">✓</span><h2>Before the call</h2></div>
             <p>Have your rough turnover and how many days a week you're on the tools to hand.</p>
-            <p>Simon will talk through where your business is right now and tell you straight if <span data-programme-name>Trade to Company</span> is the right fit for you.</p>
+            <p>We will talk through where your business is right now and tell you straight if <span data-programme-name>Trade to Company</span> is the right fit for you.</p>
             <div class="step-cta">
                 <a href="/trade-to-company/" class="cta-button">See what's in the 12 weeks</a>
             </div>

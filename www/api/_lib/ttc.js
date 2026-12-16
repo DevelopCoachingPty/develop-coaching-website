@@ -1,61 +1,49 @@
 'use strict';
-// Trade to Company (TTC) payments: shared logic for the website checkout
-// function, the Stripe webhook, the cancel link and the setup / ops scripts.
-// Dependency free (fetch + crypto) to match develop-coaching-website/www/api.
+// Trade to Company (TTC) payments: shared logic for the website checkout function, the Stripe
+// webhook and the setup / ops scripts. Dependency free (fetch + crypto) to match
+// develop-coaching-website/www/api.
 //
-// The Stripe account is shared with every DC product, so TTC only ever reads or
-// writes Stripe customers it created itself (metadata app=ttc + cohort).
+// The Stripe account is shared with every DC product, so TTC only ever reads or writes Stripe
+// customers it created itself (metadata app=ttc + cohort).
+//
+// Greg, 17 Dec (Option A): the software after the 12 weeks is opt-in only, confirmed later with one tap.
+// Every buyer's card is saved, with a plain notice that nothing is charged for software unless they
+// choose it. Nothing here creates a software subscription.
 
 const crypto = require('crypto');
 
 const API = 'https://api.stripe.com/v1';
-const STRIPE_VERSION = '2024-06-20'; // pinned so request shapes never drift
-// Customer portal configuration calls only: trial_update_behavior (keep the free weeks when a buyer
-// switches to annual) exists from 2025-09-30.clover. That version also removes schedule `iterations`
-// and changes promotion-code and billing-mode shapes, so everything else stays on STRIPE_VERSION.
-const PORTAL_API_VERSION = '2025-09-30.clover';
+const STRIPE_VERSION = '2024-06-20'; // pinned so request shapes never drift (schedules use `iterations`)
 
 // ---------- configuration ----------
 
 const DEFAULTS = {
   offer: '2027_01', // names the Stripe product, prices and coupon (one per cohort)
   cohort: '2027-01', // tags customers and checkouts; place counting uses it
-  cap: 25,
+  // No place limit (Greg, 17 Dec: "Let's just get rid of the cap"). TTC_SOLD_OUT=on is an off-by-default emergency stop.
   openAt: Math.floor(Date.UTC(2026, 11, 1) / 1000), // set TTC_OPEN_AT to the real launch time
-  // Week 13 = Wednesday 7 April 2027, 09:00 UK time (BST). Included access runs to Tue 6 Apr.
-  ctpTrialEnd: 1807084800,
-  // Reminder: Wednesday 31 March 2027, 09:00 UK, exactly 7 days before the first £247 charge.
-  reminderAt: 1806480000,
-  manageGraceDays: 7, // emailed cancel / manage links stop working 7 days after the first charge date
-  holdMinutes: 31, // Stripe's minimum is 30; expires_at is stamped just before the create call, so 1 minute of margin
+  holdMinutes: 31, // checkout link lifetime; Stripe's minimum is 30 and expires_at is stamped just before the create call
   reuseHoldSeconds: 15 * 60, // a retry from the same browser (hold token) reuses its checkout if 15+ minutes are left
-  maxHoldsPerIp: 2, // open checkouts one connection may hold for other email addresses
   sellerName: 'Develop Coaching Pty Ltd',
   termsVersion: 'draft-2026-12-17',
   fullPence: 249500,
-  // Instalments ON (Greg, 17 Dec): 3 monthly payments of £900 (£2,700), on the join date then one and
-  // two months later, then stop. TTC_INSTALMENTS=off switches the option off.
+  creditPence: 4500,
+  // Instalments (Greg, 17 Dec): 3 monthly payments of £900 (£2,700), on the join date then one and two
+  // months later, then stop. TTC_INSTALMENTS=off switches the option off.
   instalmentsEnabled: true,
   instalmentCount: 3,
   instalmentTotalPence: 270000,
-  ctpPriceLookupKey: 'ctp_uk_monthly_247_test', // test stand-in; live uses TTC_CTP_PRICE_ID
-  ctpAnnualLookupKey: 'ctp_uk_annual_2470_test', // test stand-in; live uses TTC_CTP_ANNUAL_PRICE_ID
   workshopPriceLookupKey: 'ttc_live_workshop_45_test', // test stand-in; live uses TTC_WORKSHOP_PRICE_ID
   waitlistEmail: 'hello@develop-coaching.com',
   siteOrigin: 'https://develop-coaching.com',
   productionHosts: ['develop-coaching.com', 'www.develop-coaching.com'],
-  // Strategy drafts (17 Dec, ttc-launch-readiness/outputs/terms/checkout-wording.html). NOT yet approved by Greg.
-  week13Text: 'Your card will be saved in Stripe. CostTracker Pro and Architect Attractor Lite are included for 12 weeks, then continue automatically at £247 a month from Wednesday 7 April 2027 unless you cancel first via your reminder link or by emailing hello@develop-coaching.com.',
+  // Stripe's own terms box (the only tick for pay in full).
   consentText: 'I agree to the Trade to Company [terms]({TERMS_URL}). The seller is Develop Coaching Pty Ltd.',
-  // The join-page tick: payment authorisation only, one wording per plan, exactly as buyers see it.
-  // Source: Strategy's checkout-wording.html Version A and B, trimmed per Strategy option (b) on 17 Dec
-  // (the terms are agreed in Stripe's own terms box). The text, its id and a hash are stored with the order.
-  consentByPlan: {
-    full: { id: 'A2-full-auth-2026-12-17', text: 'I authorise Develop Coaching Pty Ltd to save my card in Stripe and charge £247 a month for CostTracker Pro and Architect Attractor Lite from Wednesday 7 April 2027 unless I cancel first.' },
-    monthly: { id: 'B2-monthly-auth-2026-12-17', text: 'I authorise Develop Coaching Pty Ltd to save my card in Stripe to take my 3 monthly course payments of £900 (£2,700 total, or £855 first payment with the £45 credit) and then £247 a month for CostTracker Pro and Architect Attractor Lite from Wednesday 7 April 2027 unless I cancel the software first.' },
-  },
   termsUrl: 'https://develop-coaching.com/trade-to-company-terms/', // the terms page (PR #246); trailing slash matches the site
-  consent: true, // needs a Terms of Service URL in Stripe Dashboard > Settings > Public details
+  consent: true, // needs this Terms of Service URL in Stripe Dashboard > Settings > Public details
+  consentVersion: '2026-12-17',
+  // Shown near Pay on the Stripe page (and the same line on the join form); stored with every order.
+  cardNotice: { id: 'N1-card-2026-12-17', text: 'We save your card so you can add the software later with one tap if you want it. You will not be charged for software unless you choose it.' },
 };
 
 function config(env = process.env) {
@@ -70,20 +58,15 @@ function config(env = process.env) {
     fullLookupKey: `ttc_${offer}_full`,
     couponId: `ttc_${offer}_workshop45`,
     cohort: env.TTC_COHORT || DEFAULTS.cohort,
-    cap: num(env.TTC_CAP, DEFAULTS.cap),
+    soldOut: env.TTC_SOLD_OUT === 'on',
     openAt: num(env.TTC_OPEN_AT, DEFAULTS.openAt),
-    ctpTrialEnd: num(env.TTC_CTP_TRIAL_END, DEFAULTS.ctpTrialEnd),
-    reminderAt: num(env.TTC_REMINDER_AT, DEFAULTS.reminderAt),
-    ctpPriceId: env.TTC_CTP_PRICE_ID || null,
-    ctpAnnualPriceId: env.TTC_CTP_ANNUAL_PRICE_ID || null,
     workshopPriceId: env.TTC_WORKSHOP_PRICE_ID || null,
-    week13Text: env.TTC_WEEK13_TEXT || DEFAULTS.week13Text,
     termsUrl: env.TTC_TERMS_URL || DEFAULTS.termsUrl,
     consent: env.TTC_CONSENT ? env.TTC_CONSENT !== 'off' : DEFAULTS.consent,
     instalmentsEnabled: env.TTC_INSTALMENTS !== 'off',
     instalmentCount: num(env.TTC_INSTALMENT_COUNT, DEFAULTS.instalmentCount),
     instalmentTotalPence: num(env.TTC_INSTALMENT_TOTAL_PENCE, DEFAULTS.instalmentTotalPence),
-    manageSecret: env.TTC_MANAGE_LINK_SECRET || null,
+    signingSecret: env.TTC_SIGNING_SECRET || null, // signs hold tokens and connection tags
     notifyUrl: env.TTC_NOTIFY_WEBHOOK_URL || null,
     notifySecret: env.TTC_NOTIFY_SECRET || null,
     turnstileSecret: env.TTC_TURNSTILE_SECRET || null,
@@ -103,12 +86,12 @@ function keyAllowed(key, c) {
 }
 
 const MESSAGES = {
-  full: (c) => `All ${c.cap} places on Trade to Company are now taken. Email ${c.waitlistEmail} and we will add you to the waiting list.`,
-  held: () => 'The last places are being held by people at checkout right now. Please try again in 30 minutes.',
-  busy: () => 'Too many bookings are in progress from your connection. Please finish one, or try again in 30 minutes.',
+  closed: (c) => `Bookings for Trade to Company are closed. Email ${c.waitlistEmail} and we will let you know about the next one.`,
   // Only ever shown to the browser holding the signed hold token for that checkout (never by email alone).
   paid: (c) => `Your payment has gone through. Check your inbox for your confirmation, or email ${c.waitlistEmail}.`,
   unavailable: (c) => `Booking is temporarily unavailable. Please try again shortly or email ${c.waitlistEmail}.`,
+  consent: () => 'Please tick to authorise the 3 monthly course payments from your card.',
+  confirmConsent: () => 'Your £45 workshop credit applies, so the payment wording has changed. Please tick it to continue.',
 };
 
 // ---------- small helpers ----------
@@ -157,12 +140,30 @@ function instalmentLine(amounts) {
   return `${n}-payment plan: ${n} monthly payments of ${pounds(amounts[0])} (${pounds(total)} total; or ${pounds(amounts[0] - 4500)} today with your £45 workshop credit, then ${restText.replace(/^then /, '')}), charged automatically to your saved card.`;
 }
 
-/** What the buyer ticked for this plan: full text, version id and a short SHA-256 (Stripe metadata values max 500 chars). */
-function consentMetadata(c, plan) {
-  const consent = c.consentByPlan[plan];
-  if (!consent || consent.text.length > 500) throw new Error(`consent wording missing or too long for plan ${plan}`);
-  return { ttc_consent_id: consent.id, ttc_consent_sha256: crypto.createHash('sha256').update(consent.text, 'utf8').digest('hex').slice(0, 32), ttc_consent_text: consent.text };
+/**
+ * The 3-payment tick (Greg, 17 Dec), one wording without and one with the £45 credit. The card is
+ * saved for these course payments only.
+ */
+function instalmentConsent(c, withCredit) {
+  const amounts = instalmentPlan(c).amounts;
+  const n = amounts.length;
+  const even = amounts.every((x) => x === amounts[0]);
+  if (!withCredit) {
+    const what = even ? `of ${pounds(amounts[0])}` : `(${amounts.map(pounds).join(', ')})`;
+    return { id: `C1-monthly-${c.consentVersion}`, text: `I authorise Develop Coaching Pty Ltd to take my ${n} monthly course payments ${what} from this card.` };
+  }
+  const rest = amounts.slice(1);
+  const restText = rest.every((x) => x === rest[0]) ? `${rest.length} payments of ${pounds(rest[0] || 0)}` : rest.map(pounds).join(', ');
+  return { id: `C1-monthly-credit-${c.consentVersion}`, text: `I authorise Develop Coaching Pty Ltd to take my ${n} monthly course payments (${pounds(amounts[0] - c.creditPence)} today, then ${restText}) from this card.` };
 }
+
+/** Text, version id and a short SHA-256 under a key prefix (Stripe metadata values max 500 chars). */
+function textMetadata(prefix, item) {
+  if (!item || item.text.length > 500) throw new Error(`${prefix} wording missing or too long`);
+  return { [`${prefix}_id`]: item.id, [`${prefix}_sha256`]: crypto.createHash('sha256').update(item.text, 'utf8').digest('hex').slice(0, 32), [`${prefix}_text`]: item.text };
+}
+/** What the buyer ticked (3-payment plan). */
+const consentMetadata = (consent) => textMetadata('ttc_consent', consent);
 
 function cleanAttribution(a) {
   const out = {};
@@ -275,10 +276,9 @@ function instalmentPlan(c) {
  */
 async function resolvePrices(stripe, c, { instalmentAmounts = null } = {}) {
   const full = await priceByLookup(stripe, c.fullLookupKey);
-  const ctp = c.ctpPriceId ? await stripe.get(`/prices/${c.ctpPriceId}`) : await priceByLookup(stripe, c.ctpPriceLookupKey);
-  const ok = full && full.unit_amount === c.fullPence && full.currency === 'gbp' && full.type === 'one_time' && recurringGbp(ctp, 24700, 'month');
+  const ok = full && full.unit_amount === c.fullPence && full.currency === 'gbp' && full.type === 'one_time';
   if (!ok) throw new Error('TTC prices missing or not as expected');
-  const out = { full, ctp, instalments: null };
+  const out = { full, instalments: null };
   const amounts = instalmentAmounts || (c.instalmentsEnabled ? instalmentPlan(c).amounts : null);
   if (amounts) {
     const byAmount = {};
@@ -313,16 +313,9 @@ async function ttcSessions(stripe, c) {
   return [...complete, ...open].filter((s) => isTtc(s, c) && !seen.has(s.id) && seen.add(s.id));
 }
 
-function placeState(sessions, c, now) {
-  const paid = sessions.filter(isPaid);
-  const holding = sessions.filter((s) => isHolding(s, now));
-  return { paid: paid.length, holding: holding.length, free: c.cap - paid.length - holding.length };
-}
-
-/** Rank among place-holders (paid or open). Everyone sorts the same way, so at most cap sessions survive. */
-function rankOf(sessions, sessionId, now) {
-  const holders = sessions.filter((s) => isPaid(s) || isHolding(s, now)).sort(byCreated);
-  return holders.findIndex((s) => s.id === sessionId);
+/** Counts for ops (no limit applies). */
+function placeState(sessions, now) {
+  return { paid: sessions.filter(isPaid).length, holding: sessions.filter((s) => isHolding(s, now)).length };
 }
 
 /** Expire an open checkout; never throws if it already expired or completed. Returns the final status. */
@@ -439,18 +432,17 @@ async function verifyTurnstile(token, ip, secret, fetchImpl = globalThis.fetch, 
   } catch { return false; }
 }
 
-const ipTag = (ip, c) => (ip && c.manageSecret ? hmac(c.manageSecret, `ip:${ip}`).slice(0, 16) : '');
-const attemptTag = (attemptId, c) => hmac(c.manageSecret || 'ttc', `attempt:${attemptId}`).slice(0, 24);
+const attemptTag = (attemptId, c) => hmac(c.signingSecret || 'ttc', `attempt:${attemptId}`).slice(0, 24);
 
 /**
  * Hold token: proof that a browser started a given checkout. Returned to that browser only, sent back
  * on its next submit. Without it, a request can never reuse, replace or learn about an existing checkout.
  */
 function holdToken(sessionId, customerId, c) {
-  return `${sessionId}.${hmac(c.manageSecret, `hold:${sessionId}:${customerId}`).slice(0, 32)}`;
+  return `${sessionId}.${hmac(c.signingSecret, `hold:${sessionId}:${customerId}`).slice(0, 32)}`;
 }
 function checkHoldToken(token, customerId, c) {
-  if (typeof token !== 'string' || token.length > 200 || !c.manageSecret) return null;
+  if (typeof token !== 'string' || token.length > 200 || !c.signingSecret) return null;
   const dot = token.lastIndexOf('.');
   const sessionId = token.slice(0, dot);
   if (dot < 1 || !/^cs_[A-Za-z0-9_]{6,120}$/.test(sessionId)) return null;
@@ -460,7 +452,8 @@ function checkHoldToken(token, customerId, c) {
 // ---------- checkout ----------
 
 /**
- * Returns { status: 'ok', url, holdToken } or { status: 'full' | 'held' | 'busy' | 'paid' | 'invalid' | 'unavailable', message }.
+ * Returns { status: 'ok', url, holdToken }, { status: 'confirm_consent', consentId, consentText, message }
+ * or { status: 'closed' | 'paid' | 'invalid' | 'unavailable', message }.
  * 'paid' only for the browser holding that checkout's hold token.
  * input.clock() gives the current Unix time (injectable for tests).
  */
@@ -468,42 +461,42 @@ async function startCheckout(stripe, input, c = config()) {
   const clock = input.clock || (() => (input.now != null ? input.now : Math.floor(Date.now() / 1000)));
   const email = normEmail(input.email);
   const plan = input.plan;
-  if (input.softwareConsent !== true) return { status: 'invalid', message: 'Please tick to authorise the card payments and the CostTracker Pro plan from 7 April 2027 (you can cancel before then).' };
   const plans = c.instalmentsEnabled ? ['full', 'monthly'] : ['full'];
   if (!validEmail(email) || !plans.includes(plan) || !/^[a-zA-Z0-9-]{16,80}$/.test(input.attemptId || '')) {
     return { status: 'invalid', message: 'Please check your email address and try again.' };
   }
+  // Pay in full: no tick (Stripe's terms box only). 3 payments: the card-authorisation tick is required.
+  if (plan === 'monthly' && input.paymentConsent !== true) return { status: 'invalid', message: MESSAGES.consent(c) };
+  if (c.soldOut) return { status: 'closed', message: MESSAGES.closed(c) };
   const prices = await resolvePrices(stripe, c);
   const t0 = clock();
-  let sessions = await ttcSessions(stripe, c);
-  const before = placeState(sessions, c, t0);
-  if (before.paid >= c.cap) return { status: 'full', message: MESSAGES.full(c) };
 
   // The email is not verified, so the answer never depends on whether it already has a booking or an
   // open checkout (no enumeration), and other people's checkouts are never touched. Only the browser
   // that started a checkout (valid hold token) can get it back or replace it.
   const customer = await ensureCustomer(stripe, email, c);
   const provenId = checkHoldToken(input.holdToken, customer.id, c);
-  const own = provenId ? sessions.find((s) => s.id === provenId && s.customer === customer.id) : null;
+  const found = provenId ? await stripe.getOrNull(`/checkout/sessions/${provenId}`) : null;
+  const own = found && found.customer === customer.id && isTtc(found, c) ? found : null;
   if (own && isPaid(own)) return { status: 'paid', message: MESSAGES.paid(c) };
-  const myHolds = own && isHolding(own, t0) ? [own] : [];
+  const myHold = own && isHolding(own, t0) ? own : null;
   // Back button, double click or second tab of the same browser: hand back the same checkout.
-  const reusable = myHolds.find((s) => s.metadata.ttc_plan === plan && s.url && s.expires_at - t0 >= c.reuseHoldSeconds);
-  if (reusable) return { status: 'ok', url: reusable.url, sessionId: reusable.id, holdToken: input.holdToken, reused: true };
-  // Refusals come before anything is changed, so a buyer turned away keeps their existing hold.
-  const tag = ipTag(input.ip, c);
-  if (tag && ipHolders(sessions, tag, t0).filter((cus) => cus !== customer.id).length >= c.maxHoldsPerIp) {
-    return { status: 'busy', message: MESSAGES.busy(c) };
+  if (myHold && myHold.metadata.ttc_plan === plan && myHold.url && myHold.expires_at - t0 >= c.reuseHoldSeconds) {
+    return { status: 'ok', url: myHold.url, sessionId: myHold.id, holdToken: input.holdToken, reused: true };
   }
-  if (before.free + myHolds.length <= 0) return { status: 'held', message: MESSAGES.held(c) };
-  for (const s of myHolds) {
-    if ((await expireQuietly(stripe, s.id)) === 'complete') return { status: 'paid', message: MESSAGES.paid(c) };
-  }
-
   const credit = await workshopCredit(stripe, customer.id, c);
+  // The tick must match the wording for this buyer (with or without the £45 credit). If the page showed
+  // the other wording, send back the right one to tick; nothing is created or released before that.
+  const consent = plan === 'monthly' ? instalmentConsent(c, Boolean(credit)) : null;
+  if (consent && input.consentId !== consent.id) {
+    return { status: 'confirm_consent', consentId: consent.id, consentText: consent.text, message: MESSAGES.confirmConsent(c) };
+  }
+  if (myHold && (await expireQuietly(stripe, myHold.id)) === 'complete') return { status: 'paid', message: MESSAGES.paid(c) };
+
   const meta = {
-    ttc_cohort: c.cohort, ttc_plan: plan, ttc_terms_version: c.termsVersion, ...consentMetadata(c, plan),
-    ttc_attempt: attemptTag(input.attemptId, c), ...(tag ? { ttc_ip: tag } : {}), ...cleanAttribution(input.attribution),
+    ttc_cohort: c.cohort, ttc_plan: plan, ttc_terms_version: c.termsVersion,
+    ...textMetadata('ttc_card_notice', c.cardNotice), ...(consent ? consentMetadata(consent) : {}),
+    ttc_attempt: attemptTag(input.attemptId, c), ...cleanAttribution(input.attribution),
   };
   const firstPrice = plan === 'full' ? prices.full : prices.instalments.byAmount[prices.instalments.amounts[0]];
   const params = {
@@ -515,7 +508,7 @@ async function startCheckout(stripe, input, c = config()) {
     cancel_url: `${c.siteOrigin}/trade-to-company/`,
     metadata: meta,
     custom_text: {
-      submit: { message: plan === 'monthly' ? `${instalmentLine(prices.instalments.amounts)} ${c.week13Text}` : c.week13Text },
+      submit: { message: plan === 'monthly' ? `${instalmentLine(prices.instalments.amounts)} ${c.cardNotice.text}` : c.cardNotice.text },
       ...(c.consent ? { terms_of_service_acceptance: { message: c.consentText.replace('{TERMS_URL}', c.termsUrl) } } : {}),
     },
     ...(c.consent ? { consent_collection: { terms_of_service: 'required' } } : {}),
@@ -524,7 +517,7 @@ async function startCheckout(stripe, input, c = config()) {
   };
   if (plan === 'full') {
     params.mode = 'payment';
-    params.payment_intent_data = { setup_future_usage: 'off_session', metadata: meta };
+    params.payment_intent_data = { setup_future_usage: 'off_session', metadata: meta }; // card saved for a later one-tap opt-in
     params.invoice_creation = { enabled: true, invoice_data: { metadata: meta, custom_fields: [{ name: 'Seller', value: c.sellerName }], footer: `Seller: ${c.sellerName}. Questions: ${c.waitlistEmail}` } };
   } else {
     params.mode = 'subscription';
@@ -540,34 +533,12 @@ async function startCheckout(stripe, input, c = config()) {
     if (e.type !== 'idempotency_error') throw e;
     // The same attempt was already sent with slightly different timing: return that checkout if it is still open.
     // Only the checkout made by this exact attempt, never another open checkout for the same email.
-    const again = (await ttcSessions(stripe, c)).find((s) => s.customer === customer.id && s.metadata.ttc_attempt === meta.ttc_attempt && isHolding(s, clock()) && s.url);
+    const open = await stripe.listAll('/checkout/sessions', { customer: customer.id, status: 'open' }, { maxPages: 5 });
+    const again = open.find((s) => isTtc(s, c) && s.metadata.ttc_attempt === meta.ttc_attempt && isHolding(s, clock()) && s.url);
     return again ? { status: 'ok', url: again.url, sessionId: again.id, holdToken: holdToken(again.id, customer.id, c), reused: true } : { status: 'unavailable', message: MESSAGES.unavailable(c) };
   }
 
-  // Create-then-rank: if a concurrent buyer got in first, give the place back.
-  sessions = await ttcSessions(stripe, c);
-  if (!sessions.some((s) => s.id === session.id)) sessions.push(session);
-  const rank = rankOf(sessions, session.id, clock());
-  if (rank < 0 || rank >= c.cap) {
-    if ((await expireQuietly(stripe, session.id)) === 'complete') return { status: 'paid', message: MESSAGES.paid(c) };
-    const after = placeState(sessions.filter((s) => s.id !== session.id), c, clock());
-    return after.paid >= c.cap ? { status: 'full', message: MESSAGES.full(c) } : { status: 'held', message: MESSAGES.held(c) };
-  }
-  // Same create-then-rank for the per-connection limit, so parallel requests cannot get round it.
-  if (tag && ipHolders(sessions, tag, clock()).indexOf(customer.id) >= c.maxHoldsPerIp) {
-    if ((await expireQuietly(stripe, session.id)) === 'complete') return { status: 'paid', message: MESSAGES.paid(c) };
-    return { status: 'busy', message: MESSAGES.busy(c) };
-  }
   return { status: 'ok', url: session.url, sessionId: session.id, holdToken: holdToken(session.id, customer.id, c), credit: Boolean(credit) };
-}
-
-/** Customers holding an open checkout from one connection, in creation order (one entry per customer). */
-function ipHolders(sessions, tag, now) {
-  const out = [];
-  for (const s of sessions.filter((x) => isHolding(x, now) && x.metadata.ttc_ip === tag).sort(byCreated)) {
-    if (!out.includes(s.customer)) out.push(s.customer);
-  }
-  return out;
 }
 
 // ---------- fulfilment (webhook + reconcile; idempotent on current Stripe state) ----------
@@ -589,46 +560,16 @@ function schedulePhases(instalments, startDate, c) {
   }));
 }
 
-
-/** Paid TTC checkouts in creation order, always including `s` (lists can lag behind a direct read). */
-async function paidWith(stripe, c, s) {
-  const paid = (await ttcSessions(stripe, c)).filter(isPaid);
-  if (!paid.some((x) => x.id === s.id)) paid.push(s);
-  return paid.sort(byCreated);
-}
-
-/** Software plans that hold a place: created for one of these paid checkouts and not given back. */
-async function placedPlans(stripe, c, paid, concurrency = 6) {
-  const customers = [...new Set(paid.map((p) => (typeof p.customer === 'string' ? p.customer : p.customer.id)))];
-  const lists = await mapLimit(customers, concurrency, async (cus) => (await stripe.get('/subscriptions', { customer: cus, status: 'all', limit: 100 })).data);
-  return lists.flat().filter((x) => x.metadata && x.metadata.ttc_role === 'ctp_week13' && x.metadata.ttc_cohort === c.cohort
-    && x.metadata.ttc_overflow !== 'true' && paid.some((q) => q.id === x.metadata.ttc_session));
-}
-
-/** Like Promise.all over items, but at most `limit` calls in flight; results keep input order. */
-async function mapLimit(items, limit, fn) {
-  const out = new Array(items.length);
-  let next = 0;
-  const worker = async () => { while (next < items.length) { const i = next++; out[i] = await fn(items[i], i); } };
-  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
-  return out;
-}
-
-function requireManageSecret(c) {
-  if (!c.manageSecret || c.manageSecret.length < 32) throw new Error('TTC_MANAGE_LINK_SECRET missing or shorter than 32 characters');
-}
-
 async function fulfil(stripe, sessionId, c = config(), opts = {}) {
   const s = await stripe.get(`/checkout/sessions/${sessionId}`, { expand: ['payment_intent', 'subscription'] });
   if (!isTtc(s, c)) return { sessionId, outcome: 'ignored_not_ttc' };
   if (!isPaid(s)) return { sessionId, outcome: 'ignored_unpaid' };
-  requireManageSecret(c); // fail loudly before anything a buyer would see
-  const customer = typeof s.customer === 'string' ? s.customer : s.customer.id;
+  const customerId = typeof s.customer === 'string' ? s.customer : s.customer.id;
   const amounts = s.mode === 'subscription' ? String(s.metadata.ttc_instalments || '').split(',').filter(Boolean).map(Number) : null;
   if (s.mode === 'subscription' && !(amounts && amounts.length)) throw new Error('instalment checkout without its payment plan');
   const prices = await resolvePrices(stripe, c, { instalmentAmounts: amounts });
   const email = sessionEmail(s);
-  const result = { sessionId, customer, plan: s.metadata.ttc_plan, outcome: 'fulfilled' };
+  const result = { sessionId, customer: customerId, plan: s.metadata.ttc_plan, outcome: 'fulfilled' };
 
   // 1. Instalments stop after the agreed number of payments (before anything else can fail).
   if (s.mode === 'subscription') {
@@ -646,94 +587,50 @@ async function fulfil(stripe, sessionId, c = config(), opts = {}) {
     result.scheduleId = scheduleId;
   }
 
-  // 2. Is this place really free? Only a question when more checkouts are paid than places exist
-  //    (a sub-second race). A place is taken by a paid checkout whose software plan exists, so the
-  //    answer holds whichever buyer pays first. The checkout-order rank settles two at once.
-  const subsNow = (await stripe.get('/subscriptions', { customer, status: 'all', limit: 100 })).data;
-  const ttcPlans = subsNow.filter((x) => x.metadata && x.metadata.ttc_role === 'ctp_week13' && x.metadata.ttc_cohort === c.cohort);
-  let ctp = ttcPlans.find((x) => x.metadata.ttc_session === s.id) || null;
-  const otherPlan = ttcPlans.find((x) => x.metadata.ttc_session !== s.id && x.metadata.ttc_overflow !== 'true');
-  const overflow = async () => {
-    // A held instalment buyer must not be charged payments 2 and 3 (ops refunds payment 1).
+  // A held (duplicate) payment: later instalments stopped (repeated on every retry until it works), ops refunds.
+  const hold = async (outcome, event, reason) => {
     if (result.scheduleId && !opts.dryRun) {
       try { await stripe.post(`/subscription_schedules/${result.scheduleId}/cancel`, { invoice_now: false, prorate: false }); } catch (e) { if (e.status !== 400) throw e; }
     }
-    await notify(notificationPayload('place_overflow', c, { email, sessionId: s.id, amountPaidPence: s.amount_total }), c, opts);
-    return { ...result, outcome: 'overflow_held' };
+    await notify(notificationPayload(event, c, { email, sessionId: s.id, reason, amountPaidPence: s.amount_total, plan: s.metadata.ttc_plan }), c, opts);
+    return { ...result, outcome };
   };
-  if (!ctp && otherPlan) {
+
+  // 2. One booking per email: the buyer's TTC customer records which checkout booked.
+  const cus = await stripe.get(`/customers/${customerId}`);
+  const m = cus.metadata || {};
+  if (m.ttc_placed_session && m.ttc_placed_session !== s.id) {
     // A second paid booking for the same email (the join page cannot refuse it without revealing that
-    // the email is booked). Hold it: no second plan, instalments stopped, ops refunds.
-    if (result.scheduleId && !opts.dryRun) {
-      try { await stripe.post(`/subscription_schedules/${result.scheduleId}/cancel`, { invoice_now: false, prorate: false }); } catch (e) { if (e.status !== 400) throw e; }
-    }
-    await notify(notificationPayload('needs_attention', c, { email, sessionId: s.id, reason: 'duplicate_booking', amountPaidPence: s.amount_total }), c, opts);
-    return { ...result, outcome: 'duplicate_held' };
+    // the email is booked). Hold it for a refund.
+    return hold('duplicate_held', 'needs_attention', 'duplicate_booking');
   }
-  if (ctp && ctp.metadata.ttc_overflow === 'true') {
-    // A give-back that was flagged but not finished (the cancel call failed): finish it now,
-    // otherwise the held buyer would be charged £247 on the first charge date.
-    if (ctp.status !== 'canceled' && !opts.dryRun) await stripe.del(`/subscriptions/${ctp.id}`);
-    return overflow();
-  }
-  if (!ctp) {
-    const paid = await paidWith(stripe, c, s);
-    if (paid.length > c.cap) {
-      const placed = await placedPlans(stripe, c, paid.filter((x) => x.id !== s.id));
-      if (placed.length >= c.cap || paid.findIndex((x) => x.id === s.id) >= c.cap) return overflow();
-    }
+  if (m.ttc_placed_session !== s.id && !opts.dryRun) {
+    await stripe.post(`/customers/${customerId}`, { metadata: { ttc_placed_session: s.id, ttc_placed_at: String(Date.now()) } });
+    // Two payments for one email landing together: the last write wins, and the other is held.
+    const after = await stripe.get(`/customers/${customerId}`);
+    if (after.metadata && after.metadata.ttc_placed_session !== s.id) return hold('duplicate_held', 'needs_attention', 'duplicate_booking');
   }
 
-  // 3. Saved card (on the TTC-only customer, so no other product's default card changes).
-  let paymentMethod = s.mode === 'payment' ? s.payment_intent && s.payment_intent.payment_method : s.subscription && s.subscription.default_payment_method;
-  if (paymentMethod && typeof paymentMethod === 'object') paymentMethod = paymentMethod.id;
-  if (!paymentMethod) {
-    await notify(notificationPayload('needs_attention', c, { email, sessionId: s.id, reason: 'no_saved_card' }), c, opts);
-    return { ...result, outcome: 'needs_attention' };
-  }
+  // 3. Saved card as the TTC customer's default (for a later one-tap opt-in; nothing is charged now),
+  //    and the business name for the course team.
+  let pmId = s.mode === 'payment' ? s.payment_intent && s.payment_intent.payment_method : s.subscription && s.subscription.default_payment_method;
+  if (pmId && typeof pmId === 'object') pmId = pmId.id;
   const businessName = ((s.custom_fields || []).find((f) => f.key === 'business_name') || { text: {} }).text.value || '';
-  await stripe.post(`/customers/${customer}`, { invoice_settings: { default_payment_method: paymentMethod }, ...(businessName ? { metadata: { business_name: businessName } } : {}) });
+  const update = {
+    ...(pmId && !(cus.invoice_settings && cus.invoice_settings.default_payment_method === pmId) ? { invoice_settings: { default_payment_method: pmId } } : {}),
+    ...(businessName && m.business_name !== businessName ? { metadata: { business_name: businessName } } : {}),
+  };
+  if (Object.keys(update).length && !opts.dryRun) await stripe.post(`/customers/${customerId}`, update);
 
-  // 4. Week-13 CostTracker Pro plan on the saved card, free until 7 Apr 2027.
-  if (!ctp) {
-    ctp = await stripe.post('/subscriptions', {
-      customer,
-      items: [{ price: prices.ctp.id, quantity: 1 }],
-      trial_end: c.ctpTrialEnd,
-      default_payment_method: paymentMethod,
-      off_session: true,
-      payment_settings: { payment_method_types: ['card'], save_default_payment_method: 'on_subscription' },
-      trial_settings: { end_behavior: { missing_payment_method: 'cancel' } },
-      metadata: { ttc_cohort: c.cohort, ttc_role: 'ctp_week13', ttc_session: s.id, ttc_email: email, ttc_business_name: businessName,
-        ttc_consent_id: s.metadata.ttc_consent_id || '', ttc_consent_sha256: s.metadata.ttc_consent_sha256 || '' },
-    }, `ttc-ctp-${s.id}`);
-  }
-  // Re-check before anyone is told: if two plans were created in the same instant and that
-  // overfilled the course, the newest plan gives its place back (everyone sorts the same way).
-  if (!(ctp.metadata && ctp.metadata.ttc_confirmation_sent) && !opts.dryRun) {
-    const paid2 = await paidWith(stripe, c, s);
-    if (paid2.length > c.cap) {
-      const placed2 = await placedPlans(stripe, c, paid2);
-      if (!placed2.some((x) => x.id === ctp.id)) placed2.push(ctp);
-      if (placed2.length > c.cap && placed2.sort(byCreated).findIndex((x) => x.id === ctp.id) >= c.cap) {
-        await stripe.post(`/subscriptions/${ctp.id}`, { metadata: { ttc_overflow: 'true' } });
-        await stripe.del(`/subscriptions/${ctp.id}`); // still in the free weeks, so nothing is charged
-        return overflow();
-      }
-    }
-  }
-  result.ctpSubscription = ctp.id;
-  result.ctpTrialEnd = ctp.trial_end;
-
-  // 5. Confirmation email (once): terms, card last 4, working cancel link. The payload carries an
-  //    idempotency key so the email tool drops a repeat if two deliveries race.
-  if (!(ctp.metadata && ctp.metadata.ttc_confirmation_sent)) {
-    const pm = await stripe.get(`/payment_methods/${paymentMethod}`);
+  // 4. Confirmation email (once). The payload carries an idempotency key so the email tool drops a
+  //    repeat if two deliveries race.
+  if (m.ttc_confirmation_sent !== s.id) {
+    const pm = pmId ? await stripe.getOrNull(`/payment_methods/${pmId}`) : null;
     await notify(notificationPayload('purchase_confirmed', c, {
       email, businessName, sessionId: s.id, plan: s.metadata.ttc_plan, amountPaidPence: s.amount_total,
-      cardLast4: (pm.card && pm.card.last4) || '', subscriptionId: ctp.id,
+      cardLast4: (pm && pm.card && pm.card.last4) || '', instalments: amounts,
     }), c, opts);
-    if (!opts.dryRun) await stripe.post(`/subscriptions/${ctp.id}`, { metadata: { ttc_confirmation_sent: String(Math.floor(Date.now() / 1000)) } });
+    if (!opts.dryRun) await stripe.post(`/customers/${customerId}`, { metadata: { ttc_confirmation_sent: s.id } });
     result.confirmation = opts.dryRun ? 'dry_run' : 'sent';
   } else {
     result.confirmation = 'already_sent';
@@ -742,31 +639,21 @@ async function fulfil(stripe, sessionId, c = config(), opts = {}) {
 }
 
 // ---------- notifications (email tool hand-off) ----------
-// One JSON shape posted to TTC_NOTIFY_WEBHOOK_URL (planned: a FlowBuild inbound webhook sending
-// from hello@). Buyer events: purchase_confirmed, software_cancelled. Ops events: place_overflow,
-// needs_attention. The 31 Mar reminder is a wait-until step started by purchase_confirmed and
-// stopped by software_cancelled. idempotency_key lets the tool ignore repeats.
+// One JSON shape posted to TTC_NOTIFY_WEBHOOK_URL (planned: a FlowBuild inbound webhook sending from
+// hello@). Buyer event: purchase_confirmed. Ops event: needs_attention (duplicate booking).
+// idempotency_key lets the tool ignore repeats.
 
 function notificationPayload(event, c, x) {
-  const buyerLinks = event === 'purchase_confirmed';
-  if (buyerLinks) requireManageSecret(c);
-  const exp = manageExpiry(c);
   return {
     event,
-    idempotency_key: `${event}:${x.sessionId || x.subscriptionId}${x.keySuffix ? `:${x.keySuffix}` : ''}`,
+    idempotency_key: `${event}:${x.sessionId}`,
     cohort: c.cohort, email: x.email || '', business_name: x.businessName || '',
     seller: c.sellerName, terms_url: c.termsUrl, terms_version: c.termsVersion,
-    card_last4: x.cardLast4 || '',
-    amount_paid_gbp: x.amountPaidPence != null ? (x.amountPaidPence / 100).toFixed(2) : '',
     plan: x.plan || '', reason: x.reason || '',
-    software_price_gbp_month: '247.00',
-    software_first_charge: ukIso(c.ctpTrialEnd),
-    included_access_until: ukIso(c.ctpTrialEnd - 86400).slice(0, 10),
-    reminder_send_at: new Date(c.reminderAt * 1000).toISOString(),
-    cancel_link: buyerLinks ? manageLink(c.siteOrigin, x.subscriptionId, 'cancel', exp, c.manageSecret) : '',
-    manage_link: buyerLinks ? manageLink(c.siteOrigin, x.subscriptionId, 'manage', exp, c.manageSecret) : '',
-    links_valid_until: buyerLinks ? new Date(exp * 1000).toISOString() : '',
-    cancel_email: c.waitlistEmail, stripe_session: x.sessionId || '', stripe_subscription: x.subscriptionId || '',
+    amount_paid_gbp: x.amountPaidPence != null ? (x.amountPaidPence / 100).toFixed(2) : '',
+    instalments_gbp: x.instalments ? x.instalments.map((a) => (a / 100).toFixed(2)).join(',') : '',
+    card_last4: x.cardLast4 || '',
+    contact_email: c.waitlistEmail, stripe_session: x.sessionId || '',
   };
 }
 
@@ -787,46 +674,6 @@ async function notify(payload, c, opts = {}) {
   return true;
 }
 
-/** Email route: hello@ receives "Cancel software"; ops runs this. Same end state as the portal. */
-async function cancelSoftwareByEmail(stripe, email, c = config(), opts = {}) {
-  email = normEmail(email);
-  if (!validEmail(email)) throw new Error('invalid email');
-  for (const cus of await findTtcCustomers(stripe, email, c)) {
-    const subs = await stripe.get('/subscriptions', { customer: cus.id, status: 'all', limit: 100 });
-    const ctp = subs.data.find((x) => x.metadata && x.metadata.ttc_role === 'ctp_week13' && x.metadata.ttc_cohort === c.cohort);
-    if (!ctp) continue;
-    if (ctp.status === 'canceled' || ctp.cancel_at_period_end) return { subscriptionId: ctp.id, outcome: 'already_cancelled' };
-    await stripe.post(`/subscriptions/${ctp.id}`, { cancel_at_period_end: true, metadata: { ttc_cancel_route: 'email' } });
-    return { subscriptionId: ctp.id, outcome: opts.dryRun ? 'dry_run' : 'cancelled' };
-  }
-  return { outcome: 'not_found' };
-}
-
-/**
- * Webhook: decides on the LIVE subscription and a flag on the customer (the event payload is
- * a snapshot and a deleted subscription cannot be updated), so retries never send twice.
- */
-async function onSoftwareSubscriptionEvent(stripe, event, c = config(), opts = {}) {
-  const snap = event.data && event.data.object;
-  if (!(snap && snap.metadata && snap.metadata.ttc_role === 'ctp_week13' && snap.metadata.ttc_cohort === c.cohort)) return 'ignored';
-  const sub = await stripe.get(`/subscriptions/${snap.id}`);
-  if (sub.metadata.ttc_overflow === 'true') return 'ignored'; // our own overflow give-back, not a buyer cancelling
-  const cus = await stripe.get(`/customers/${typeof sub.customer === 'string' ? sub.customer : sub.customer.id}`);
-  if (!isTtcCustomer(cus, c)) return 'ignored';
-  const cancelled = sub.status === 'canceled' || sub.cancel_at_period_end;
-  const flagged = cus.metadata.ttc_cancel_notified === sub.id;
-  if (!cancelled) {
-    if (flagged) await stripe.post(`/customers/${cus.id}`, { metadata: { ttc_cancel_notified: '' } }); // they renewed
-    return 'ignored';
-  }
-  if (flagged) return 'already_confirmed';
-  // Numbered per cancellation: a retry repeats the same key, a cancel after renewing gets a new one.
-  const seq = (Number(cus.metadata.ttc_cancel_seq) || 0) + 1;
-  await notify(notificationPayload('software_cancelled', c, { email: sub.metadata.ttc_email, businessName: sub.metadata.ttc_business_name, subscriptionId: sub.id, keySuffix: String(seq) }), c, opts);
-  await stripe.post(`/customers/${cus.id}`, { metadata: { ttc_cancel_notified: sub.id, ttc_cancel_seq: String(seq) } });
-  return 'cancellation_confirmed';
-}
-
 /** Webhook: a fully refunded workshop ticket loses its unused £45 code. */
 async function onChargeRefunded(stripe, charge, c, workshopPriceId) {
   if (!charge || !charge.refunded || !charge.payment_intent || !workshopPriceId) return 'ignored';
@@ -836,84 +683,6 @@ async function onChargeRefunded(stripe, charge, c, workshopPriceId) {
   if (!s || !hasPrice(s, workshopPriceId) || !sessionEmail(s)) return 'ignored';
   const r = await revokeWorkshopCredit(stripe, sessionEmail(s), c);
   return r.revoked ? 'credit_revoked' : 'no_unused_credit';
-}
-
-// ---------- self-serve cancel / manage links ----------
-// Portal sessions expire within minutes, so emails carry a signed link to /api/ttc-manage/ that
-// opens a fresh portal session when clicked. The signature covers subscription, action and
-// expiry, so a cancel link cannot be turned into a manage link or used after it expires.
-
-const ACTIONS = ['cancel', 'manage'];
-const manageExpiry = (c) => c.ctpTrialEnd + c.manageGraceDays * 86400;
-
-function manageToken(subscriptionId, action, exp, secret) {
-  return hmac(secret, `ttc-manage:v2:${subscriptionId}:${action}:${exp}`);
-}
-
-function manageLink(origin, subscriptionId, action, exp, secret) {
-  if (!ACTIONS.includes(action)) throw new Error('bad action');
-  const q = new URLSearchParams({ s: subscriptionId, a: action, e: String(exp), t: manageToken(subscriptionId, action, exp, secret) });
-  return `${origin}/api/ttc-manage/?${q}`; // trailing slash: the site 308-redirects slashless paths
-}
-
-/** Returns { ok, subscriptionId, action } and never throws on odd input. */
-function checkManageLink(q, secret, now = Math.floor(Date.now() / 1000)) {
-  const s = q.s; const a = q.a; const e = q.e; const t = q.t;
-  if (!secret || secret.length < 32) return { ok: false, reason: 'misconfigured' };
-  if (typeof s !== 'string' || !/^sub_[A-Za-z0-9]{8,64}$/.test(s)) return { ok: false, reason: 'bad' };
-  if (!ACTIONS.includes(a) || typeof e !== 'string' || !/^\d{9,11}$/.test(e)) return { ok: false, reason: 'bad' };
-  if (!safeEqual(t, manageToken(s, a, Number(e), secret))) return { ok: false, reason: 'bad' };
-  if (now > Number(e)) return { ok: false, reason: 'expired' };
-  return { ok: true, subscriptionId: s, action: a };
-}
-
-async function portalConfiguration(stripe, c) {
-  const list = await stripe.listAll('/billing_portal/configurations', { active: 'true', is_default: 'false' }, { maxPages: 20, version: PORTAL_API_VERSION });
-  return list.find((x) => x.metadata && x.metadata.ttc_offer === c.offer) || null;
-}
-
-/**
- * Returns a portal URL, or null when there is nothing left to do (already cancelled).
- * Only TTC plans on TTC-only customers. If an instalment plan is running, "manage" goes straight
- * to switching the software plan, never the portal home where instalments could be cancelled.
- */
-/** e.g. "Wednesday 7 April 2027" in UK time. */
-function ukLongDate(ts) {
-  return new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(ts * 1000)).replace(',', '');
-}
-
-function cancelConfirmation(c, now) {
-  return now < c.ctpTrialEnd
-    ? `Your CostTracker Pro plan is cancelled. You will not be charged on ${ukLongDate(c.ctpTrialEnd)}.`
-    : 'Your CostTracker Pro plan is cancelled. It stays open until the end of the period you have paid for, then stops with no further charges.';
-}
-
-async function openPortal(stripe, subscriptionId, action, c = config(), now = Math.floor(Date.now() / 1000)) {
-  const sub = await stripe.get(`/subscriptions/${subscriptionId}`);
-  if (!(sub.metadata && sub.metadata.ttc_role === 'ctp_week13' && sub.metadata.ttc_cohort === c.cohort)) throw new Error('not a TTC software plan');
-  const cus = await stripe.get(`/customers/${sub.customer}`);
-  if (!isTtcCustomer(cus, c)) throw new Error('not a TTC customer');
-  const ended = sub.status === 'canceled' || sub.cancel_at_period_end;
-  if (ended && action === 'cancel') return null; // nothing left to cancel
-  const conf = await portalConfiguration(stripe, c);
-  if (!conf) throw new Error('portal configuration missing');
-  const base = { customer: cus.id, configuration: conf.id, return_url: `${c.siteOrigin}/trade-to-company/` };
-  if (action === 'cancel') {
-    return (await stripe.post('/billing_portal/sessions', { ...base, flow_data: {
-      type: 'subscription_cancel', subscription_cancel: { subscription: sub.id },
-      after_completion: { type: 'hosted_confirmation', hosted_confirmation: { custom_message: cancelConfirmation(c, now) } },
-    } })).url;
-  }
-  const all = await stripe.get('/subscriptions', { customer: cus.id, status: 'all', limit: 100 });
-  const instalmentsRunning = all.data.some((x) => x.metadata && x.metadata.ttc_role === 'course_instalments' && !['canceled', 'incomplete_expired'].includes(x.status));
-  if (instalmentsRunning) {
-    if (ended) return null; // a plan switch needs a live plan, and portal home would expose the instalments
-    return (await stripe.post('/billing_portal/sessions', { ...base, flow_data: {
-      type: 'subscription_update', subscription_update: { subscription: sub.id },
-      after_completion: { type: 'redirect', redirect: { return_url: `${c.siteOrigin}/trade-to-company/` } },
-    } })).url;
-  }
-  return (await stripe.post('/billing_portal/sessions', base)).url;
 }
 
 // ---------- webhook signature ----------
@@ -931,10 +700,9 @@ function verifySignature(payload, header, secret, toleranceSec = 300, now = Math
 module.exports = {
   DEFAULTS, MESSAGES, STRIPE_VERSION, config, keyAllowed, form, makeStripe, StripeError, safeEqual, ukIso,
   splitPence, instalmentPlan, instalmentLookupKey, schedulePhases, priceByLookup, cleanAttribution,
-  manageToken, manageLink, manageExpiry, checkManageLink, portalConfiguration, openPortal,
-  resolvePrices, placeState, rankOf, ttcSessions, isPaid, isTtcCustomer, expireQuietly,
+  instalmentLine, instalmentConsent, consentMetadata, textMetadata,
+  resolvePrices, placeState, ttcSessions, isPaid, isTtcCustomer, expireQuietly,
   ensureCustomer, findTtcCustomers, creditCode, workshopCredit, grantWorkshopCredit, revokeWorkshopCredit, grantCreditsFromWorkshopSales,
-  PORTAL_API_VERSION, ukLongDate, mapLimit, instalmentLine, consentMetadata, cancelConfirmation, paidWith, placedPlans,
-  verifyTurnstile, TURNSTILE_TEST_PASS, TURNSTILE_TEST_FAIL, holdToken, checkHoldToken, startCheckout, fulfil, verifySignature, normEmail, validEmail, requireManageSecret,
-  notificationPayload, notify, cancelSoftwareByEmail, onSoftwareSubscriptionEvent, onChargeRefunded,
+  verifyTurnstile, TURNSTILE_TEST_PASS, TURNSTILE_TEST_FAIL, holdToken, checkHoldToken, startCheckout,
+  fulfil, verifySignature, normEmail, validEmail, notificationPayload, notify, onChargeRefunded,
 };

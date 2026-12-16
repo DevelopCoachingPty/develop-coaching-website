@@ -61,31 +61,6 @@ async function ensurePrice(lookupKey, params) {
     existed: false,
   };
 
-  // CostTracker Pro prices: the configured ones (TTC_CTP_PRICE_ID / TTC_CTP_ANNUAL_PRICE_ID, checked,
-  let ctpProduct;
-  if (Boolean(c.ctpPriceId) !== Boolean(c.ctpAnnualPriceId)) throw new Error('set both TTC_CTP_PRICE_ID and TTC_CTP_ANNUAL_PRICE_ID, or neither');
-  if (c.ctpPriceId && c.ctpAnnualPriceId) {
-    const m = await stripe.get(`/prices/${c.ctpPriceId}`);
-    const a = await stripe.get(`/prices/${c.ctpAnnualPriceId}`);
-    const ok = m.unit_amount === 24700 && m.recurring && m.recurring.interval === 'month' && a.unit_amount === 247000
-      && a.recurring && a.recurring.interval === 'year' && m.product === a.product && m.currency === 'gbp' && a.currency === 'gbp'
-      && m.active !== false && a.active !== false;
-    if (!ok) throw new Error('configured CostTracker Pro prices are not active £247/month and £2,470/year on one product');
-    ctpProduct = m.product;
-    o.ctpPrice = { id: m.id, existed: true };
-    o.ctpAnnualPrice = { id: a.id, existed: true };
-  } else {
-    ctpProduct = 'ctp_test_standin';
-    o.ctpStandIn = await ensureProduct(ctpProduct, {
-      name: 'CostTracker Pro (test stand-in)', metadata: { app: 'ctp', test_standin: 'true' },
-    });
-    o.ctpPrice = await ensurePrice(c.ctpPriceLookupKey, {
-      product: ctpProduct, currency: 'gbp', unit_amount: 24700, recurring: { interval: 'month' }, nickname: 'CTP UK monthly (test)',
-    });
-    o.ctpAnnualPrice = await ensurePrice(c.ctpAnnualLookupKey, {
-      product: ctpProduct, currency: 'gbp', unit_amount: 247000, recurring: { interval: 'year' }, nickname: 'CTP UK annual (test)',
-    });
-  }
   if (!c.workshopPriceId) {
     o.workshopStandIn = await ensureProduct('ttc_live_workshop_test', {
       name: 'Trade to Company Live (test stand-in)', metadata: { test_standin: 'true' },
@@ -93,32 +68,6 @@ async function ensurePrice(lookupKey, params) {
     o.workshopPrice = await ensurePrice(c.workshopPriceLookupKey, {
       product: 'ttc_live_workshop_test', currency: 'gbp', unit_amount: 4500, nickname: 'Workshop ticket (test)',
     });
-  }
-
-  // Customer portal for the self-serve cancel link. Its own (non-default) configuration,
-  // so the shared account's default portal used by other products is untouched.
-  let portal = null;
-  try { portal = await ttc.portalConfiguration(stripe, c); } catch (e) { if (e.status !== 404) throw e; }
-  const features = {
-    subscription_cancel: { enabled: true, mode: 'at_period_end', proration_behavior: 'none', cancellation_reason: { enabled: true, options: ['too_expensive', 'unused', 'switched_service', 'other'] } },
-    payment_method_update: { enabled: true },
-    // Switch to annual (2 months free) from the manage link. continue_trial keeps the free weeks:
-    // without it Stripe ends the trial and bills £2,470 on the day they switch.
-    subscription_update: { enabled: true, default_allowed_updates: ['price'], proration_behavior: 'none', trial_update_behavior: 'continue_trial', products: [{ product: ctpProduct, prices: [o.ctpPrice.id, o.ctpAnnualPrice.id] }] },
-    invoice_history: { enabled: true },
-  };
-  if (portal) {
-    // Re-apply the features every run so an older configuration picks up fixes.
-    await stripe.post(`/billing_portal/configurations/${portal.id}`, { features }, undefined, { version: ttc.PORTAL_API_VERSION });
-    o.portal = { id: portal.id, existed: true, featuresReapplied: true };
-  } else {
-    o.portal = {
-      id: (await stripe.post('/billing_portal/configurations', {
-        business_profile: { headline: 'Develop Coaching: manage your CostTracker Pro plan' },
-        features, metadata: { ttc_offer: c.offer },
-      }, `ttc-setup-portal-${c.offer}`, { version: ttc.PORTAL_API_VERSION })).id,
-      existed: false,
-    };
   }
 
   return report;
