@@ -1,0 +1,76 @@
+'use strict';
+// POST /api/ttc-checkout/  { email, plan: 'full' | 'monthly', attemptId, softwareConsent: true,
+//                            holdToken?, turnstileToken?, attribution? }
+// -> { status: 'ok', url, holdToken } to redirect to Stripe Checkout, or { status, message }.
+// GET  /api/ttc-checkout/  -> { turnstileSiteKey, instalments } (public settings for the join form).
+// Drops into develop-coaching-website/www/api/ next to the old workshop checkout.
+const ttc = require('./_lib/ttc');
+
+// Rate limits without a database: in memory, per serverless instance, so best effort only (the site
+// has no Vercel KV). The durable limits live in Stripe (2 open checkouts per connection, create-then-
+// rank) and in Turnstile; a Vercel firewall rate-limit rule on /api/ttc-checkout/ is the outer wall.
+const LIMITS = {
+  ip: [[60, 6], [3600, 30]], // 6 a minute, 30 an hour per IP
+  email: [[600, 5], [3600, 10]], // 5 in 10 minutes, 10 an hour per email address
+};
+const hits = { ip: new Map(), email: new Map() };
+function limited(kind, id, now = Date.now()) {
+  if (!id) return false;
+  const map = hits[kind];
+  const list = (map.get(id) || []).filter((t) => now - t < 3600 * 1000);
+  list.push(now);
+  map.set(id, list);
+  if (map.size > 5000) map.delete(map.keys().next().value);
+  return LIMITS[kind].some(([sec, max]) => list.filter((t) => now - t < sec * 1000).length > max);
+}
+
+const clientIp = (req) => String(req.headers['x-real-ip'] || String(req.headers['x-forwarded-for'] || '').split(',')[0] || '').trim();
+const TOO_MANY = { status: 'busy', message: 'Too many attempts. Please wait a few minutes and try again.' };
+
+async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
+  const c = ttc.config();
+  if (req.method === 'GET') return res.status(200).json({ turnstileSiteKey: c.turnstileSiteKey, instalments: c.instalmentsEnabled });
+  if (req.method !== 'POST') { res.setHeader('Allow', 'GET, POST'); return res.status(405).json({ error: 'Method not allowed' }); }
+  const key = process.env.STRIPE_TTC_SECRET_KEY;
+  const testTurnstileWithLive = /^(sk|rk)_live_/.test(key || '') && [ttc.TURNSTILE_TEST_PASS, ttc.TURNSTILE_TEST_FAIL].includes(c.turnstileSecret);
+  if (!key || !ttc.keyAllowed(key, c) || !c.manageSecret || c.manageSecret.length < 32 || testTurnstileWithLive) {
+    // Without the link secret the per-connection hold limit and hold tokens are off, and paid orders could not be confirmed.
+    console.error('[ttc] checkout misconfigured: Stripe key missing, live key without TTC_LIVE_MODE=on, TTC_MANAGE_LINK_SECRET missing/short, or a Turnstile test secret with a live key');
+    return res.status(503).json({ status: 'unavailable', message: ttc.MESSAGES.unavailable(c) });
+  }
+  const host = String(req.headers.host || '').toLowerCase();
+  if (!c.allowedHosts.includes(host)) return res.status(400).json({ error: 'Invalid origin' });
+  const allowedOrigins = c.allowedHosts.map((h) => `${/^(localhost|127\.)/.test(h) ? 'http' : 'https'}://${h}`);
+  if (req.headers.origin && !allowedOrigins.includes(req.headers.origin)) return res.status(403).json({ error: 'Invalid origin' });
+  const ip = clientIp(req);
+  if (limited('ip', ip)) return res.status(429).json(TOO_MANY);
+  let body;
+  try {
+    const raw = typeof req.body === 'string' ? req.body : JSON.stringify(req.body || {});
+    if (raw.length > 4096) return res.status(413).json({ error: 'Request too large' });
+    body = JSON.parse(raw);
+  } catch { return res.status(400).json({ error: 'Invalid request' }); }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return res.status(400).json({ error: 'Invalid request' });
+  // Counted on every attempt, whatever the email's state, so the limit itself reveals nothing.
+  if (limited('email', ttc.normEmail(body.email))) return res.status(429).json(TOO_MANY);
+  // Turnstile is required whenever a secret is set (Cloudflare's test secrets work offline for local tests).
+  if (c.turnstileSecret && !(await ttc.verifyTurnstile(body.turnstileToken, ip, c.turnstileSecret, globalThis.fetch, c.allowedHosts))) {
+    return res.status(400).json({ status: 'invalid', message: 'Please complete the quick check and try again.' });
+  }
+  try {
+    const result = await ttc.startCheckout(ttc.makeStripe({ key }), {
+      email: body.email, plan: body.plan, attemptId: body.attemptId, softwareConsent: body.softwareConsent === true,
+      holdToken: body.holdToken, ip, attribution: body.attribution,
+    }, c);
+    if (result.status === 'ok') return res.status(200).json({ status: 'ok', url: result.url, holdToken: result.holdToken });
+    return res.status(result.status === 'invalid' ? 400 : 200).json({ status: result.status, message: result.message });
+  } catch (e) {
+    console.error('[ttc] checkout failed', e.status || '', e.code || e.type || '', e.status ? '' : String(e.message || '').slice(0, 120));
+    return res.status(502).json({ status: 'unavailable', message: ttc.MESSAGES.unavailable(c) });
+  }
+}
+
+module.exports = handler;
+module.exports._limited = limited; // tests
+module.exports._reset = () => { hits.ip.clear(); hits.email.clear(); }; // tests

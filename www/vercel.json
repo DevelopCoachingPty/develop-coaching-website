@@ -7240,6 +7240,23 @@
      "value": "geolocation=(), microphone=(), payment=()"
     }
    ]
+  },
+  {
+   "source": "/api/ttc-manage/(.*)",
+   "headers": [
+    {
+     "key": "Referrer-Policy",
+     "value": "no-referrer"
+    },
+    {
+     "key": "Cache-Control",
+     "value": "no-store"
+    },
+    {
+     "key": "X-Robots-Tag",
+     "value": "noindex"
+    }
+   ]
   }
  ]
 }
