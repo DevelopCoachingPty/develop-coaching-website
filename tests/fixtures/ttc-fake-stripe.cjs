@@ -308,8 +308,13 @@ function createFake({ start = 1_799_000_000 } = {}) { // 3 Jan 2027, before the 
     const sub = db.subscriptions[subId];
     const inv = { id: id('in'), object: 'invoice', created: tick(), subscription: subId, customer: sub.customer, status: 'open', amount_due: amount, amount_paid: 0, attempt_count: 1, hosted_invoice_url: `https://invoice.stripe.com/i/test_${seq}`, next_payment_attempt: clock + 3 * 86400 };
     db.invoices[inv.id] = inv;
+    sub.status = 'past_due'; // the account setting: a failed renewal leaves the plan past due
     return inv;
   }
+  /** Stripe's last retry failed: no automatic attempt left; the plan stays past due (not cancelled). */
+  function retriesExhausted(invId) { const inv = db.invoices[invId]; inv.attempt_count = 4; inv.next_payment_attempt = null; return inv; }
+  /** The buyer pays an open invoice through the pay link. */
+  function payOpen(invId) { const inv = db.invoices[invId]; inv.status = 'paid'; inv.amount_paid = inv.amount_due; inv.next_payment_attempt = null; db.subscriptions[inv.subscription].status = 'active'; return inv; }
   /** Full refund of a charge (Dashboard or API). */
   function refund(chargeId, amount) {
     const ch = db.charges[chargeId];
@@ -321,7 +326,7 @@ function createFake({ start = 1_799_000_000 } = {}) { // 3 Jan 2027, before the 
   function endSubscription(subId) { db.subscriptions[subId].status = 'canceled'; }
   /** Stripe forgets idempotency keys after 24 hours. */
   function clearIdempotency() { for (const k of Object.keys(idem)) delete idem[k]; }
-  return { fetch, db, calls, hooks, notifications, endSubscription, clearIdempotency, payInvoice, failInvoice, refund, complete, advance: (sec) => { clock += sec; }, now: () => clock, parseForm };
+  return { fetch, db, calls, hooks, notifications, endSubscription, clearIdempotency, payInvoice, failInvoice, retriesExhausted, payOpen, refund, complete, advance: (sec) => { clock += sec; }, now: () => clock, parseForm };
 }
 
 module.exports = { createFake, parseForm };

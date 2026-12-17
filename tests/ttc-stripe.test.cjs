@@ -850,7 +850,7 @@ test('OPUS-6 the daily check attaches a missing 3-payment limit and alerts ops; 
       }
       const ok = fakeRes(); await cron({ method: 'GET', headers: { host: PREVIEW, authorization: `Bearer ${cronSecret}` } }, ok);
       assert.equal(ok.code, 200);
-      assert.deepEqual(Object.keys(ok.body).sort(), ['checked', 'errors', 'unscheduledFixed'], 'counts only, no buyer details');
+      assert.deepEqual(Object.keys(ok.body).sort(), ['checked', 'errors', 'pastDue', 'unscheduledFixed'], 'counts only, no buyer details');
     });
   } finally { globalThis.fetch = realFetch; }
 });
@@ -1002,4 +1002,87 @@ test('N6 a partial refund of an instalment changes nothing but tells ops; a full
 
 test('N3/N5 final terms version (go-live list is in the PR body)', () => {
   assert.equal(ttc.config({}).termsVersion, '2026-12-17', 'final terms version, no draft marker');
+});
+
+// ---------- PASTDUE: the shared account leaves a plan PAST DUE after the last retry (not cancelled) ----------
+
+async function pastDuePlan(email) {
+  const w = await world();
+  const r = await w.buy(email, { plan: 'monthly' });
+  w.fake.complete(r.sessionId);
+  await w.fulfil(r.sessionId);
+  const sid = w.fake.db.sessions[r.sessionId].subscription;
+  const inv = w.fake.failInvoice(sid); // payment 2 declines (checkout already paid payment 1)
+  return { ...w, sid, inv };
+}
+
+test('PASTDUE-1 first failure: one alert and one buyer email; last retry failed: one more ops alert; the plan is never stopped automatically', async () => {
+  const { fake, stripe, c, sent, notifier, sid, inv } = await pastDuePlan('pastdue@example.com');
+  sent.length = 0;
+  assert.equal(await ttc.onInvoicePaymentFailed(stripe, { id: inv.id }, c, { notifier }), 'payment_failed_notified');
+  for (let i = 2; i <= 3; i++) { inv.attempt_count = i; inv.next_payment_attempt += 5 * 86400; assert.equal(await ttc.onInvoicePaymentFailed(stripe, { id: inv.id }, c, { notifier }), 'already_notified'); }
+  fake.retriesExhausted(inv.id);
+  assert.equal(await ttc.onInvoicePaymentFailed(stripe, { id: inv.id }, c, { notifier }), 'no_more_retries_notified');
+  assert.equal(await ttc.onInvoicePaymentFailed(stripe, { id: inv.id }, c, { notifier }), 'already_notified', 'redelivery of the last failure');
+  assert.deepEqual(sent.map((n) => [n.event, n.reason]), [['needs_attention', 'instalment_payment_failed'], ['instalment_payment_failed', ''], ['needs_attention', 'instalment_no_more_retries']]);
+  const last = sent[2];
+  assert.equal(last.paid_instalments, '1');
+  assert.equal(last.email, 'pastdue@example.com');
+  assert.equal(last.idempotency_key, `needs_attention:${inv.id}:instalment_no_more_retries`);
+  const sub = fake.db.subscriptions[sid];
+  assert.equal(sub.status, 'past_due', 'left past due, as the account settings do');
+  assert.ok(!sub.metadata.ttc_stopped, 'not stopped by us');
+  const sched = fake.db.schedules[sub.schedule];
+  assert.equal(sched.status, 'active', 'payment 3 is still due');
+});
+
+test('PASTDUE-2 Smart Retries off or a 3DS card (no retry at all): both alerts on the first failure, once', async () => {
+  const { fake, stripe, c, sent, notifier, inv } = await pastDuePlan('noretry@example.com');
+  fake.retriesExhausted(inv.id);
+  sent.length = 0;
+  assert.equal(await ttc.onInvoicePaymentFailed(stripe, { id: inv.id }, c, { notifier }), 'no_more_retries_notified');
+  assert.equal(await ttc.onInvoicePaymentFailed(stripe, { id: inv.id }, c, { notifier }), 'already_notified');
+  assert.deepEqual(sent.map((n) => n.reason || n.event), ['instalment_payment_failed', 'instalment_payment_failed', 'instalment_no_more_retries']);
+});
+
+test('PASTDUE-3 webhook missed: the daily check sends the buyer email and the last-retry alert once, then stays quiet', async () => {
+  const { fake, stripe, c, sent, notifier, inv } = await pastDuePlan('missed@example.com');
+  sent.length = 0;
+  let r = await ttc.dailyCheck(stripe, c, { notifier });
+  assert.equal(r.pastDue.length, 1);
+  assert.deepEqual(sent.map((n) => n.reason || n.event), ['instalment_payment_failed', 'instalment_payment_failed'], 'day 1: the missed first-failure messages');
+  sent.length = 0;
+  await ttc.dailyCheck(stripe, c, { notifier });
+  assert.deepEqual(sent, [], 'day 2: quiet while Stripe retries');
+  fake.retriesExhausted(inv.id);
+  await ttc.dailyCheck(stripe, c, { notifier });
+  await ttc.dailyCheck(stripe, c, { notifier });
+  assert.deepEqual(sent.map((n) => n.reason), ['instalment_no_more_retries'], 'one last-retry alert over two mornings');
+});
+
+test('PASTDUE-4 the buyer pays late through the link: no more messages and the plan carries on', async () => {
+  const { fake, stripe, c, sent, notifier, sid, inv } = await pastDuePlan('late@example.com');
+  await ttc.onInvoicePaymentFailed(stripe, { id: inv.id }, c, { notifier });
+  fake.payOpen(inv.id);
+  fake.retriesExhausted(inv.id);
+  sent.length = 0;
+  assert.equal(await ttc.onInvoicePaymentFailed(stripe, { id: inv.id }, c, { notifier }), 'not_owed', 'a late event for a paid invoice says nothing');
+  const r = await ttc.dailyCheck(stripe, c, { notifier });
+  assert.deepEqual(r.pastDue, []);
+  assert.deepEqual(sent, []);
+  assert.equal(fake.db.subscriptions[sid].status, 'active');
+});
+
+test('PASTDUE-5 a held pay-in-full duplicate run twice through the daily check: one alert in total and it stays held', async () => {
+  const { fake, stripe, c, buy, purchase, sent, notifier, fulfil } = await world();
+  const first = await purchase('heldfull@example.com');
+  const again = await buy('heldfull@example.com');
+  fake.complete(again.sessionId);
+  sent.length = 0;
+  await ttc.dailyCheck(stripe, c, { notifier });
+  await ttc.dailyCheck(stripe, c, { notifier });
+  assert.deepEqual(sent.filter((n) => n.reason !== 'daily_check').map((n) => n.reason), ['duplicate_booking'], 'one alert over two runs');
+  assert.equal((await fulfil(again.sessionId)).outcome, 'duplicate_held', 'still held');
+  assert.equal(fake.db.customers[first.session.customer].metadata.ttc_placed_session, first.session.id, 'the first booking stays');
+  assert.equal(fake.db.payment_intents[fake.db.sessions[again.sessionId].payment_intent].metadata.ttc_alerted, 'duplicate_booking');
 });

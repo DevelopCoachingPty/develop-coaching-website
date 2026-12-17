@@ -825,26 +825,44 @@ async function onChargeRefunded(stripe, chargeSnap, c, workshopPriceId, opts = {
 }
 
 /**
- * Webhook invoice.payment_failed on a TTC 3-payment plan: ops is told, and the buyer gets an email
- * (event instalment_payment_failed) with Stripe's page to pay with another card. One of each per
- * failed invoice (the idempotency key is the invoice), however many times Stripe retries.
+ * Webhook invoice.payment_failed on a TTC 3-payment plan (and the daily check, as a backstop). The
+ * shared account's settings retry a failed card up to 4 times in about 3 weeks and then leave the
+ * plan PAST DUE: it is not cancelled, the unpaid invoice stays open and the remaining payments still
+ * fall due. So there are two moments, each told once per invoice however often Stripe retries or
+ * redelivers the event (the invoice is stamped after each send; a failed send is not stamped):
+ * 1. the first failure: ops alert plus one buyer email with Stripe's page to pay with another card;
+ * 2. no automatic retry left (next_payment_attempt is empty): a second ops alert, so a person
+ *    contacts the buyer and decides whether to pause access or stop the plan. Nothing is stopped
+ *    automatically: a buyer who pays late through the link keeps the plan.
  */
 async function onInvoicePaymentFailed(stripe, invoiceSnap, c, opts = {}) {
   if (!invoiceSnap || !invoiceSnap.id) return 'ignored';
   const inv = await stripe.get(`/invoices/${invoiceSnap.id}`);
   const sub = inv.subscription ? await stripe.getOrNull(`/subscriptions/${subId(inv.subscription)}`) : null;
   if (!isTtcInstalments(sub, c)) return 'ignored';
-  // Once per failed invoice, however many times Stripe retries it or redelivers the event: the
-  // invoice is stamped after the emails go out (a failed send is not stamped, so it is retried).
-  if (inv.metadata && inv.metadata.ttc_fail_notified) return 'already_notified';
+  if (inv.status !== 'open') return 'not_owed'; // paid (late, through the link) or voided since
+  const meta = inv.metadata || {};
+  const noMoreRetries = !inv.next_payment_attempt;
+  const firstDone = Boolean(meta.ttc_fail_notified);
+  const finalDone = Boolean(meta.ttc_final_notified);
+  if (firstDone && (!noMoreRetries || finalDone)) return 'already_notified';
   const buyer = await buyerOf(stripe, sub);
   const x = {
     keyId: inv.id, email: buyer.email || inv.customer_email || '', businessName: buyer.businessName,
     amountDuePence: inv.amount_due, payLink: inv.hosted_invoice_url || '', nextRetry: inv.next_payment_attempt || null, plan: 'monthly',
   };
-  await notify(notificationPayload('needs_attention', c, { ...x, reason: 'instalment_payment_failed' }), c, opts);
-  await notify(notificationPayload('instalment_payment_failed', c, x), c, opts);
-  if (!opts.dryRun) await stripe.post(`/invoices/${inv.id}`, { metadata: { ttc_fail_notified: String(Math.floor(Date.now() / 1000)) } });
+  const stamp = async (field) => { if (!opts.dryRun) await stripe.post(`/invoices/${inv.id}`, { metadata: { [field]: String(Math.floor(Date.now() / 1000)) } }); };
+  if (!firstDone) {
+    await notify(notificationPayload('needs_attention', c, { ...x, reason: 'instalment_payment_failed' }), c, opts);
+    await notify(notificationPayload('instalment_payment_failed', c, x), c, opts);
+    await stamp('ttc_fail_notified');
+  }
+  if (noMoreRetries && !finalDone) {
+    const paid = (await stripe.listAll('/invoices', { subscription: sub.id, status: 'paid' }, { maxPages: 2 })).length;
+    await notify(notificationPayload('needs_attention', c, { ...x, reason: 'instalment_no_more_retries', paidCount: paid }), c, opts);
+    await stamp('ttc_final_notified');
+    return 'no_more_retries_notified';
+  }
   return 'payment_failed_notified';
 }
 
@@ -874,6 +892,7 @@ async function onInstalmentsEnded(stripe, subSnap, c, opts = {}) {
 async function dailyCheck(stripe, c, opts = {}) {
   const paid = (await ttcSessions(stripe, c)).filter(isPaid);
   const unscheduled = [];
+  const pastDue = [];
   const errors = [];
   for (const s of paid) {
     try {
@@ -882,6 +901,14 @@ async function dailyCheck(stripe, c, opts = {}) {
         const live = !['canceled', 'incomplete_expired'].includes(sub.status);
         const sched = live && sub.schedule ? await stripe.get(`/subscription_schedules/${subId(sub.schedule)}`) : null;
         if (live && !(sched && sched.metadata && sched.metadata.ttc_role === 'course_instalments')) unscheduled.push(s.id);
+        // Past due (a failed payment): make sure the buyer email and the "no more retries" alert went
+        // out even if the webhook missed them. Each is sent once per invoice, so this is quiet daily.
+        if (sub.status === 'past_due' && isTtcInstalments(sub, c)) {
+          pastDue.push(s.id);
+          for (const inv of await stripe.listAll('/invoices', { subscription: sub.id, status: 'open' }, { maxPages: 2 })) {
+            if (inv.attempt_count > 0) await onInvoicePaymentFailed(stripe, inv, c, opts);
+          }
+        }
       }
       await fulfil(stripe, s.id, c, opts);
     } catch (e) {
@@ -894,7 +921,7 @@ async function dailyCheck(stripe, c, opts = {}) {
       await notify(notificationPayload('needs_attention', c, { keyId: day, reason: 'daily_check', email: '', paidCount: unscheduled.length, details: JSON.stringify({ unscheduled, errors }).slice(0, 1500) }), c, opts);
     } catch (e) { errors.push({ sessionId: '', error: `alert not sent: ${String(e.message).slice(0, 80)}` }); }
   }
-  return { checked: paid.length, unscheduledFixed: unscheduled, errors };
+  return { checked: paid.length, unscheduledFixed: unscheduled, pastDue, errors };
 }
 
 // ---------- webhook signature ----------

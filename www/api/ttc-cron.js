@@ -20,7 +20,7 @@ module.exports = async function handler(req, res) {
   try {
     const r = await ttc.dailyCheck(ttc.makeStripe({ key }), c);
     if (r.unscheduledFixed.length || r.errors.length) console.error('[ttc] daily check found problems', r.unscheduledFixed.length, r.errors.length);
-    return res.status(200).json({ checked: r.checked, unscheduledFixed: r.unscheduledFixed.length, errors: r.errors.length });
+    return res.status(200).json({ checked: r.checked, unscheduledFixed: r.unscheduledFixed.length, pastDue: r.pastDue.length, errors: r.errors.length });
   } catch (e) {
     console.error('[ttc] daily check failed', e.status || '', e.code || '');
     return res.status(500).end();
