@@ -1,0 +1,134 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Develop Coaching//Trade to Company//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Trade to Company
+X-WR-TIMEZONE:Europe/London
+BEGIN:VTIMEZONE
+TZID:Europe/London
+X-LIC-LOCATION:Europe/London
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0000
+TZOFFSETTO:+0100
+TZNAME:BST
+DTSTART:19700329T010000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0000
+TZNAME:GMT
+DTSTART:19701025T020000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:trade-to-company-2027-week-01@develop-coaching.com
+DTSTAMP:20261217T000000Z
+DTSTART;TZID=Europe/London:20270113T193000
+DTEND;TZID=Europe/London:20270113T210000
+SUMMARY:Trade to Company: Week 1
+LOCATION:Your Zoom link is in your welcome email
+DESCRIPTION:Trade to Company live session with Greg Wilkes. Your Zoom link is in your welcome email.
+END:VEVENT
+BEGIN:VEVENT
+UID:trade-to-company-2027-week-02@develop-coaching.com
+DTSTAMP:20261217T000000Z
+DTSTART;TZID=Europe/London:20270120T193000
+DTEND;TZID=Europe/London:20270120T210000
+SUMMARY:Trade to Company: Week 2
+LOCATION:Your Zoom link is in your welcome email
+DESCRIPTION:Trade to Company live session with Greg Wilkes. Your Zoom link is in your welcome email.
+END:VEVENT
+BEGIN:VEVENT
+UID:trade-to-company-2027-week-03@develop-coaching.com
+DTSTAMP:20261217T000000Z
+DTSTART;TZID=Europe/London:20270127T193000
+DTEND;TZID=Europe/London:20270127T210000
+SUMMARY:Trade to Company: Week 3
+LOCATION:Your Zoom link is in your welcome email
+DESCRIPTION:Trade to Company live session with Greg Wilkes. Your Zoom link is in your welcome email.
+END:VEVENT
+BEGIN:VEVENT
+UID:trade-to-company-2027-week-04@develop-coaching.com
+DTSTAMP:20261217T000000Z
+DTSTART;TZID=Europe/London:20270203T193000
+DTEND;TZID=Europe/London:20270203T210000
+SUMMARY:Trade to Company: Week 4
+LOCATION:Your Zoom link is in your welcome email
+DESCRIPTION:Trade to Company live session with Greg Wilkes. Your Zoom link is in your welcome email.
+END:VEVENT
+BEGIN:VEVENT
+UID:trade-to-company-2027-week-05@develop-coaching.com
+DTSTAMP:20261217T000000Z
+DTSTART;TZID=Europe/London:20270210T193000
+DTEND;TZID=Europe/London:20270210T210000
+SUMMARY:Trade to Company: Week 5
+LOCATION:Your Zoom link is in your welcome email
+DESCRIPTION:Trade to Company live session with Greg Wilkes. Your Zoom link is in your welcome email.
+END:VEVENT
+BEGIN:VEVENT
+UID:trade-to-company-2027-week-06@develop-coaching.com
+DTSTAMP:20261217T000000Z
+DTSTART;TZID=Europe/London:20270217T193000
+DTEND;TZID=Europe/London:20270217T210000
+SUMMARY:Trade to Company: Week 6
+LOCATION:Your Zoom link is in your welcome email
+DESCRIPTION:Trade to Company live session with Greg Wilkes. Your Zoom link is in your welcome email.
+END:VEVENT
+BEGIN:VEVENT
+UID:trade-to-company-2027-week-07@develop-coaching.com
+DTSTAMP:20261217T000000Z
+DTSTART;TZID=Europe/London:20270224T193000
+DTEND;TZID=Europe/London:20270224T210000
+SUMMARY:Trade to Company: Week 7
+LOCATION:Your Zoom link is in your welcome email
+DESCRIPTION:Trade to Company live session with Greg Wilkes. Your Zoom link is in your welcome email.
+END:VEVENT
+BEGIN:VEVENT
+UID:trade-to-company-2027-week-08@develop-coaching.com
+DTSTAMP:20261217T000000Z
+DTSTART;TZID=Europe/London:20270303T193000
+DTEND;TZID=Europe/London:20270303T210000
+SUMMARY:Trade to Company: Week 8
+LOCATION:Your Zoom link is in your welcome email
+DESCRIPTION:Trade to Company live session with Greg Wilkes. Your Zoom link is in your welcome email.
+END:VEVENT
+BEGIN:VEVENT
+UID:trade-to-company-2027-week-09@develop-coaching.com
+DTSTAMP:20261217T000000Z
+DTSTART;TZID=Europe/London:20270310T193000
+DTEND;TZID=Europe/London:20270310T210000
+SUMMARY:Trade to Company: Week 9
+LOCATION:Your Zoom link is in your welcome email
+DESCRIPTION:Trade to Company live session with Greg Wilkes. Your Zoom link is in your welcome email.
+END:VEVENT
+BEGIN:VEVENT
+UID:trade-to-company-2027-week-10@develop-coaching.com
+DTSTAMP:20261217T000000Z
+DTSTART;TZID=Europe/London:20270317T193000
+DTEND;TZID=Europe/London:20270317T210000
+SUMMARY:Trade to Company: Week 10
+LOCATION:Your Zoom link is in your welcome email
+DESCRIPTION:Trade to Company live session with Greg Wilkes. Your Zoom link is in your welcome email.
+END:VEVENT
+BEGIN:VEVENT
+UID:trade-to-company-2027-week-11@develop-coaching.com
+DTSTAMP:20261217T000000Z
+DTSTART;TZID=Europe/London:20270324T193000
+DTEND;TZID=Europe/London:20270324T210000
+SUMMARY:Trade to Company: Week 11
+LOCATION:Your Zoom link is in your welcome email
+DESCRIPTION:Trade to Company live session with Greg Wilkes. Your Zoom link is in your welcome email.
+END:VEVENT
+BEGIN:VEVENT
+UID:trade-to-company-2027-week-12@develop-coaching.com
+DTSTAMP:20261217T000000Z
+DTSTART;TZID=Europe/London:20270331T193000
+DTEND;TZID=Europe/London:20270331T210000
+SUMMARY:Trade to Company: Week 12
+LOCATION:Your Zoom link is in your welcome email
+DESCRIPTION:Trade to Company live session with Greg Wilkes. Your Zoom link is in your welcome email.
+END:VEVENT
+END:VCALENDAR

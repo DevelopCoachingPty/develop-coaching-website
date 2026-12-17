@@ -1,0 +1,3565 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<script src="/dc-consent.js" data-dc-consent></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- TRADE TO COMPANY COURSE PAGE (v8 design, signed off 17 Dec). Not for search: noindex,nofollow, kept
+       out of the sitemap, search index and navigation. The join form posts to /api/ttc-checkout/; its
+       settings are at the top of the join script near the bottom of this file. -->
+  <meta name="robots" content="noindex,nofollow">
+  <title>Trade to Company | 12 live online weeks with Greg Wilkes | Develop Coaching</title>
+  <meta name="description" content="For UK builders and trades with turnover under £750k. Get off the tools and grow your building company. 12 live online Wednesdays with Greg Wilkes.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Source+Sans+Pro:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --gold: #fdce36;
+      --gold-hover: #f2be1a;
+      --gold-tint: #fff8df;
+      --gold-border: #e6be3a;
+      --orange: #fbaa35;
+      --blue: #0069b1;
+      --blue-dark: #004c82;
+      --blue-tint: #edf5fb;
+      --charcoal: #242325;
+      --charcoal-warm: #2b2a2c;
+      --charcoal-deep: #1c1b1d;
+      --charcoal-soft: #302f32;
+      --ink: #414042;
+      --ink-strong: #1c1b1d;
+      --muted: #58575b;
+      --concrete: #f5f5f5;
+      --paper: #ffffff;
+      --line: #e2e1de;
+      --line-dark: rgba(255, 255, 255, 0.14);
+      --green: #16794c;
+      --green-bg: #eef8f2;
+      --red: #b42318;
+      --red-bg: #fef3f2;
+      --ico-fill: rgba(253, 206, 54, 0.36);
+
+      --font-display: 'Archivo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+      --font-body: 'Source Sans Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+
+      --container: 1180px;
+      --radius-sm: 6px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-body);
+      font-size: 17px;
+      line-height: 1.58;
+      color: var(--ink);
+      background: var(--paper);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+    }
+
+    img { max-width: 100%; height: auto; display: block; }
+    a { color: var(--blue); text-underline-offset: 3px; }
+    a:hover { color: var(--blue-dark); }
+
+    :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+    .on-dark :focus-visible { outline-color: var(--gold); }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--gold);
+      color: var(--ink-strong);
+      font-weight: 700;
+      padding: 12px 18px;
+      z-index: 2000;
+      text-decoration: none;
+    }
+    .skip-link:focus { left: 12px; top: 12px; }
+
+    .container {
+      max-width: var(--container);
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: var(--font-display);
+      color: var(--ink-strong);
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+    }
+
+    .section {
+      padding: 68px 0;
+      scroll-margin-top: 74px;
+    }
+    .section-concrete { background: var(--concrete); }
+    .section-dark { background: var(--charcoal); color: #e8e7ea; }
+    .section-dark h2, .section-dark h3, .section-dark h4 { color: var(--paper); }
+
+    .blueprint-grid {
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.024) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.024) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    /* Buttons & Stacked Secondary Call Links */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 52px;
+      padding: 13px 30px;
+      background: var(--gold);
+      color: var(--ink-strong);
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.04rem;
+      letter-spacing: -0.01em;
+      text-decoration: none;
+      border: 2px solid var(--gold);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn-primary:hover {
+      background: var(--gold-hover);
+      border-color: var(--gold-hover);
+      color: var(--ink-strong);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 22px rgba(253, 206, 54, 0.32);
+    }
+
+    .btn-compact {
+      min-height: 44px;
+      padding: 9px 18px;
+      font-size: 0.92rem;
+    }
+
+    .cta-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+    }
+    .cta-stack-center { align-items: center; }
+
+    .call-sub-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 6px 2px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.94rem;
+      color: var(--blue-dark);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+    .call-sub-link:hover { color: var(--blue); }
+    .on-dark .call-sub-link { color: #eae9ee; }
+    .on-dark .call-sub-link:hover { color: var(--gold); }
+
+    .call-sub-line {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 44px;
+      padding: 4px 0;
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+    .call-sub-line a {
+      font-family: var(--font-display);
+      font-weight: 700;
+      color: var(--blue-dark);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+    .on-dark .call-sub-line { color: #dcebf7; }
+    .on-dark .call-sub-line a { color: var(--paper); }
+    .on-dark .call-sub-line a:hover { color: var(--gold); }
+
+    .header-call-link {
+      color: var(--ink);
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.89rem;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      padding: 10px 8px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+    }
+    .header-call-link:hover { color: var(--blue); }
+
+    /* Header Masthead */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 66px;
+      padding: 8px 0;
+    }
+    .brand-link { display: inline-flex; align-items: center; flex-shrink: 0; }
+    .brand-logo { height: 38px; width: auto; }
+    .header-nav { display: flex; align-items: center; gap: 20px; }
+    .header-nav a {
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.94rem;
+      padding: 8px 2px;
+    }
+    .header-nav a:hover { color: var(--blue); }
+    .header-actions { display: flex; align-items: center; gap: 12px; }
+    .header-join-btn.is-hidden-for-form {
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .mobile-sticky-bar { display: none; }
+
+    /* 1. HERO */
+    .hero {
+      background-color: var(--charcoal-warm);
+      background-image:
+        radial-gradient(circle at 80% 24%, rgba(253, 206, 54, 0.13), transparent 44%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+        linear-gradient(155deg, #2b2a2c 0%, #1c1b1d 100%);
+      background-size: auto, 40px 40px, 40px 40px, auto;
+      color: var(--paper);
+      padding: 40px 0 44px;
+      border-bottom: 4px solid var(--gold);
+    }
+    .hero-top-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.72fr);
+      gap: 42px;
+      align-items: center;
+    }
+    .qualifier-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      background: var(--gold);
+      color: var(--ink-strong);
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 0.94rem;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 14px;
+      line-height: 1.28;
+    }
+    .qualifier-pill svg { width: 20px; height: 20px; flex-shrink: 0; --ico-fill: rgba(34, 33, 35, 0.15); }
+    .programme-name {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.12rem;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+    .hero h1 {
+      color: var(--paper);
+      font-size: clamp(2.15rem, 4vw, 3.2rem);
+      font-weight: 900;
+      line-height: 1.07;
+      margin-bottom: 14px;
+      text-wrap: balance;
+    }
+    .hero-subline {
+      font-size: 1.15rem;
+      line-height: 1.52;
+      color: #e8e7ec;
+      max-width: 58ch;
+      margin-bottom: 20px;
+    }
+    .hero-scale-link {
+      margin-top: 4px;
+      font-size: 0.93rem;
+      color: #cfced4;
+    }
+    .hero-scale-link a { color: var(--gold); font-weight: 700; text-decoration: underline; }
+    .hero-scale-link a:hover { color: #ffe380; }
+
+    /* Hero real event photo portrait card */
+    .hero-portrait-wrap { position: relative; padding: 12px 0 0 12px; }
+    .hero-portrait-wrap::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 72px;
+      height: 72px;
+      border-top: 6px solid var(--gold);
+      border-left: 6px solid var(--gold);
+      pointer-events: none;
+    }
+    .hero-portrait-card {
+      background: var(--charcoal-soft);
+      border: 1px solid var(--line-dark);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: 0 22px 46px rgba(0, 0, 0, 0.42);
+    }
+    .hero-photo-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 10 / 9;
+      background: #1b1a1c;
+      overflow: hidden;
+    }
+    .hero-photo-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 52% 16%;
+      display: block;
+    }
+    .hero-portrait-caption {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 7px;
+      padding: 12px 15px;
+      background: #171618;
+      border-top: 2px solid var(--gold);
+      font-size: 0.88rem;
+      line-height: 1.38;
+      color: #d6d5db;
+    }
+    .hero-portrait-caption strong {
+      color: var(--paper);
+      font-family: var(--font-display);
+      font-weight: 800;
+      display: block;
+      font-size: 0.97rem;
+    }
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--gold);
+      white-space: nowrap;
+      padding: 4px 10px;
+      border: 1px solid rgba(253, 206, 54, 0.42);
+      border-radius: 999px;
+      background: rgba(253, 206, 54, 0.08);
+    }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); }
+
+    /* 4-tile Hero Start Row */
+    .hero-facts {
+      margin-top: 26px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--line-dark);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+    .fact-tile {
+      padding: 13px 15px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      border-right: 1px solid var(--line-dark);
+    }
+    .fact-tile:last-child { border-right: none; }
+    .fact-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: rgba(253, 206, 54, 0.14);
+      border: 1px solid rgba(253, 206, 54, 0.35);
+      color: var(--gold);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .fact-icon svg { width: 19px; height: 19px; --ico-fill: rgba(253, 206, 54, 0.25); }
+    .fact-label {
+      display: block;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 0.85rem;
+      color: var(--gold);
+      margin-bottom: 2px;
+    }
+    .fact-val { display: block; font-size: 0.9rem; line-height: 1.36; color: #f0eff3; }
+
+    /* Section Headers */
+    .sec-head { max-width: 760px; margin-bottom: 30px; }
+    .sec-head-center { margin-left: auto; margin-right: auto; text-align: center; }
+    .sec-head h2 {
+      font-size: clamp(1.75rem, 3vw, 2.4rem);
+      font-weight: 900;
+      margin-bottom: 10px;
+      text-wrap: balance;
+    }
+    .sec-lead { font-size: 1.09rem; line-height: 1.55; color: var(--muted); max-width: 64ch; }
+    .sec-head-center .sec-lead { margin-left: auto; margin-right: auto; }
+    .section-dark .sec-lead { color: #d4d3d9; }
+
+    /* 2. THE PROBLEM (Editorial split with real builders workshop photo under heading) */
+    .problem-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+      gap: 48px;
+      align-items: start;
+    }
+    .problem-anchor { position: sticky; top: 94px; }
+    .problem-anchor h2 {
+      font-size: clamp(1.8rem, 2.9vw, 2.4rem);
+      font-weight: 900;
+      line-height: 1.1;
+      text-wrap: balance;
+      margin-bottom: 22px;
+    }
+    .problem-photo-card {
+      background: var(--concrete);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: 0 12px 28px rgba(28, 27, 29, 0.08);
+    }
+    .problem-photo-card img {
+      width: 100%;
+      aspect-ratio: 3 / 2;
+      object-fit: cover;
+      object-position: center 22%;
+    }
+    .problem-photo-card figcaption {
+      padding: 10px 14px;
+      font-size: 0.87rem;
+      line-height: 1.4;
+      color: var(--muted);
+      border-top: 2px solid var(--gold);
+      background: var(--paper);
+    }
+    .try-square-rule {
+      width: 62px;
+      height: 6px;
+      background: var(--gold);
+      margin-bottom: 24px;
+      position: relative;
+    }
+    .try-square-rule::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 6px;
+      width: 6px;
+      height: 15px;
+      background: var(--charcoal);
+    }
+    .problem-story { max-width: 62ch; }
+    .problem-story p { font-size: 1.08rem; line-height: 1.65; color: var(--ink); margin-bottom: 16px; }
+    .problem-story p:first-child { font-size: 1.17rem; font-weight: 600; color: var(--ink-strong); }
+    .problem-story p:last-child {
+      margin-bottom: 0;
+      padding: 18px 20px;
+      background: var(--gold-tint);
+      border-left: 4px solid var(--gold);
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      color: var(--ink-strong);
+      font-weight: 600;
+    }
+
+    /* 3. THE 12 WEEKS (Desktop: all 5 stages open; Phone: tap-to-open with v10 teasers) */
+    .weeks-controls {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: nowrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .weeks-hint { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+    .btn-expand-all {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 8px 14px;
+      background: var(--paper);
+      color: var(--ink-strong);
+      border: 1.5px solid var(--charcoal);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 0.84rem;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .btn-expand-all:hover { background: var(--charcoal); color: var(--paper); }
+
+    .stages-stack { display: flex; flex-direction: column; gap: 18px; }
+    .stage-band {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      position: relative;
+      overflow: hidden;
+      scroll-margin-top: 84px;
+    }
+    .stage-band::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 6px;
+      background: var(--stage-accent, var(--blue));
+    }
+    .stage-1 { --stage-accent: var(--charcoal); }
+    .stage-2 { --stage-accent: var(--blue); }
+    .stage-3 { --stage-accent: var(--orange); }
+    .stage-4 { --stage-accent: var(--blue-dark); }
+    .stage-5 { --stage-accent: var(--gold); }
+
+    .stage-summary {
+      list-style: none;
+      padding: 16px 22px 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: default;
+      pointer-events: none;
+    }
+    .stage-summary::-webkit-details-marker { display: none; }
+    .stage-title-group { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+    .stage-num-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 38px;
+      height: 32px;
+      padding: 0 9px;
+      border-radius: var(--radius-sm);
+      background: var(--charcoal);
+      color: var(--gold);
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 0.88rem;
+      flex-shrink: 0;
+    }
+    .stage-title-meta { min-width: 0; }
+    .stage-summary h3 { font-size: 1.2rem; font-weight: 900; color: var(--ink-strong); line-height: 1.2; }
+    .stage-preview { display: none; }
+    .stage-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .stage-weeks-tag {
+      font-weight: 700;
+      font-size: 0.86rem;
+      color: var(--blue-dark);
+      background: var(--blue-tint);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .stage-toggle { display: none; }
+
+    .stage-body {
+      padding: 4px 22px 22px 24px;
+    }
+    .stage-cards { display: grid; gap: 14px; }
+    .stage-cards-1 { grid-template-columns: 1fr; }
+    .stage-cards-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .stage-cards-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+    .week-card {
+      background: var(--concrete);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .week-card-top { display: flex; align-items: center; gap: 14px; }
+    .week-title-wrap { min-width: 0; flex: 1; }
+    .week-icon-box {
+      width: 54px;
+      height: 54px;
+      border-radius: 12px;
+      background: var(--gold-tint);
+      border: 2px solid var(--charcoal);
+      box-shadow: 4px 4px 0 var(--gold);
+      color: var(--ink-strong);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .week-icon-box svg { width: 29px; height: 29px; --ico-fill: rgba(253, 206, 54, 0.5); }
+    .week-tag {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 4px;
+      background: var(--blue-tint);
+      color: var(--blue-dark);
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 0.79rem;
+      margin-bottom: 4px;
+    }
+    .week-card h4 { font-size: 1.12rem; font-weight: 800; line-height: 1.22; }
+    .week-card p { font-size: 0.96rem; line-height: 1.5; color: var(--muted); }
+    .week-card-finish {
+      grid-column: 1 / -1;
+      background: var(--gold-tint);
+      border: 2px solid var(--gold-border);
+      padding: 20px 22px;
+    }
+    .week-card-finish .week-tag { background: var(--charcoal); color: var(--gold); }
+    .week-card-finish .week-icon-box { background: var(--paper); }
+    .week-card-finish p { color: var(--ink-strong); font-size: 1rem; font-weight: 600; }
+
+    .section-cta-bar { margin-top: 28px; text-align: center; }
+
+    /* 4. HOW WE USE AI (v2: 1 voice note -> 3 draft cards + 6 office job cards + Week 11 live demo) */
+    .ai-example-panel {
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(253, 206, 54, 0.36);
+      border-top: 4px solid var(--gold);
+      border-radius: var(--radius-lg);
+      padding: 24px 26px 22px;
+      margin-bottom: 32px;
+    }
+    .ai-example-head {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .ai-example-badge {
+      display: inline-block;
+      padding: 4px 11px;
+      border-radius: 4px;
+      background: var(--gold);
+      color: var(--ink-strong);
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 0.82rem;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+    .ai-example-title {
+      font-size: 1.24rem;
+      font-weight: 900;
+      color: var(--paper);
+      line-height: 1.2;
+    }
+    .ai-voice-strip {
+      background: #171618;
+      border: 1px solid rgba(253, 206, 54, 0.34);
+      border-left: 5px solid var(--gold);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .ai-voice-ico {
+      width: 46px;
+      height: 46px;
+      border-radius: 11px;
+      background: rgba(253, 206, 54, 0.16);
+      border: 1px solid rgba(253, 206, 54, 0.45);
+      color: var(--gold);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .ai-voice-ico svg { width: 24px; height: 24px; --ico-fill: rgba(253, 206, 54, 0.32); }
+    .ai-voice-content { flex: 1; min-width: 0; }
+    .ai-voice-label {
+      display: block;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 0.86rem;
+      color: var(--gold);
+      margin-bottom: 3px;
+    }
+    .ai-voice-quote {
+      font-size: 1.07rem;
+      line-height: 1.46;
+      color: var(--paper);
+      font-weight: 600;
+    }
+    .ai-voice-wave { flex-shrink: 0; }
+    .ai-voice-wave svg { width: 120px; height: 24px; display: block; }
+
+    .ai-branch-visual {
+      display: block;
+      width: 100%;
+      height: 36px;
+      margin: 2px 0;
+    }
+    .ai-branch-mob { display: none; }
+
+    .ai-drafts-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      align-items: stretch;
+    }
+    .ai-draft-card {
+      background: var(--paper);
+      color: var(--ink-strong);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.3);
+      display: flex;
+      flex-direction: column;
+    }
+    .ai-draft-bar {
+      background: var(--concrete);
+      border-bottom: 1px solid var(--line);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .ai-draft-title {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 0.88rem;
+      color: var(--ink-strong);
+      line-height: 1.25;
+    }
+    .ai-draft-via {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--blue-tint);
+      color: var(--blue-dark);
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 0.72rem;
+      white-space: nowrap;
+    }
+    .ai-draft-body {
+      padding: 14px 15px 16px;
+      font-size: 0.94rem;
+      line-height: 1.5;
+      color: var(--ink);
+      flex: 1;
+    }
+    .ai-control-bar {
+      margin-top: 16px;
+      padding: 11px 16px;
+      border-radius: var(--radius-sm);
+      background: rgba(253, 206, 54, 0.12);
+      border: 1px solid rgba(253, 206, 54, 0.42);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      text-align: center;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+    .ai-control-bar svg { width: 18px; height: 18px; flex-shrink: 0; color: var(--gold); --ico-fill: rgba(253, 206, 54, 0.25); }
+
+    .ai-jobs-head {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    .ai-jobs-head h3 {
+      font-size: clamp(1.38rem, 2.3vw, 1.72rem);
+      font-weight: 900;
+      color: var(--paper);
+    }
+    .ai-jobs-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .ai-job-card {
+      background: var(--charcoal-soft);
+      border: 1px solid var(--line-dark);
+      border-top: 3px solid var(--gold);
+      border-radius: var(--radius-md);
+      padding: 18px 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .ai-job-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .ai-job-ico {
+      width: 46px;
+      height: 46px;
+      border-radius: 10px;
+      background: rgba(253, 206, 54, 0.14);
+      border: 1.5px solid rgba(253, 206, 54, 0.48);
+      color: var(--gold);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .ai-job-ico svg { width: 25px; height: 25px; --ico-fill: rgba(253, 206, 54, 0.28); }
+    .ai-job-card h4 {
+      font-size: 1.04rem;
+      font-weight: 800;
+      color: var(--paper);
+      line-height: 1.24;
+    }
+    .ai-job-card p {
+      font-size: 0.94rem;
+      line-height: 1.48;
+      color: #dad9df;
+    }
+    .ai-jobs-control {
+      margin: 16px 0 26px;
+      text-align: center;
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: #e6e5ea;
+    }
+
+    .ai-week11-banner {
+      background: linear-gradient(135deg, #1b2836 0%, #171618 100%);
+      border: 2px solid var(--gold);
+      border-radius: var(--radius-lg);
+      padding: 22px 26px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.36);
+    }
+    .ai-week11-ico {
+      width: 60px;
+      height: 60px;
+      border-radius: 14px;
+      background: var(--gold);
+      color: var(--ink-strong);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .ai-week11-ico svg { width: 32px; height: 32px; --ico-fill: rgba(28, 27, 29, 0.14); }
+    .ai-week11-tag {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 4px;
+      background: rgba(253, 206, 54, 0.18);
+      border: 1px solid rgba(253, 206, 54, 0.5);
+      color: var(--gold);
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 0.8rem;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .ai-week11-banner p {
+      font-size: 1.05rem;
+      line-height: 1.52;
+      color: var(--paper);
+      font-weight: 600;
+    }
+
+    /* 5. FOR YOU / NOT FOR YOU */
+    .fit-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: stretch; }
+    .fit-card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .fit-head {
+      padding: 14px 22px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      border-bottom: 1px solid var(--line);
+    }
+    .fit-for .fit-head { background: var(--green-bg); border-top: 4px solid var(--green); }
+    .fit-not .fit-head { background: var(--red-bg); border-top: 4px solid var(--red); }
+    .fit-head-badge {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--paper);
+      flex-shrink: 0;
+    }
+    .fit-for .fit-head-badge { background: var(--green); }
+    .fit-not .fit-head-badge { background: var(--red); }
+    .fit-head-badge svg { width: 15px; height: 15px; }
+    .fit-head h3 { font-size: 1.18rem; font-weight: 800; }
+    .fit-for .fit-head h3 { color: var(--green); }
+    .fit-not .fit-head h3 { color: var(--red); }
+
+    .fit-list { list-style: none; padding: 4px 22px 12px; flex: 1; }
+    .fit-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 0.98rem;
+      line-height: 1.46;
+      color: var(--ink);
+    }
+    .fit-list li:last-child { border-bottom: none; }
+    .fit-list li strong { color: var(--ink-strong); }
+    .fit-mark {
+      width: 21px;
+      height: 21px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .fit-for .fit-mark { background: var(--green-bg); color: var(--green); }
+    .fit-not .fit-mark { background: var(--red-bg); color: var(--red); }
+    .fit-mark svg { width: 12px; height: 12px; }
+    .fit-list a { font-weight: 700; }
+
+    /* 6. WHAT'S INCLUDED */
+    .ico-badge {
+      width: 54px;
+      height: 54px;
+      border-radius: 12px;
+      background: var(--blue-tint);
+      border: 2px solid var(--blue-dark);
+      box-shadow: 4px 4px 0 var(--gold);
+      color: var(--blue-dark);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .ico-badge svg { width: 28px; height: 28px; --ico-fill: rgba(253, 206, 54, 0.5); }
+
+    .included-top-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+    .included-card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 22px;
+      display: flex;
+      align-items: flex-start;
+      gap: 15px;
+    }
+    .included-card h3 { font-size: 1.15rem; font-weight: 800; margin-bottom: 5px; line-height: 1.24; }
+    .included-card p { color: var(--muted); font-size: 0.97rem; line-height: 1.5; }
+
+    .tools-showcase-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      align-items: stretch;
+    }
+    .tool-showcase-card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-top: 4px solid var(--blue);
+      border-radius: var(--radius-md);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .tool-card-copy {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .tool-free-pill {
+      display: inline-block;
+      padding: 4px 9px;
+      border-radius: 4px;
+      background: var(--gold);
+      color: var(--ink-strong);
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 0.78rem;
+      margin-bottom: 10px;
+    }
+    .tool-title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 7px;
+    }
+    .tool-mini-ico {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--blue-tint);
+      border: 1.5px solid var(--blue-dark);
+      color: var(--blue-dark);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .tool-mini-ico svg { width: 19px; height: 19px; --ico-fill: rgba(253, 206, 54, 0.45); }
+    .tool-showcase-card h3 { font-size: 1.18rem; font-weight: 900; line-height: 1.2; }
+    .tool-showcase-card p { color: var(--muted); font-size: 0.97rem; line-height: 1.5; }
+
+    .tool-screen-frame {
+      width: 100%;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 1px solid #d5d4d0;
+      background: #f8fafc;
+      box-shadow: 0 8px 22px rgba(28, 27, 29, 0.08);
+      display: flex;
+      flex-direction: column;
+    }
+    .tool-screen-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 12px;
+      background: var(--charcoal);
+      color: #e8e7ea;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.78rem;
+      letter-spacing: 0.01em;
+    }
+    .tool-screen-dots {
+      display: inline-flex;
+      gap: 5px;
+    }
+    .tool-screen-dots i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.28);
+      display: block;
+    }
+    .tool-screen-dots i:first-child { background: var(--gold); }
+    .tool-screen-viewport {
+      width: 100%;
+      height: 286px;
+      background: #f9fbfc;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      overflow: hidden;
+      padding: 24px 26px;
+    }
+    .tool-ct-stack {
+      gap: 18px;
+      align-items: flex-start;
+    }
+    .tool-ct-stack img {
+      width: 100%;
+      max-width: 440px;
+      height: auto;
+      display: block;
+    }
+    .tool-aa-panel {
+      background:
+        linear-gradient(to right, rgba(0, 105, 177, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 105, 177, 0.04) 1px, transparent 1px),
+        #f7fafd;
+      background-size: 24px 24px;
+      gap: 16px;
+      align-items: flex-start;
+    }
+    .tool-aa-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .tool-aa-ico {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: var(--gold-tint);
+      border: 2px solid var(--charcoal);
+      box-shadow: 3px 3px 0 var(--gold);
+      color: var(--ink-strong);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .tool-aa-ico svg { width: 24px; height: 24px; --ico-fill: rgba(253, 206, 54, 0.5); }
+    .tool-aa-label {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 0.96rem;
+      color: var(--blue-dark);
+      line-height: 1.25;
+    }
+    .tool-aa-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      width: 100%;
+    }
+    .tool-aa-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.98rem;
+      line-height: 1.4;
+      font-weight: 600;
+      color: var(--ink-strong);
+    }
+    .tool-aa-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--blue-tint);
+      color: var(--blue-dark);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .tool-aa-check svg { width: 13px; height: 13px; }
+
+    /* 7. DATES AND PRICE + JOIN FORM + SIDE-BY-SIDE 14-DAY BUY-BACK */
+    .join-panel {
+      max-width: 780px;
+      margin: 0 auto;
+      background: var(--concrete);
+      border: 1px solid var(--line);
+      border-top: 4px solid var(--charcoal);
+      border-radius: var(--radius-lg);
+      padding: 26px 28px;
+      scroll-margin-top: 78px;
+    }
+    .join-fieldset { border: 0; margin-bottom: 18px; }
+    .join-legend {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.12rem;
+      color: var(--ink-strong);
+      margin-bottom: 14px;
+      display: block;
+      text-align: center;
+    }
+    .price-cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .price-card {
+      background: var(--paper);
+      border: 2px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 18px 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      position: relative;
+      cursor: pointer;
+    }
+    .price-card.is-selected {
+      border-color: var(--gold);
+      box-shadow: 0 8px 22px rgba(253, 206, 54, 0.28);
+    }
+    .price-card.is-selected::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: var(--gold);
+      border-radius: var(--radius-md) var(--radius-md) 0 0;
+    }
+    .price-card-head {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+    }
+    .price-radio-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 6px;
+    }
+    .price-radio-top input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--blue);
+      cursor: pointer;
+    }
+    .price-plan-name {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 0.96rem;
+      color: var(--blue-dark);
+    }
+    .price-figure {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: clamp(1.72rem, 3vw, 2.45rem);
+      color: var(--ink-strong);
+      line-height: 1.08;
+      margin-bottom: 4px;
+    }
+    .price-sub {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .price-detail {
+      font-size: 0.93rem;
+      color: var(--ink-strong);
+      font-weight: 600;
+      line-height: 1.38;
+      background: var(--gold-tint);
+      border: 1px solid #efd57d;
+      border-radius: var(--radius-sm);
+      padding: 5px 10px;
+      margin-top: auto;
+      width: 100%;
+    }
+
+    .join-fields-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .join-label {
+      display: block;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 0.93rem;
+      color: var(--ink-strong);
+      margin-bottom: 5px;
+    }
+    .join-input {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 13px;
+      border: 2px solid #d0cfd3;
+      border-radius: var(--radius-sm);
+      font: inherit;
+      font-size: 1rem;
+      color: var(--ink-strong);
+      background: var(--paper);
+    }
+    .join-input:focus {
+      outline: none;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(0, 105, 177, 0.18);
+    }
+    .join-hint {
+      display: block;
+      margin-top: 4px;
+      font-size: 0.86rem;
+      line-height: 1.35;
+      color: var(--muted);
+    }
+
+    .join-auth-wrap {
+      margin-bottom: 14px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+    }
+    .join-checkbox-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      cursor: pointer;
+      font-size: 0.93rem;
+      line-height: 1.44;
+      color: var(--ink-strong);
+      font-weight: 600;
+    }
+    .join-checkbox-label input {
+      width: 21px;
+      height: 21px;
+      margin-top: 2px;
+      accent-color: var(--blue);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .join-card-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font-size: 0.91rem;
+      line-height: 1.44;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+    .join-card-note svg {
+      width: 18px;
+      height: 18px;
+      color: var(--blue-dark);
+      flex-shrink: 0;
+      margin-top: 2px;
+      --ico-fill: rgba(0, 105, 177, 0.14);
+    }
+
+    /* Continue to payment + 14-day buy-back right beside it */
+    .join-action-band {
+      display: grid;
+      grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+      gap: 16px;
+      align-items: center;
+    }
+    .join-submit { width: 100%; min-height: 54px; }
+    .join-buyback {
+      background: var(--paper);
+      border: 1.5px solid var(--charcoal);
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .join-buyback-seal { width: 52px; height: 52px; flex-shrink: 0; }
+    .join-buyback p {
+      font-size: 0.88rem;
+      line-height: 1.4;
+      color: var(--ink);
+    }
+    .join-buyback strong { color: var(--ink-strong); }
+    .join-buyback a { font-weight: 700; }
+
+    .join-mock-msg {
+      margin-top: 12px;
+      padding: 10px 14px;
+      background: var(--blue-tint);
+      border: 1px solid rgba(0, 105, 177, 0.28);
+      border-radius: var(--radius-sm);
+      color: var(--blue-dark);
+      font-size: 0.92rem;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .talk-first-row {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      text-align: center;
+    }
+
+    /* 8. ABOUT GREG */
+    .about-card {
+      background: var(--charcoal-soft);
+      border: 1px solid var(--line-dark);
+      border-radius: var(--radius-lg);
+      padding: 34px;
+      display: grid;
+      grid-template-columns: 380px minmax(0, 1fr);
+      gap: 38px;
+      align-items: center;
+    }
+    .about-photo-frame { position: relative; padding: 0 0 11px 11px; }
+    .about-photo-frame::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 64px;
+      height: 64px;
+      border-left: 5px solid var(--gold);
+      border-bottom: 5px solid var(--gold);
+    }
+    .about-photo-frame img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      object-position: center 20%;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--line-dark);
+    }
+    .about-photo-cap { margin-top: 7px; font-size: 0.85rem; color: #c2c1c8; }
+    .about-copy h2 { font-size: clamp(1.75rem, 2.8vw, 2.25rem); font-weight: 900; margin-bottom: 14px; }
+    .about-copy p { font-size: 1.06rem; line-height: 1.64; color: #e4e3e8; margin-bottom: 12px; max-width: 58ch; }
+    .about-sig { margin-top: 14px; margin-bottom: 0; font-size: 0.98rem; color: #c8c7ce; }
+    .about-sig strong { color: var(--gold); font-family: var(--font-display); font-weight: 800; }
+
+    /* PROOF BLOCKS */
+    .story-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 18px;
+      align-items: start;
+    }
+    .story-lead { grid-row: span 2; }
+    .story-grid.is-expanded { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .story-grid.is-expanded .story-lead { grid-row: auto; }
+    .story {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-top: 4px solid var(--gold);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .story:focus { outline: 3px solid var(--blue); outline-offset: 2px; }
+    .story-video { position: relative; aspect-ratio: 16 / 9; background: #141415; }
+    .story-video button {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+      background: #141415;
+      overflow: hidden;
+    }
+    .story-video button img { width: 100%; height: 100%; object-fit: cover; }
+    .story-video button::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.22);
+      z-index: 1;
+    }
+    .story-video button:hover::before { background: rgba(0, 0, 0, 0.08); }
+    .story-video button::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 56px;
+      height: 56px;
+      margin: -28px 0 0 -28px;
+      border-radius: 50%;
+      background: var(--gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 6v12l10-6z' fill='%231c1b1d'/%3E%3C/svg%3E") center / 26px no-repeat;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+      z-index: 2;
+    }
+    .story-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .story-body { padding: 16px 18px 18px; display: flex; flex-direction: column; flex: 1; }
+    .story-quote-card { background: var(--concrete); border-top: 4px solid var(--blue); justify-content: center; }
+    .story-quote-card .story-body { padding: 20px; justify-content: center; }
+    .story-caption-card { background: var(--paper); border-top: 4px solid var(--charcoal); justify-content: center; }
+    .story-caption-card .story-body { padding: 20px; justify-content: center; }
+    .quote-icon-pill {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      background: var(--gold-tint);
+      border: 2px solid var(--charcoal);
+      color: var(--ink-strong);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+    .quote-icon-pill svg { width: 19px; height: 19px; }
+    .story-body blockquote {
+      font-weight: 700;
+      font-size: 1.02rem;
+      line-height: 1.44;
+      color: var(--ink-strong);
+      margin-bottom: 10px;
+      flex: 1;
+    }
+    .story-body .summary { font-size: 1rem; line-height: 1.5; color: var(--ink-strong); margin-bottom: 10px; font-weight: 600; }
+    .story-body .who { font-family: var(--font-display); font-weight: 800; font-size: 0.96rem; color: var(--ink-strong); }
+    .story-body .stat { color: var(--muted); font-size: 0.89rem; margin-top: 3px; line-height: 1.42; }
+    .story-body .stat-tag {
+      display: inline-block;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 0.8rem;
+      color: var(--blue-dark);
+      background: var(--blue-tint);
+      padding: 3px 8px;
+      border-radius: 4px;
+      margin-bottom: 8px;
+      align-self: flex-start;
+    }
+    .story-inline-play {
+      margin-top: 10px;
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 44px;
+      padding: 6px 13px;
+      background: var(--paper);
+      border: 1.5px solid var(--charcoal);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 0.85rem;
+      color: var(--ink-strong);
+      cursor: pointer;
+    }
+    .story-inline-play:hover { background: var(--gold); }
+    .story-inline-play svg { width: 16px; height: 16px; }
+
+    #wins {
+      background-color: #0e1316;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' fill='none' stroke='rgba(255,255,255,0.032)' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 44h36M26 44a14 14 0 0 1 28 0M40 30v-5'/%3E%3Cpath d='M120 26l22 22M134 20l14 14-8 8-14-14zM124 44l-18 18'/%3E%3Crect x='170' y='70' width='30' height='14' rx='2'/%3E%3Crect x='154' y='88' width='30' height='14' rx='2'/%3E%3Crect x='186' y='88' width='24' height='14' rx='2'/%3E%3Cpath d='M30 130l20-18 20 18M36 126v24h28v-24M46 150v-12h8v12'/%3E%3Cpath d='M112 118h30v30h-30zM118 118v8M126 118v5M134 118v8'/%3E%3Cpath d='M176 150l24 24M172 146a8 8 0 1 0 8 8'/%3E%3Cpath d='M70 190h40M76 190v-14h28v14M84 176v-8h12v8'/%3E%3Ccircle cx='160' cy='200' r='4'/%3E%3Ccircle cx='96' cy='84' r='3'/%3E%3Cpath d='M14 90l10 10M24 90l-10 10M196 24l10 10M206 24l-10 10'/%3E%3C/svg%3E");
+      background-size: 220px 220px;
+      color: var(--paper);
+      border-top: 3px solid var(--gold);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    #wins .sec-head h2 { color: var(--paper); }
+    #wins .sec-lead { color: #c7d1d8; }
+    #wins .proof-note { color: #9aaab4; }
+
+    .container-wins {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+    .wins-collage-wrap { position: relative; }
+    .wins-collage {
+      column-count: 4;
+      column-gap: 10px;
+      padding: 6px 4px;
+    }
+    .win-shot {
+      break-inside: avoid;
+      margin: 0 0 9px;
+      padding: 0;
+      background: transparent;
+      border: 0;
+      position: relative;
+      transition: transform 0.16s ease;
+    }
+    .win-shot:nth-child(5n+1) { transform: rotate(-1.1deg); }
+    .win-shot:nth-child(5n+2) { transform: rotate(1.0deg); }
+    .win-shot:nth-child(5n+3) { transform: rotate(-0.7deg); }
+    .win-shot:nth-child(5n+4) { transform: rotate(1.2deg); }
+    .win-shot:nth-child(5n+5) { transform: rotate(-0.9deg); }
+    .win-shot:hover { transform: rotate(0deg) scale(1.015); z-index: 2; }
+    .win-shot img {
+      width: 100%;
+      height: auto;
+      display: block;
+      filter: drop-shadow(0 5px 12px rgba(0, 0, 0, 0.45));
+    }
+    .wins-fade { display: none; }
+    .wins-mobile-toggle { display: none; }
+    .wins-show-more {
+      background: var(--gold);
+      color: var(--ink-strong);
+      border-color: var(--gold);
+    }
+    .wins-show-more:hover { background: var(--gold-hover); color: var(--ink-strong); }
+
+    .proof-shots-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; max-width: 920px; margin: 0 auto; }
+    .review-shot {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      padding: 6px 4px 2px;
+    }
+    .review-shot img { width: 100%; height: auto; }
+    .win-shot:focus, .review-shot:focus { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 10px; }
+    .shot-fallback {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 13px 15px;
+      font-size: 0.93rem;
+      line-height: 1.48;
+      color: var(--ink-strong);
+    }
+
+    .show-more-wrap { text-align: center; margin-top: 20px; }
+    .show-more {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 10px 20px;
+      background: var(--paper);
+      color: var(--ink-strong);
+      border: 2px solid var(--charcoal);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 0.93rem;
+      cursor: pointer;
+    }
+    .show-more:hover { background: var(--charcoal); color: var(--paper); }
+    .proof-note { text-align: center; color: var(--muted); font-size: 0.86rem; margin-top: 14px; }
+    .proof-note a { font-weight: 700; }
+
+    /* 9. FAQ */
+    .faq-layout { display: grid; grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr); gap: 44px; align-items: start; }
+    .faq-sticky { position: sticky; top: 94px; }
+    .faq-sticky h2 { font-size: clamp(1.75rem, 2.8vw, 2.35rem); font-weight: 900; }
+    .faq-list { display: flex; flex-direction: column; gap: 9px; }
+    .faq-item { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-md); overflow: hidden; }
+    .faq-item[open] { border-color: var(--blue); }
+    .faq-item summary {
+      list-style: none;
+      cursor: pointer;
+      min-height: 50px;
+      padding: 13px 18px;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.02rem;
+      color: var(--ink-strong);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .faq-item summary::-webkit-details-marker { display: none; }
+    .faq-toggle {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--concrete);
+      color: var(--ink-strong);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      line-height: 1;
+      transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+    }
+    .faq-item[open] .faq-toggle { background: var(--blue); color: var(--paper); transform: rotate(45deg); }
+    .faq-answer { padding: 0 18px 16px; font-size: 0.98rem; line-height: 1.56; color: var(--ink); }
+    .faq-answer a { font-weight: 700; }
+
+    /* CLOSING PANEL */
+    .final-cta {
+      background-color: var(--blue-dark);
+      color: var(--paper);
+      padding: 64px 0;
+      text-align: center;
+      border-top: 4px solid var(--gold);
+    }
+    .final-cta-inner { max-width: 740px; margin: 0 auto; }
+    .final-cta h2 { color: var(--paper); font-size: clamp(1.9rem, 3.4vw, 2.65rem); font-weight: 900; margin-bottom: 14px; text-wrap: balance; }
+    .final-cta-body { font-size: 1.08rem; line-height: 1.54; color: #eaf3fa; margin-bottom: 14px; }
+    .final-cta-price {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: var(--radius-md);
+      padding: 13px 18px;
+      font-size: 0.98rem;
+      line-height: 1.48;
+      color: var(--paper);
+      font-weight: 600;
+      margin-bottom: 22px;
+    }
+    .final-scale-line { margin-top: 12px; font-size: 0.94rem; color: #dcebf7; }
+    .final-scale-line a { color: var(--gold); font-weight: 700; }
+    .final-email { margin-top: 8px; font-size: 0.92rem; color: #c8e0f4; }
+    .final-email a { color: var(--paper); font-weight: 700; }
+
+    /* FOOTER */
+    .site-footer {
+      background: var(--charcoal-deep);
+      color: #cfced4;
+      padding: 32px 0;
+      border-top: 1px solid var(--line-dark);
+    }
+    .footer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; }
+    .footer-logo-badge { display: inline-flex; background: var(--paper); padding: 6px 11px; border-radius: var(--radius-sm); }
+    .footer-logo-badge img { height: 28px; width: auto; }
+    .footer-meta { font-size: 0.9rem; line-height: 1.6; text-align: right; }
+    .footer-meta a { color: var(--gold); text-decoration: none; font-weight: 600; }
+    .footer-meta a:hover { text-decoration: underline; }
+    .footer-links { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 14px; margin-top: 3px; }
+
+    /* RESPONSIVE: TABLET (761px to 1060px only; 1440px and 390px untouched) */
+    @media (min-width: 761px) and (max-width: 1060px) {
+      .header-nav { display: none; }
+      .hero-top-grid { grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr); gap: 26px; align-items: center; }
+      .hero h1 { font-size: clamp(2rem, 4.1vw, 2.75rem); }
+      .hero-subline { max-width: none; font-size: 1.07rem; }
+      .hero-photo-stage { aspect-ratio: 10 / 9; }
+      .hero-portrait-caption { flex-wrap: wrap; gap: 6px; padding: 10px 13px; }
+      .hero-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .fact-tile:nth-child(2) { border-right: none; }
+      .fact-tile:nth-child(1), .fact-tile:nth-child(2) { border-bottom: 1px solid var(--line-dark); }
+
+      .sec-head:not(.sec-head-center) { max-width: none; }
+      .sec-lead { max-width: none; }
+
+      .problem-layout { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 30px; align-items: start; }
+      .problem-anchor { top: 88px; }
+      .problem-story { max-width: none; }
+
+      .stage-cards-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stage-cards-3 .week-card:nth-child(3) { grid-column: 1 / -1; }
+
+      .ai-example-panel { padding: 18px 20px 20px; }
+      .ai-drafts-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+      .ai-draft-bar { padding: 9px 11px; }
+      .ai-draft-title { font-size: 0.83rem; }
+      .ai-draft-body { padding: 12px; font-size: 0.89rem; }
+      .ai-jobs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .ai-week11-banner { padding: 18px 20px; gap: 16px; }
+
+      .wins-collage { column-count: 3; column-gap: 10px; padding: 6px 4px; }
+      .win-shot { margin-bottom: 9px; }
+
+      .tools-showcase-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+      .tool-showcase-card { padding: 18px; }
+      .tool-screen-viewport { height: 272px; padding: 18px 18px; }
+      .tool-aa-list li { font-size: 0.93rem; }
+
+      .join-action-band { grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr); gap: 14px; }
+
+      .about-card { grid-template-columns: minmax(250px, 0.85fr) minmax(0, 1.15fr); gap: 28px; padding: 26px; }
+      .about-copy p { max-width: none; }
+
+      .faq-layout { grid-template-columns: minmax(0, 0.56fr) minmax(0, 1.44fr); gap: 30px; align-items: start; }
+    }
+
+    /* RESPONSIVE: PHONE */
+    @media (max-width: 760px) {
+      .header-nav { display: none; }
+      .hero-top-grid { grid-template-columns: 1fr; }
+      .problem-layout, .faq-layout { grid-template-columns: 1fr; gap: 22px; }
+      .problem-anchor, .faq-sticky { position: static; }
+      .tools-showcase-grid { grid-template-columns: 1fr; }
+      .join-action-band { grid-template-columns: 1fr; }
+      .about-card { grid-template-columns: 1fr; }
+      body { font-size: 16px; }
+      .container { padding: 0 15px; }
+      .section { padding: 19px 0; }
+      .header-inner { min-height: 56px; gap: 8px; padding: 6px 0; }
+      .brand-logo { height: 28px; }
+      .header-call-link { display: none; }
+      .btn-compact { padding: 9px 12px; font-size: 0.84rem; min-height: 44px; }
+
+      /* Phone sticky bar: Join ONLY, hidden on hero and while join form is in view */
+      .mobile-sticky-bar {
+        display: flex;
+        align-items: center;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 950;
+        background: var(--charcoal-deep);
+        border-top: 2px solid var(--gold);
+        padding: 8px 14px calc(8px + env(safe-area-inset-bottom, 0px));
+        box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.34);
+        transform: translateY(110%);
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: transform 0.2s ease, opacity 0.2s ease;
+      }
+      .mobile-sticky-bar.is-visible {
+        transform: translateY(0);
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+      }
+      .mobile-sticky-bar .btn-primary { width: 100%; min-height: 46px; padding: 10px 14px; font-size: 0.96rem; }
+
+      .hero { padding: 20px 0 24px; }
+      .hero-top-grid { gap: 16px; }
+      .qualifier-pill { font-size: 0.82rem; padding: 6px 10px; margin-bottom: 9px; }
+      .programme-name { font-size: 0.96rem; margin-bottom: 4px; }
+      .hero h1 { font-size: 1.78rem; margin-bottom: 8px; }
+      .hero-subline { font-size: 0.97rem; margin-bottom: 14px; line-height: 1.44; }
+      .cta-stack { align-items: stretch; gap: 4px; }
+      .cta-stack .btn-primary { width: 100%; min-height: 48px; padding: 11px 16px; font-size: 0.96rem; }
+      .cta-stack .call-sub-link { justify-content: center; font-size: 0.9rem; }
+      .hero-scale-link { font-size: 0.85rem; margin-top: 2px; text-align: center; }
+
+      .hero-portrait-wrap { max-width: none; padding: 0; }
+      .hero-portrait-wrap::before { display: none; }
+      .hero-portrait-card { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: stretch; }
+      .hero-photo-stage { aspect-ratio: auto; height: 100%; min-height: 112px; }
+      .hero-photo-stage img { width: 100%; height: 100%; object-fit: cover; object-position: 54% 16%; }
+      .hero-portrait-caption {
+        border-top: 0;
+        border-left: 3px solid var(--gold);
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+        gap: 5px;
+        padding: 10px 12px;
+        background: var(--charcoal-soft);
+        font-size: 0.85rem;
+      }
+
+      .hero-facts { grid-template-columns: 1fr; margin-top: 14px; }
+      .fact-tile { border-right: none; border-bottom: 1px solid var(--line-dark); padding: 8px 11px; gap: 9px; }
+      .fact-tile:last-child { border-bottom: none; }
+      .fact-icon { width: 28px; height: 28px; }
+      .fact-icon svg { width: 16px; height: 16px; }
+      .fact-label { font-size: 0.8rem; margin-bottom: 0; }
+      .fact-val { font-size: 0.86rem; }
+
+      .sec-head { margin-bottom: 14px; }
+      .sec-head h2 { font-size: 1.46rem; margin-bottom: 6px; }
+      .sec-lead { font-size: 0.93rem; line-height: 1.44; }
+      .try-square-rule { margin-bottom: 24px; }
+
+      .problem-anchor h2 { font-size: 1.46rem; margin-bottom: 12px; }
+      .problem-photo-card img { aspect-ratio: 16 / 9; }
+      .problem-photo-card figcaption { padding: 7px 10px; font-size: 0.81rem; }
+      .problem-story p { font-size: 0.93rem; margin-bottom: 8px; line-height: 1.45; }
+      .problem-story p:first-child { font-size: 0.98rem; }
+      .problem-story p:last-child { padding: 10px 12px; }
+
+      /* Phone: tap-to-open stages with v10 week-name teaser on closed stages */
+      .weeks-controls { display: flex; margin-bottom: 10px; }
+      .stages-stack { gap: 9px; }
+      .stage-summary {
+        cursor: pointer;
+        pointer-events: auto;
+        padding: 12px 12px 12px 16px;
+        min-height: 58px;
+        align-items: flex-start;
+      }
+      .stage-summary:hover { background: rgba(0, 0, 0, 0.02); }
+      .stage-num-pill { display: none; }
+      .stage-weeks-tag { display: none; }
+      .stage-summary h3 { font-size: 0.98rem; line-height: 1.24; }
+      .stage-band:not([open]) .stage-preview {
+        display: block;
+        margin-top: 4px;
+        font-size: 0.85rem;
+        line-height: 1.38;
+        color: var(--blue-dark);
+        font-weight: 600;
+      }
+      .stage-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: var(--concrete);
+        border: 1.5px solid var(--charcoal);
+        color: var(--ink-strong);
+        font-size: 1.15rem;
+        font-weight: 700;
+        line-height: 1;
+        margin-top: 1px;
+        transition: transform 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+      }
+      .stage-band[open] .stage-toggle {
+        background: var(--charcoal);
+        color: var(--gold);
+        transform: rotate(45deg);
+      }
+      .stage-body { padding: 10px 12px 14px 16px; border-top: 1px solid var(--line); }
+      .stage-cards-2, .stage-cards-3 { grid-template-columns: 1fr; gap: 9px; }
+      .week-card { padding: 12px 13px; gap: 7px; }
+      .week-icon-box { width: 42px; height: 42px; box-shadow: 2px 2px 0 var(--gold); border-radius: 9px; }
+      .week-icon-box svg { width: 22px; height: 22px; }
+      .week-card h4 { font-size: 0.98rem; }
+      .week-card p { font-size: 0.89rem; line-height: 1.42; }
+
+      .ai-example-panel { padding: 14px 13px 15px; margin-bottom: 20px; }
+      .ai-example-head { margin-bottom: 11px; gap: 7px; }
+      .ai-example-title { font-size: 1.04rem; }
+      .ai-voice-strip { flex-direction: column; align-items: flex-start; gap: 9px; padding: 12px 13px; }
+      .ai-voice-ico { width: 34px; height: 34px; }
+      .ai-voice-ico svg { width: 18px; height: 18px; }
+      .ai-voice-wave svg { width: 96px; height: 18px; }
+      .ai-voice-label { font-size: 0.82rem; }
+      .ai-voice-quote { font-size: 0.93rem; line-height: 1.42; }
+      .ai-branch-visual { display: none; }
+      .ai-branch-mob { display: flex; justify-content: center; color: var(--gold); padding: 6px 0; }
+      .ai-branch-mob svg { width: 20px; height: 20px; }
+      .ai-drafts-grid { grid-template-columns: 1fr; gap: 9px; }
+      .ai-draft-bar { padding: 9px 12px; }
+      .ai-draft-title { font-size: 0.86rem; }
+      .ai-draft-body { padding: 11px 12px 13px; font-size: 0.88rem; line-height: 1.44; }
+      .ai-control-bar { margin-top: 11px; padding: 9px 11px; font-size: 0.85rem; text-align: left; justify-content: flex-start; }
+      .ai-jobs-head { margin-bottom: 12px; }
+      .ai-jobs-head h3 { font-size: 1.24rem; }
+      .ai-jobs-grid { grid-template-columns: 1fr; gap: 9px; }
+      .ai-job-card { padding: 12px 13px; gap: 7px; }
+      .ai-job-ico { width: 36px; height: 36px; }
+      .ai-job-ico svg { width: 20px; height: 20px; }
+      .ai-job-card h4 { font-size: 0.95rem; }
+      .ai-job-card p { font-size: 0.87rem; line-height: 1.4; }
+      .ai-jobs-control { margin: 11px 0 16px; font-size: 0.86rem; }
+      .ai-week11-banner { flex-direction: column; align-items: flex-start; padding: 14px; gap: 10px; }
+      .ai-week11-ico { width: 44px; height: 44px; border-radius: 10px; }
+      .ai-week11-ico svg { width: 24px; height: 24px; }
+      .ai-week11-banner p { font-size: 0.91rem; line-height: 1.44; }
+
+      .container-wins { padding: 0 14px; }
+      .wins-collage { column-count: 1; column-gap: 0; padding: 2px 0; }
+      .win-shot { margin-bottom: 10px; transform: none !important; }
+      .win-shot img { filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.4)); }
+      .wins-collage-wrap { max-height: 615px; overflow: hidden; }
+      .wins-collage-wrap.is-expanded { max-height: none; overflow: visible; }
+      .wins-fade {
+        display: block;
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 110px;
+        background: linear-gradient(180deg, rgba(14, 19, 22, 0) 0%, rgba(14, 19, 22, 0.92) 74%, #0e1316 100%);
+        pointer-events: none;
+      }
+      .wins-collage-wrap.is-expanded .wins-fade { display: none; }
+      .wins-mobile-toggle { display: block; }
+
+      /* Keep ALL proof grids strictly 1 column on phone (including when expanded!) */
+      .fit-grid,
+      .included-top-grid,
+      .story-grid,
+      .story-grid.is-expanded,
+      .proof-shots-grid,
+      .join-fields-row {
+        grid-template-columns: 1fr;
+      }
+      .story-lead { grid-row: auto; }
+      .fit-grid { gap: 10px; }
+      .fit-head { padding: 10px 13px; }
+      .fit-head h3 { font-size: 1.02rem; }
+      .fit-list { padding: 2px 13px 6px; }
+      .fit-list li { padding: 6px 0; font-size: 0.89rem; line-height: 1.36; gap: 8px; }
+
+      .included-top-grid { gap: 9px; margin-bottom: 9px; }
+      .included-card { padding: 11px 12px; gap: 10px; }
+      .ico-badge { width: 40px; height: 40px; box-shadow: 2px 2px 0 var(--gold); border-radius: 9px; }
+      .ico-badge svg { width: 21px; height: 21px; }
+      .included-card h3 { font-size: 0.97rem; margin-bottom: 3px; }
+      .included-card p { font-size: 0.88rem; line-height: 1.38; }
+      .tools-showcase-grid { gap: 10px; }
+      .tool-showcase-card { padding: 12px; gap: 9px; }
+      .tool-showcase-card h3 { font-size: 1.01rem; }
+      .tool-showcase-card p { font-size: 0.88rem; line-height: 1.38; }
+      .tool-screen-viewport { height: 214px; padding: 15px 16px; }
+      .tool-ct-stack { gap: 12px; }
+      .tool-aa-panel { gap: 11px; }
+      .tool-aa-ico { width: 36px; height: 36px; }
+      .tool-aa-ico svg { width: 20px; height: 20px; }
+      .tool-aa-label { font-size: 0.88rem; }
+      .tool-aa-list { gap: 8px; }
+      .tool-aa-list li { font-size: 0.88rem; line-height: 1.35; gap: 8px; }
+
+      /* Phone Join Form: 14px plan detail, 16px form inputs, compact above-the-fold layout */
+      .join-panel { padding: 16px 13px; }
+      .join-legend { font-size: 1rem; margin-bottom: 10px; text-align: left; }
+      .price-cards { grid-template-columns: 1fr; gap: 9px; }
+      .price-card {
+        padding: 12px 13px;
+        text-align: left;
+        align-items: stretch;
+      }
+      .price-card-head {
+        flex-direction: row;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 6px;
+      }
+      .price-radio-top { margin-bottom: 0; }
+      .price-plan-name { font-size: 0.94rem; }
+      .price-figure { font-size: 1.42rem; margin-bottom: 0; }
+      .price-sub { font-size: 14px; margin-bottom: 5px; }
+      .price-detail { font-size: 14px; line-height: 1.38; padding: 6px 9px; }
+      .join-fieldset { margin-bottom: 12px; }
+      .join-fields-row { gap: 10px; margin-bottom: 11px; }
+      .join-label { font-size: 0.9rem; margin-bottom: 4px; }
+      .join-input { min-height: 46px; padding: 9px 11px; font-size: 16px; }
+      .join-hint { font-size: 13px; }
+      .join-auth-wrap { padding: 10px 11px; margin-bottom: 11px; }
+      .join-checkbox-label { font-size: 14px; }
+      .join-card-note { font-size: 13.5px; margin-bottom: 12px; line-height: 1.38; }
+      .join-action-band { gap: 10px; }
+      .join-buyback { padding: 10px 11px; gap: 10px; }
+      .join-buyback-seal { width: 46px; height: 46px; }
+      .join-buyback p { font-size: 13.5px; line-height: 1.38; }
+      .talk-first-row { margin-top: 12px; padding-top: 10px; }
+
+      .about-card { padding: 16px 13px; gap: 14px; }
+      .about-photo-frame { padding: 0 0 7px 7px; }
+      .about-photo-frame img { aspect-ratio: 16 / 9; }
+      .about-photo-cap { font-size: 0.82rem; margin-top: 5px; }
+      .about-copy h2 { font-size: 1.44rem; margin-bottom: 8px; }
+      .about-copy p { font-size: 0.93rem; line-height: 1.48; margin-bottom: 9px; }
+
+      .story-grid { gap: 9px; }
+      .story-body { padding: 11px 13px 12px; }
+      .story-quote-card .story-body,
+      .story-caption-card .story-body { padding: 12px 13px; }
+      .quote-icon-pill { width: 28px; height: 28px; margin-bottom: 6px; }
+      .quote-icon-pill svg { width: 14px; height: 14px; }
+      .story-body blockquote { font-size: 0.93rem; margin-bottom: 5px; line-height: 1.38; }
+      .story-body .summary { font-size: 0.92rem; margin-bottom: 5px; line-height: 1.4; }
+      .story-body .who { font-size: 0.91rem; }
+      .story-body .stat { font-size: 0.83rem; }
+      .story-inline-play { margin-top: 7px; min-height: 44px; padding: 6px 12px; font-size: 0.84rem; }
+      .proof-shots-grid { gap: 8px; }
+      .section-cta-bar { margin-top: 13px; }
+      .show-more-wrap { margin-top: 12px; }
+      .proof-note { margin-top: 9px; font-size: 0.82rem; }
+
+      .faq-list { gap: 5px; }
+      .faq-item summary { min-height: 44px; padding: 8px 12px; font-size: 0.91rem; }
+      .faq-answer { padding: 0 12px 10px; font-size: 0.88rem; }
+
+      .final-cta { padding: 24px 0; }
+      .final-cta h2 { font-size: 1.52rem; margin-bottom: 8px; }
+      .final-cta-body { font-size: 0.93rem; margin-bottom: 10px; }
+      .final-cta-price { padding: 10px 12px; font-size: 0.88rem; margin-bottom: 14px; }
+      .final-scale-line { margin-top: 8px; font-size: 0.86rem; }
+      .final-email { margin-top: 5px; font-size: 0.84rem; }
+      .site-footer { padding: 18px 0 78px; }
+      .footer-inner { flex-direction: column; align-items: flex-start; gap: 10px; }
+      .footer-meta { text-align: left; font-size: 0.85rem; }
+      .footer-links { justify-content: flex-start; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+    /* Real checkout: Turnstile check (empty unless the server has a site key) */
+    .join-turnstile { display: flex; justify-content: center; margin: 0 0 12px; }
+    .join-turnstile:empty { display: none; }
+    /* Terms link: its own quiet line under the call line */
+    .talk-first-row .terms-sub-line { display: flex; min-height: 32px; padding: 0; font-size: 0.85rem; }
+  </style>
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Trade to Company: 12 live online weeks with Greg Wilkes">
+  <meta property="og:description" content="For UK builders and trades with turnover under £750k. Get off the tools and grow your building company.">
+  <meta property="og:image" content="https://develop-coaching.com/trade-to-company/assets/greg-hero-summit.webp">
+  <!-- Meta Pixel 260128381862353 (the workshop pixel). PageView + ViewContent on load,
+       InitiateCheckout when the buyer heads to Stripe (join script). -->
+  <script>
+  !function(f,b,e,v,n,t,s)
+  {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+  n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+  if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+  n.queue=[];t=b.createElement(e);t.async=!0;
+  t.src=v;s=b.getElementsByTagName(e)[0];
+  s.parentNode.insertBefore(t,s)}(window, document,'script',
+  'https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', '260128381862353');
+  fbq('track', 'PageView');
+  fbq('track', 'ViewContent', {content_name: 'Trade to Company Course LP'});
+  </script>
+  <!-- End Meta Pixel -->
+  <!-- GA4 (consent-gated) -->
+  <script type="text/plain" data-dc-category="analytics" async src="https://www.googletagmanager.com/gtag/js?id=G-PXT2VCVFLW"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-PXT2VCVFLW');
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-link" href="https://develop-coaching.com/" aria-label="Develop Coaching home">
+        <img class="brand-logo" src="/wp-content/uploads/2022/11/Screenshot-2022-08-15-at-11.07-1.svg" width="259" height="82" alt="Develop Coaching">
+      </a>
+      <nav class="header-nav" aria-label="Page sections">
+        <a href="#weeks">12 Weeks</a>
+        <a href="#ai">AI</a>
+        <a href="#who">Who it is for</a>
+        <a href="#included">Included</a>
+        <a href="#price">Dates &amp; price</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="header-actions">
+        <a class="header-call-link" href="https://link.flow-build.com/widget/booking/nlKVAdk1pdMWdpbRiwq5" target="_blank" rel="noopener">Book a 30-minute call</a>
+        <a class="btn-primary btn-compact header-join-btn" id="headerJoinBtn" href="#join">Join Trade to Company</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- 1. HERO -->
+    <section class="hero on-dark">
+      <div class="container">
+        <div class="hero-top-grid">
+          <div class="hero-copy">
+            <div class="qualifier-pill">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15a8 8 0 0 1 16 0" fill="var(--ico-fill)"/><path d="M10 7V5a2 2 0 0 1 4 0v2"/><path d="M2 15h20v2a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-2z"/><path d="M12 7v8"/></svg>
+              <span>For UK builders and trades with turnover under £750k</span>
+            </div>
+            <p class="programme-name">Trade to Company</p>
+            <h1>Get off the tools and grow your building company.</h1>
+            <p class="hero-subline">12 live online Wednesdays with Greg Wilkes to put the strategy, systems, and processes in place so your business grows without your hours doubling.</p>
+
+            <div class="cta-stack">
+              <a class="btn-primary" href="#join">Join Trade to Company</a>
+              <a class="call-sub-link" href="https://link.flow-build.com/widget/booking/nlKVAdk1pdMWdpbRiwq5" target="_blank" rel="noopener">Book a 30-minute call</a>
+            </div>
+
+            <p class="hero-scale-link">Already turning over more than £750k? <a href="/book-a-call/" target="_blank" rel="noopener">Book a Scale Session instead</a>.</p>
+          </div>
+
+          <div class="hero-portrait-wrap">
+            <figure class="hero-portrait-card">
+              <div class="hero-photo-stage">
+                <img src="./assets/greg-hero-summit.webp" width="800" height="720" alt="Greg Wilkes teaching UK builders at the Build and Scale Summit, June 2026" fetchpriority="high" loading="eager" decoding="async">
+              </div>
+              <figcaption class="hero-portrait-caption">
+                <span><strong>Greg Wilkes</strong>Build and Scale Summit, June 2026</span>
+                <span class="live-badge"><span class="live-dot" aria-hidden="true"></span>12 live online weeks</span>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <div class="hero-facts" aria-label="Course key details">
+          <div class="fact-tile">
+            <span class="fact-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v5H3z" fill="var(--ico-fill)" stroke="none"/><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h3M13 14h3M8 18h3"/></svg></span>
+            <div>
+              <span class="fact-label">Starts</span>
+              <span class="fact-val">Wednesday 13 January 2027</span>
+            </div>
+          </div>
+          <div class="fact-tile">
+            <span class="fact-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="var(--ico-fill)"/><path d="M12 7v5l3.5 2"/></svg></span>
+            <div>
+              <span class="fact-label">Live online</span>
+              <span class="fact-val">Wednesdays, 7.30pm to 9.00pm UK (12 weeks, finishing 31 March)</span>
+            </div>
+          </div>
+          <div class="fact-tile">
+            <span class="fact-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v5H3z" fill="var(--ico-fill)" stroke="none"/><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15.5l2 2 4-4"/></svg></span>
+            <div>
+              <span class="fact-label">Closing date</span>
+              <span class="fact-val">Enrol by Tuesday 12 January</span>
+            </div>
+          </div>
+          <div class="fact-tile">
+            <span class="fact-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="var(--ico-fill)"/><polygon points="10 8.5 16.5 12 10 15.5 10 8.5" fill="currentColor"/></svg></span>
+            <div>
+              <span class="fact-label">Every session recorded</span>
+              <span class="fact-val">Can't attend live? Watch back anytime for 12 months</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. THE PROBLEM -->
+    <section class="section" id="problem">
+      <div class="container">
+        <div class="problem-layout">
+          <div class="problem-anchor">
+            <div class="try-square-rule" aria-hidden="true"></div>
+            <h2>Why scaling feels impossible whilst you are still on the tools</h2>
+            <figure class="problem-photo-card">
+              <img src="./assets/builders-workshop-table.webp" width="960" height="640" loading="eager" decoding="async" alt="UK builders and trades working through their business plans around a workshop table">
+              <figcaption>UK builders and trades working on their business plans at a Develop Coaching workshop.</figcaption>
+            </figure>
+          </div>
+          <div class="problem-story">
+            <p>I see this all the time with good builders under £750k, and it is so frustrating.</p>
+            <p>You know how to build. Your clients are happy with the finished job. You are flat out on site all day, then you get home and spend your evenings quoting, chasing, and sorting jobs out.</p>
+            <p>So when you think about growing, your gut tells you one thing: if I double the business, I will have to double my hours. And you already have nothing left in the tank.</p>
+            <p>That was me for years. You hit a ceiling because nobody ever showed you how to build and scale a company whilst you are still on the tools.</p>
+            <p>You already work harder than anyone you know. What is missing is the strategy, plus the simple systems and processes that make scaling a building firm easy, so your business can grow and you can start planning your first one or two days a week off site without doubling your hours.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. THE 12 WEEKS (Desktop: all 12 cards open; Phone: tap-to-open stages with v10 teasers) -->
+    <section class="section section-concrete" id="weeks">
+      <div class="container">
+        <div class="sec-head">
+          <h2>Five stages. Twelve live online weeks. Built on your own jobs.</h2>
+          <p class="sec-lead">No classroom waffle. Each week gives you one clear piece of your business built in the right order, and every session is recorded if you can't make it live.</p>
+        </div>
+
+        <div class="weeks-controls">
+          <span class="weeks-hint">Tap any stage to open its weeks.</span>
+          <button type="button" class="btn-expand-all" id="toggleAllStages" aria-expanded="false">Open all 5 stages</button>
+        </div>
+
+        <div class="stages-stack" id="stagesStack">
+          <!-- Stage 1 -->
+          <details class="stage-band stage-1" id="stage-1" open>
+            <summary class="stage-summary">
+              <div class="stage-title-group">
+                <span class="stage-num-pill">01</span>
+                <div class="stage-title-meta">
+                  <h3>Stage 1: Plan (Know Your Numbers)</h3>
+                  <span class="stage-preview">Week 1: Off-the-Tools Blueprint</span>
+                </div>
+              </div>
+              <div class="stage-right">
+                <span class="stage-weeks-tag">Week 1</span>
+                <span class="stage-toggle" aria-hidden="true">+</span>
+              </div>
+            </summary>
+            <div class="stage-body">
+              <div class="stage-cards stage-cards-1">
+                <article class="week-card">
+                  <div class="week-card-top">
+                    <span class="week-icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><polygon points="16 8 13.8 13.8 8 16 10.2 10.2 16 8" fill="var(--ico-fill)"/></svg></span>
+                    <div class="week-title-wrap">
+                      <span class="week-tag">Week 1</span>
+                      <h4>Off-the-Tools Blueprint</h4>
+                    </div>
+                  </div>
+                  <p>Know the exact turnover, margin, and day rate you need to step off site and pay yourself properly, with tax covered.</p>
+                </article>
+              </div>
+            </div>
+          </details>
+
+          <!-- Stage 2 -->
+          <details class="stage-band stage-2" id="stage-2" open>
+            <summary class="stage-summary">
+              <div class="stage-title-group">
+                <span class="stage-num-pill">02</span>
+                <div class="stage-title-meta">
+                  <h3>Stage 2: Attract (Win Better Enquiries)</h3>
+                  <span class="stage-preview">Weeks 2 to 4: Trust-First Brand Upgrade, Outbound Lead Machine, Zero-Leak Follow-Up System</span>
+                </div>
+              </div>
+              <div class="stage-right">
+                <span class="stage-weeks-tag">Weeks 2 to 4</span>
+                <span class="stage-toggle" aria-hidden="true">+</span>
+              </div>
+            </summary>
+            <div class="stage-body">
+              <div class="stage-cards stage-cards-3">
+                <article class="week-card">
+                  <div class="week-card-top">
+                    <span class="week-icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 3.2 13.5 6.3 16.9 6.8 14.4 9.2 15 12.5 12 10.9 9 12.5 9.6 9.2 7.1 6.8 10.5 6.3 12 3.2" fill="var(--ico-fill)"/><path d="M4.2 17.5l.6 1.2 1.4.2-1 1 .2 1.4-1.2-.6-1.2.6.2-1.4-1-1 1.4-.2.6-1.2zM9.4 16.2l.6 1.2 1.4.2-1 1 .2 1.4-1.2-.6-1.2.6.2-1.4-1-1 1.4-.2.6-1.2zM14.6 16.2l.6 1.2 1.4.2-1 1 .2 1.4-1.2-.6-1.2.6.2-1.4-1-1 1.4-.2.6-1.2zM19.8 17.5l.6 1.2 1.4.2-1 1 .2 1.4-1.2-.6-1.2.6.2-1.4-1-1 1.4-.2.6-1.2z" fill="#fdce36" stroke="currentColor" stroke-width="1.1"/></svg></span>
+                    <div class="week-title-wrap">
+                      <span class="week-tag">Week 2</span>
+                      <h4>Trust-First Brand Upgrade</h4>
+                    </div>
+                  </div>
+                  <p>Look like the established local building company clients trust before you even pull up outside.</p>
+                </article>
+                <article class="week-card">
+                  <div class="week-card-top">
+                    <span class="week-icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4v7a6 6 0 0 0 12 0V4"/><path d="M4 4h4v5H4zM16 4h4v5h-4z" fill="var(--ico-fill)"/><path d="M10 11a2 2 0 0 0 4 0V4"/><path d="M4 9h4M16 9h4"/></svg></span>
+                    <div class="week-title-wrap">
+                      <span class="week-tag">Week 3</span>
+                      <h4>Outbound Lead Machine</h4>
+                    </div>
+                  </div>
+                  <p>Build a steadier flow of local projects and architect enquiries, instead of waiting for the phone to ring.</p>
+                </article>
+                <article class="week-card">
+                  <div class="week-card-top">
+                    <span class="week-icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="var(--ico-fill)" stroke="none"/><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></span>
+                    <div class="week-title-wrap">
+                      <span class="week-tag">Week 4</span>
+                      <h4>Zero-Leak Follow-Up System</h4>
+                    </div>
+                  </div>
+                  <p>Keep track of every decent enquiry and follow it up on time, without relying on your memory.</p>
+                </article>
+              </div>
+            </div>
+          </details>
+
+          <!-- Stage 3 -->
+          <details class="stage-band stage-3" id="stage-3" open>
+            <summary class="stage-summary">
+              <div class="stage-title-group">
+                <span class="stage-num-pill">03</span>
+                <div class="stage-title-meta">
+                  <h3>Stage 3: Convert (Price and Sell for Profit)</h3>
+                  <span class="stage-preview">Weeks 5 to 6: Profit-First Quoting Engine, Confident Sales Playbook</span>
+                </div>
+              </div>
+              <div class="stage-right">
+                <span class="stage-weeks-tag">Weeks 5 to 6</span>
+                <span class="stage-toggle" aria-hidden="true">+</span>
+              </div>
+            </summary>
+            <div class="stage-body">
+              <div class="stage-cards stage-cards-2">
+                <article class="week-card">
+                  <div class="week-card-top">
+                    <span class="week-icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><rect x="7.5" y="5.5" width="9" height="4" rx="1" fill="var(--ico-fill)"/><path d="M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01M16 17h.01"/></svg></span>
+                    <div class="week-title-wrap">
+                      <span class="week-tag">Week 5</span>
+                      <h4>Profit-First Quoting Engine</h4>
+                    </div>
+                  </div>
+                  <p>Quote every job with proper margin built in so you stop guessing and stop giving work away.</p>
+                </article>
+                <article class="week-card">
+                  <div class="week-card-top">
+                    <span class="week-icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 11.5L6.5 7.5H10l2 1.8 2-1.8h3.5l4 4-3 3.5-2.5-1.5"/><path d="M6.5 14.5l4.2 4a1.6 1.6 0 0 0 2.3 0l5.5-5.2-3.5-3.3-3 2.5a1.5 1.5 0 0 1-2 0l-.8-.8-2.7 2.8z" fill="var(--ico-fill)"/><path d="M2.5 11.5l4 3M11.5 15.5l2 2M13.5 13.5l2 2M15.5 11.5l1.8 1.8"/></svg></span>
+                    <div class="week-title-wrap">
+                      <span class="week-tag">Week 6</span>
+                      <h4>Confident Sales Playbook</h4>
+                    </div>
+                  </div>
+                  <p>Qualify enquiries properly and present your quotes with confidence, so you stop burning evenings on free quotes for time-wasters.</p>
+                </article>
+              </div>
+            </div>
+          </details>
+
+          <!-- Stage 4 -->
+          <details class="stage-band stage-4" id="stage-4" open>
+            <summary class="stage-summary">
+              <div class="stage-title-group">
+                <span class="stage-num-pill">04</span>
+                <div class="stage-title-meta">
+                  <h3>Stage 4: Deliver (Run Profitable Jobs)</h3>
+                  <span class="stage-preview">Weeks 7 to 9: Cash-Positive Job Setup, Live Job Control, Five-Star Handover System</span>
+                </div>
+              </div>
+              <div class="stage-right">
+                <span class="stage-weeks-tag">Weeks 7 to 9</span>
+                <span class="stage-toggle" aria-hidden="true">+</span>
+              </div>
+            </summary>
+            <div class="stage-body">
+              <div class="stage-cards stage-cards-3">
+                <article class="week-card">
+                  <div class="week-card-top">
+                    <span class="week-icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l7.5 3.2v6.1c0 4.9-3.2 8.6-7.5 10.2-4.3-1.6-7.5-5.3-7.5-10.2V5.7L12 2.5z" fill="var(--ico-fill)"/><path d="M9 12l2 2 4-4"/></svg></span>
+                    <div class="week-title-wrap">
+                      <span class="week-tag">Week 7</span>
+                      <h4>Cash-Positive Job Setup</h4>
+                    </div>
+                  </div>
+                  <p>Start every build with clear terms, solid standards, and staged payments set up so you are not funding the job out of your own pocket.</p>
+                </article>
+                <article class="week-card">
+                  <div class="week-card-top">
+                    <span class="week-icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><rect x="10.2" y="9" width="3.6" height="7" fill="var(--ico-fill)" stroke="none"/><path d="M7 16v-4M12 16V9M17 16v-6"/></svg></span>
+                    <div class="week-title-wrap">
+                      <span class="week-tag">Week 8</span>
+                      <h4>Live Job Control</h4>
+                    </div>
+                  </div>
+                  <p>Track your real profit whilst the job is live, and know which extras still need approval or payment before they get forgotten.</p>
+                </article>
+                <article class="week-card">
+                  <div class="week-card-top">
+                    <span class="week-icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l2.3 1.7 2.8-.2 1.2 2.6 2.5 1.4-.5 2.8 1.4 2.5-1.9 2.1.1 2.9-2.7.9-1.6 2.3-2.8-.7L12 21.5l-2.8-.7-1.6-2.3-2.7-.9.1-2.9-1.9-2.1 1.4-2.5-.5-2.8 2.5-1.4 1.2-2.6 2.8.2L12 2.5z" fill="var(--ico-fill)"/><path d="M9 12.2l2 2 4-4.2"/></svg></span>
+                    <div class="week-title-wrap">
+                      <span class="week-tag">Week 9</span>
+                      <h4>Five-Star Handover System</h4>
+                    </div>
+                  </div>
+                  <p>Finish jobs cleanly with a proper handover process, stay on top of your final account, and ask happy clients for reviews and referrals.</p>
+                </article>
+              </div>
+            </div>
+          </details>
+
+          <!-- Stage 5 -->
+          <details class="stage-band stage-5" id="stage-5" open>
+            <summary class="stage-summary">
+              <div class="stage-title-group">
+                <span class="stage-num-pill">05</span>
+                <div class="stage-title-meta">
+                  <h3>Stage 5: Scale (Step Off the Tools)</h3>
+                  <span class="stage-preview">Weeks 10 to 12: 12-Month Growth and Cash Roadmap, Crew and Systems Starter Kit, 90-Day Off-the-Tools Plan</span>
+                </div>
+              </div>
+              <div class="stage-right">
+                <span class="stage-weeks-tag">Weeks 10 to 12</span>
+                <span class="stage-toggle" aria-hidden="true">+</span>
+              </div>
+            </summary>
+            <div class="stage-body">
+              <div class="stage-cards stage-cards-2">
+                <article class="week-card">
+                  <div class="week-card-top">
+                    <span class="week-icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 6 9 3.5 15 6 21 3.5 21 18 15 20.5 9 18 3 20.5 3 6" fill="var(--ico-fill)"/><path d="M9 3.5V18M15 6v14.5"/><path d="M6 12c2-1 4-1 6 0s4 1 6 0"/></svg></span>
+                    <div class="week-title-wrap">
+                      <span class="week-tag">Week 10</span>
+                      <h4>12-Month Growth and Cash Roadmap</h4>
+                    </div>
+                  </div>
+                  <p>Map out your year ahead and spot cash gaps before payday, so you can plan your growth with your eyes open.</p>
+                </article>
+                <article class="week-card">
+                  <div class="week-card-top">
+                    <span class="week-icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7.5" r="3" fill="var(--ico-fill)"/><path d="M6.5 20v-1.5a5.5 5.5 0 0 1 11 0V20"/><circle cx="5.5" cy="9.5" r="2"/><path d="M2 20v-1a3.5 3.5 0 0 1 3.5-3.5"/><circle cx="18.5" cy="9.5" r="2"/><path d="M22 20v-1a3.5 3.5 0 0 0-3.5-3.5"/></svg></span>
+                    <div class="week-title-wrap">
+                      <span class="week-tag">Week 11</span>
+                      <h4>Crew and Systems Starter Kit</h4>
+                    </div>
+                  </div>
+                  <p>Put your first repeatable systems in place and work out the real numbers for building a reliable crew.</p>
+                </article>
+                <article class="week-card week-card-finish">
+                  <div class="week-card-top">
+                    <span class="week-icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v5H3z" fill="var(--ico-fill)" stroke="none"/><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h3M13 14h3M8 18h3"/></svg></span>
+                    <div class="week-title-wrap">
+                      <span class="week-tag">Week 12</span>
+                      <h4>90-Day Off-the-Tools Plan</h4>
+                    </div>
+                  </div>
+                  <p>Build your 90-day plan for taking one or two days a week off site, with a clear weekly routine to run the business.</p>
+                </article>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <div class="section-cta-bar">
+          <div class="cta-stack cta-stack-center">
+            <a class="btn-primary" href="#join">Join Trade to Company</a>
+            <a class="call-sub-link" href="https://link.flow-build.com/widget/booking/nlKVAdk1pdMWdpbRiwq5" target="_blank" rel="noopener">Book a 30-minute call</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. HOW WE USE AI (v2) -->
+    <section class="section section-dark blueprint-grid on-dark" id="ai">
+      <div class="container">
+        <div class="sec-head sec-head-center">
+          <h2>AI that gets the office work done whilst you are on site</h2>
+          <p class="sec-lead">If you can send a voice note on your phone, you can run all of this straight from the van, ready for you to check and send.</p>
+        </div>
+
+        <div class="ai-example-panel" aria-labelledby="aiExampleHeading">
+          <div class="ai-example-head">
+            <span class="ai-example-badge">Example</span>
+            <h3 class="ai-example-title" id="aiExampleHeading">One voice note in, three jobs done</h3>
+          </div>
+
+          <div class="ai-voice-strip">
+            <span class="ai-voice-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="10" rx="3" fill="var(--ico-fill)"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg></span>
+            <div class="ai-voice-content">
+              <span class="ai-voice-label">Voice note from the van:</span>
+              <p class="ai-voice-quote">"Sarah wants two extra Velux windows on Oak Road. Chase Mark on his quote, and ask Tom for a review."</p>
+            </div>
+            <span class="ai-voice-wave"><svg viewBox="0 0 120 24" fill="none" aria-hidden="true"><rect x="2" y="10" width="3" height="4" rx="1.5" fill="#fdce36" opacity=".55"/><rect x="9" y="6" width="3" height="12" rx="1.5" fill="#fdce36" opacity=".8"/><rect x="16" y="3" width="3" height="18" rx="1.5" fill="#fdce36"/><rect x="23" y="7" width="3" height="10" rx="1.5" fill="#fdce36" opacity=".85"/><rect x="30" y="2" width="3" height="20" rx="1.5" fill="#fdce36"/><rect x="37" y="8" width="3" height="8" rx="1.5" fill="#fdce36" opacity=".7"/><rect x="44" y="5" width="3" height="14" rx="1.5" fill="#fdce36"/><rect x="51" y="9" width="3" height="6" rx="1.5" fill="#fdce36" opacity=".6"/><rect x="58" y="4" width="3" height="16" rx="1.5" fill="#fdce36" opacity=".9"/><rect x="65" y="7" width="3" height="10" rx="1.5" fill="#fdce36" opacity=".75"/><rect x="72" y="3" width="3" height="18" rx="1.5" fill="#fdce36"/><rect x="79" y="8" width="3" height="8" rx="1.5" fill="#fdce36" opacity=".65"/><rect x="86" y="5" width="3" height="14" rx="1.5" fill="#fdce36" opacity=".85"/><rect x="93" y="9" width="3" height="6" rx="1.5" fill="#fdce36" opacity=".55"/><rect x="100" y="6" width="3" height="12" rx="1.5" fill="#fdce36" opacity=".75"/><rect x="107" y="10" width="3" height="4" rx="1.5" fill="#fdce36" opacity=".45"/></svg></span>
+          </div>
+
+          <svg class="ai-branch-visual" viewBox="0 0 900 36" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M450 0 V16 M150 16 H750 M150 16 V32 M450 16 V32 M750 16 V32" fill="none" stroke="#fdce36" stroke-width="2" stroke-linecap="round"/>
+            <polygon points="145,28 155,28 150,35" fill="#fdce36"/>
+            <polygon points="445,28 455,28 450,35" fill="#fdce36"/>
+            <polygon points="745,28 755,28 750,35" fill="#fdce36"/>
+          </svg>
+          <div class="ai-branch-mob" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></div>
+
+          <div class="ai-drafts-grid">
+            <article class="ai-draft-card">
+              <div class="ai-draft-bar">
+                <span class="ai-draft-title">1. Written extra for approval</span>
+                <span class="ai-draft-via">via CostTracker Pro</span>
+              </div>
+              <div class="ai-draft-body">
+                <p>Hi Sarah, following our chat on Oak Road, here is the written extra for adding the two Velux windows based on your CostTracker Pro job rates. Reply to confirm and we will get them ordered.</p>
+              </div>
+            </article>
+            <article class="ai-draft-card">
+              <div class="ai-draft-bar">
+                <span class="ai-draft-title">2. Quote follow-up email</span>
+              </div>
+              <div class="ai-draft-body">
+                <p>Hi Mark, checking in on the quote I sent over for your job. Let me know if you have any questions or want to run through the details together.</p>
+              </div>
+            </article>
+            <article class="ai-draft-card">
+              <div class="ai-draft-bar">
+                <span class="ai-draft-title">3. Google review request</span>
+              </div>
+              <div class="ai-draft-body">
+                <p>Hi Tom, glad you are pleased with the finished job. If you have a moment to leave us a quick Google review, it really helps a local firm like ours: [Review link]</p>
+              </div>
+            </article>
+          </div>
+
+          <p class="ai-control-bar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l7.5 3.2v6.1c0 4.9-3.2 8.6-7.5 10.2-4.3-1.6-7.5-5.3-7.5-10.2V5.7L12 2.5z" fill="var(--ico-fill)"/><path d="M9 12l2 2 4-4"/></svg>
+            <span>Nothing goes out on its own: every draft sits ready for you to check, tweak, and send.</span>
+          </p>
+        </div>
+
+        <div class="ai-jobs-head">
+          <h3>Six office jobs AI takes off your plate</h3>
+        </div>
+
+        <div class="ai-jobs-grid">
+          <article class="ai-job-card">
+            <div class="ai-job-top">
+              <span class="ai-job-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" fill="var(--ico-fill)"/><path d="M3 10h18M9 10v10M15 4v6M13 15h4"/></svg></span>
+              <h4>Architect Outreach Engine</h4>
+            </div>
+            <p>Pulls weekly planning leads via Architect Attractor Lite and drafts five architect emails.</p>
+          </article>
+          <article class="ai-job-card">
+            <div class="ai-job-top">
+              <span class="ai-job-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="var(--ico-fill)"/><path d="M15.5 8.5a3 3 0 0 0-5.5 1.7V16M8 16h8M8.5 12.5H14"/></svg></span>
+              <h4>Job Cost Checker</h4>
+            </div>
+            <p>Checks live CostTracker Pro costs and drafts priced extras for written approval.</p>
+          </article>
+          <article class="ai-job-card">
+            <div class="ai-job-top">
+              <span class="ai-job-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 20 20H4a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 4 8z"/><circle cx="12" cy="13.5" r="3.5" fill="var(--ico-fill)"/></svg></span>
+              <h4>Snag List Builder</h4>
+            </div>
+            <p>Turns site photos into snag lists and spoken notes into CostTracker Pro logs.</p>
+          </article>
+          <article class="ai-job-card">
+            <div class="ai-job-top">
+              <span class="ai-job-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="10" rx="3" fill="var(--ico-fill)"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg></span>
+              <h4>Follow-Up Writer</h4>
+            </div>
+            <p>Turns van voice notes into quote emails, follow-up texts, and review requests.</p>
+          </article>
+          <article class="ai-job-card">
+            <div class="ai-job-top">
+              <span class="ai-job-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h9A2.5 2.5 0 0 1 18 5.5v5a2.5 2.5 0 0 1-2.5 2.5H9l-3.5 3v-3H6.5A2.5 2.5 0 0 1 4 10.5v-5z" fill="var(--ico-fill)"/><path d="M18 8h1.5A2.5 2.5 0 0 1 22 10.5v4A2.5 2.5 0 0 1 19.5 17H19v3l-3.2-3H11.5"/></svg></span>
+              <h4>Price Pushback Practice</h4>
+            </div>
+            <p>Role-plays tough client price pushback with you before the real conversation happens.</p>
+          </article>
+          <article class="ai-job-card">
+            <div class="ai-job-top">
+              <span class="ai-job-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2" fill="var(--ico-fill)"/><path d="M8 8.5l1.5 1.5L12 7.5M14 9h3M8 13.5l1.5 1.5L12 12.5M14 14h3M8 18h9"/></svg></span>
+              <h4>Crew Checklist Builder</h4>
+            </div>
+            <p>Turns your spoken repeat-job habits into plain checklists your crew can follow.</p>
+          </article>
+        </div>
+
+        <p class="ai-jobs-control">You stay in control of every message: the AI prepares the drafts and you check and send them.</p>
+
+        <aside class="ai-week11-banner" aria-labelledby="aiWeek11Heading">
+          <span class="ai-week11-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13" rx="2" fill="var(--ico-fill)"/><path d="M8 20h8M12 17v3"/><path d="M9.5 10.5l2 2 4-4"/></svg></span>
+          <div>
+            <span class="ai-week11-tag" id="aiWeek11Heading">Week 11 live demo</span>
+            <p>In Week 11, I will show you something most builders do not realise exists yet: a live demo of an AI assistant using a computer on screen to work through routine builder admin in front of you, with zero setup needed on your end.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 5. THIS IS FOR YOU / THIS ISN'T FOR YOU -->
+    <section class="section" id="who">
+      <div class="container">
+        <div class="sec-head sec-head-center">
+          <h2>Who Trade to Company is built for</h2>
+        </div>
+
+        <div class="fit-grid">
+          <div class="fit-card fit-for">
+            <div class="fit-head">
+              <span class="fit-head-badge"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg></span>
+              <h3>This is for you if:</h3>
+            </div>
+            <ul class="fit-list">
+              <li><span class="fit-mark"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg></span><span><strong>You run a UK building or trades business with turnover under £750k.</strong></span></li>
+              <li><span class="fit-mark"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg></span><span><strong>You are still on the tools most days</strong>, whether you work solo with subbies or run a small team.</span></li>
+              <li><span class="fit-mark"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg></span><span><strong>You want to grow, but feel like doubling the business would double your hours</strong> because everything still runs through you.</span></li>
+              <li><span class="fit-mark"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg></span><span><strong>Your evenings disappear into quoting, chasing, and paperwork</strong> after a full day on site.</span></li>
+              <li><span class="fit-mark"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg></span><span><strong>You want proper pricing, steady enquiries, and simple systems</strong> so jobs stay profitable without living in your head.</span></li>
+              <li><span class="fit-mark"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg></span><span><strong>You are ready to put one practical step to work each week</strong> on a live job you are already running.</span></li>
+            </ul>
+          </div>
+
+          <div class="fit-card fit-not">
+            <div class="fit-head">
+              <span class="fit-head-badge"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg></span>
+              <h3>This isn't for you if:</h3>
+            </div>
+            <ul class="fit-list">
+              <li><span class="fit-mark"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg></span><span><strong>You are already turning over more than £750k.</strong> You are past the stage this is built for. <a href="/book-a-call/" target="_blank" rel="noopener">Book a Scale Session instead</a> and we will look at the right next step for your business.</span></li>
+              <li><span class="fit-mark"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg></span><span><strong>You haven't got a live job to work on.</strong> Each week's step goes straight onto a real project you are already running, so it does not fit if you have not started trading yet.</span></li>
+              <li><span class="fit-mark"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg></span><span><strong>You can't spare an evening to try each week's step.</strong> Alongside the live Wednesday call, you will need one evening a week to put what we cover into place on your own business.</span></li>
+              <li><span class="fit-mark"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg></span><span><strong>You are looking for a quick fix without changing how you price or run jobs.</strong> Scaling takes real systems and processes, not shortcuts.</span></li>
+              <li><span class="fit-mark"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg></span><span><strong>You are happy staying on the tools full time</strong> and have no plans to step back or grow a company.</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. WHAT'S INCLUDED -->
+    <section class="section section-concrete" id="included">
+      <div class="container">
+        <div class="sec-head">
+          <h2>Everything you get for the 12 weeks</h2>
+        </div>
+
+        <div class="included-top-grid">
+          <article class="included-card">
+            <span class="ico-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="13.5" height="12" rx="2" fill="var(--ico-fill)"/><polygon points="16 10 21.5 7 21.5 17 16 14 16 10"/></svg></span>
+            <div>
+              <h3>12 live online sessions with Greg Wilkes</h3>
+              <p>Wednesdays, 7.30pm to 9.00pm UK, from 13 January to 31 March 2027, with straight answers on your own live jobs.</p>
+            </div>
+          </article>
+          <article class="included-card">
+            <span class="ico-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="var(--ico-fill)"/><polygon points="10 8.5 16.5 12 10 15.5 10 8.5" fill="currentColor"/></svg></span>
+            <div>
+              <h3>Every session recorded for 12 months</h3>
+              <p>Can't attend live? Every single session is recorded in full and yours for 12 months so you can watch back in your own time.</p>
+            </div>
+          </article>
+        </div>
+
+        <div class="tools-showcase-grid">
+          <article class="tool-showcase-card">
+            <div class="tool-card-copy">
+              <span class="tool-free-pill">Included free for 12 weeks</span>
+              <div class="tool-title-row">
+                <span class="tool-mini-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="var(--ico-fill)"/><path d="M15.5 8.5a3 3 0 0 0-5.5 1.7V16M8 16h8M8.5 12.5H14"/></svg></span>
+                <h3>CostTracker Pro</h3>
+              </div>
+              <p>Build profitable quotes, track live job budgets, log daily site notes by voice, and keep every variation in writing.</p>
+            </div>
+            <div class="tool-screen-frame tool-screen-ct">
+              <div class="tool-screen-bar" aria-hidden="true">
+                <span>CostTracker Pro · Approved quote</span>
+                <span class="tool-screen-dots"><i></i><i></i><i></i></span>
+              </div>
+              <div class="tool-screen-viewport tool-ct-stack">
+                <img src="./assets/tools/costtracker-quote-top.webp" width="716" height="192" loading="eager" decoding="async" alt="CostTracker Pro approved quote for Islington Loft and Extension at £154,000.00">
+                <img src="./assets/tools/costtracker-quote-btn.webp" width="716" height="85" loading="eager" decoding="async" alt="Progress billing button in CostTracker Pro">
+              </div>
+            </div>
+          </article>
+
+          <article class="tool-showcase-card">
+            <div class="tool-card-copy">
+              <span class="tool-free-pill">Included free for 12 weeks</span>
+              <div class="tool-title-row">
+                <span class="tool-mini-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" fill="var(--ico-fill)"/><path d="M3 10h18M9 10v10M15 4v6M13 15h4"/></svg></span>
+                <h3>Architect Attractor Lite</h3>
+              </div>
+              <p>Find weekly local planning leads so you can reach out personally to local architects and win better projects.</p>
+            </div>
+            <div class="tool-screen-frame tool-screen-aa">
+              <div class="tool-screen-bar" aria-hidden="true">
+                <span>Architect Attractor Lite · Weekly leads</span>
+                <span class="tool-screen-dots"><i></i><i></i><i></i></span>
+              </div>
+              <div class="tool-screen-viewport tool-aa-panel">
+                <div class="tool-aa-head">
+                  <span class="tool-aa-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" fill="var(--ico-fill)"/><path d="M3 10h18M9 10v10M15 4v6M13 15h4"/></svg></span>
+                  <span class="tool-aa-label">Weekly local planning leads</span>
+                </div>
+                <ul class="tool-aa-list">
+                  <li><span class="tool-aa-check"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg></span><span>Finds weekly local planning applications</span></li>
+                  <li><span class="tool-aa-check"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg></span><span>Shows the architect or agent behind each one</span></li>
+                  <li><span class="tool-aa-check"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg></span><span>So you can reach out personally and win better projects</span></li>
+                </ul>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. DATES AND PRICE + JOIN FORM + 14-DAY BUY-BACK -->
+    <section class="section" id="price">
+      <div class="container">
+        <div class="sec-head sec-head-center">
+          <h2>Dates and price</h2>
+          <p class="sec-lead">This is the only live run with Greg.</p>
+        </div>
+
+        <form class="join-panel" id="join" novalidate>
+          <fieldset class="join-fieldset">
+            <legend class="join-legend">Choose how to pay:</legend>
+            <div class="price-cards" aria-label="Payment options">
+              <label class="price-card is-selected" data-plan-card="full">
+                <div class="price-card-head">
+                  <span class="price-radio-top">
+                    <input type="radio" name="plan" value="full" checked>
+                    <span class="price-plan-name">Pay in full</span>
+                  </span>
+                  <span class="price-figure">£2,495</span>
+                </div>
+                <span class="price-sub">One payment</span>
+                <span class="price-detail">£2,450 if you came to the workshop</span>
+              </label>
+
+              <label class="price-card" data-plan-card="monthly">
+                <div class="price-card-head">
+                  <span class="price-radio-top">
+                    <input type="radio" name="plan" value="monthly">
+                    <span class="price-plan-name">Spread the cost</span>
+                  </span>
+                  <span class="price-figure">3 x £900</span>
+                </div>
+                <span class="price-sub">£2,700 total</span>
+                <span class="price-detail">£855 first, then two payments of £900 if you came to the workshop</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="join-fields-row" data-pay>
+            <div>
+              <label class="join-label" for="joinEmail">Your email</label>
+              <input class="join-input" id="joinEmail" maxlength="254" name="email" type="email" autocomplete="email" required placeholder="you@yourbuildingcompany.co.uk">
+              <span class="join-hint">Came to the workshop? Use the email you booked it with.</span>
+            </div>
+            <div>
+              <label class="join-label" for="joinBusinessName">Business name</label>
+              <input class="join-input" id="joinBusinessName" maxlength="100" name="businessName" type="text" autocomplete="organization" required placeholder="Your building company name">
+            </div>
+          </div>
+
+          <div class="join-auth-wrap" id="monthlyAuthWrap" hidden>
+            <label class="join-checkbox-label" for="monthlyAuthTick">
+              <input id="monthlyAuthTick" name="monthlyAuth" type="checkbox">
+              <span id="monthlyAuthText">I authorise Develop Coaching Pty Ltd to take my 3 monthly course payments of £900 from this card. If you have a £45 workshop credit, it comes off the first payment.</span>
+            </label>
+          </div>
+
+          <p class="join-card-note" data-pay>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="var(--ico-fill)"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            <span id="joinCardNoteText">We save your card so you can add the software later with one tap if you want it. You will not be charged for software unless you choose it.</span>
+          </p>
+
+          <div class="join-turnstile" id="joinTurnstile" data-pay></div>
+
+          <div class="join-action-band">
+            <button type="submit" class="btn-primary join-submit" id="joinSubmit" data-pay>Continue to payment</button>
+            <div class="join-buyback">
+              <svg class="join-buyback-seal" viewBox="0 0 120 120" role="img" aria-label="14-day buy-back guarantee seal">
+                <circle cx="60" cy="60" r="56" fill="#fdce36"/>
+                <circle cx="60" cy="60" r="49" fill="none" stroke="#222123" stroke-width="2.5" stroke-dasharray="4 3"/>
+                <circle cx="60" cy="60" r="35" fill="#222123"/>
+                <text x="60" y="57" text-anchor="middle" font-family="Archivo, Arial, sans-serif" font-size="24" font-weight="900" fill="#fdce36">14</text>
+                <text x="60" y="75" text-anchor="middle" font-family="Archivo, Arial, sans-serif" font-size="11" font-weight="800" letter-spacing="1.2" fill="#ffffff">DAYS</text>
+              </svg>
+              <p><strong>14-day buy-back from joining.</strong> If you decide Trade to Company isn't for you within 14 days of joining, email <a href="mailto:hello@develop-coaching.com">hello@develop-coaching.com</a> and we will refund every penny you have paid.</p>
+            </div>
+          </div>
+          <p class="join-mock-msg" id="joinMsg" role="status" aria-live="polite" hidden></p>
+
+          <div class="talk-first-row">
+            <p class="call-sub-line">Want to talk it through first? <a href="https://link.flow-build.com/widget/booking/nlKVAdk1pdMWdpbRiwq5" target="_blank" rel="noopener">Book a 30-minute call</a></p>
+            <p class="call-sub-line terms-sub-line"><a href="/trade-to-company-terms/">Trade to Company terms</a></p>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- 8. ABOUT GREG -->
+    <section class="section section-dark blueprint-grid on-dark" id="about">
+      <div class="container">
+        <div class="about-card">
+          <div>
+            <div class="about-photo-frame">
+              <img src="./assets/greg-about-coaching.webp" width="960" height="720" loading="eager" decoding="async" alt="Greg Wilkes leaning in to coach a table of UK builders at the Build and Scale Summit, June 2026">
+            </div>
+            <p class="about-photo-cap">Greg coaching UK builders at the Build and Scale Summit, June 2026.</p>
+          </div>
+          <div class="about-copy">
+            <h2>About Greg</h2>
+            <p>I have spent 30 years in construction. I started on the tools, built loft conversions, scaled a building business, went bust, and rebuilt from the ground up.</p>
+            <p>Today I run Develop Coaching, helping UK builders build companies that give them more time, more freedom, and more money. Everything inside these 12 weeks comes from what actually works on UK sites and in the office behind them, warts and all.</p>
+            <p class="about-sig"><strong>Greg Wilkes</strong>, founder of Develop Coaching</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Proof 1: Real Builder Stories -->
+    <section class="section" id="proof">
+      <div class="container">
+        <div class="sec-head sec-head-center">
+          <h2>What builders say about Develop Coaching</h2>
+          <p class="sec-lead">Trade to Company starts on 13 January 2027, so this live run has not taken place yet. Below are UK builders talking about working with Greg and Develop Coaching across our other coaching programmes.</p>
+        </div>
+
+        <div class="story-grid" id="storiesGrid" data-collapse>
+          <!-- Lead verbatim quote stories -->
+          <article class="story story-lead">
+            <div class="story-video" data-yt="snrx2DrLISg" data-title="Mike and Nick's story"></div>
+            <div class="story-body">
+              <blockquote>"From two tradesmen and a labourer to a team of eight"</blockquote>
+              <div class="who">Mike and Nick, kitchens and extensions</div>
+              <p class="stat">Monthly turnover up from about £35,000 to about £80,000.</p>
+            </div>
+          </article>
+
+          <article class="story story-quote-card">
+            <div class="story-body">
+              <span class="quote-icon-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 8H5.5v5h3v3H5.5M18.5 8h-4v5h3v3h-3" fill="var(--ico-fill)"/></svg></span>
+              <blockquote>"I was working probably 14 hour days ... the profit wasn't as good as what you thought it was going to be"</blockquote>
+              <div class="who">George, builder</div>
+              <p class="stat">He wanted his time back. Now every enquiry gets a set call-back time, set questions and a structured quote.</p>
+              <button type="button" class="story-inline-play" data-inline-yt="gKrNClKEzVU" data-title="George's story"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="var(--ico-fill)"/><polygon points="10 8.5 16.5 12 10 15.5 10 8.5" fill="currentColor"/></svg><span>Watch George's story</span></button>
+            </div>
+          </article>
+
+          <article class="story story-quote-card">
+            <div class="story-body">
+              <span class="quote-icon-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 8H5.5v5h3v3H5.5M18.5 8h-4v5h3v3h-3" fill="var(--ico-fill)"/></svg></span>
+              <blockquote>"I don't feel as overwhelmed because I feel like I've got a strategy for each of the areas of the business now."</blockquote>
+              <div class="who">Robert McGill, construction business owner</div>
+              <p class="stat">Before: "ridiculously long hours, weekends, not seeing my kids".</p>
+              <button type="button" class="story-inline-play" data-inline-yt="B5ZTJu97_Gs" data-start="40" data-end="46" data-title="Robert McGill's story"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="var(--ico-fill)"/><polygon points="10 8.5 16.5 12 10 15.5 10 8.5" fill="currentColor"/></svg><span>Watch Robert's story</span></button>
+            </div>
+          </article>
+
+          <!-- Additional builder stories behind "Show more" (non-quote summaries styled as caption cards, not quote cards) -->
+          <article class="story story-caption-card" id="story-dave-darby" data-more hidden>
+            <div class="story-body">
+              <span class="stat-tag">Member result</span>
+              <p class="summary">Turnover moved from £150,000 to £635,000.</p>
+              <div class="who">Dave Darby</div>
+              <p class="stat">Develop Coaching member</p>
+            </div>
+          </article>
+
+          <article class="story story-caption-card" data-more hidden>
+            <div class="story-body">
+              <span class="stat-tag">Off the tools</span>
+              <p class="summary">Moving off the tools and building a clearer business plan and pricing process.</p>
+              <div class="who">James Wilcock</div>
+              <p class="stat">Develop Coaching member</p>
+            </div>
+          </article>
+
+          <article class="story" data-more hidden>
+            <div class="story-video" data-yt="7iLnXeuYoMg" data-title="Bradley Wheaton's story"></div>
+            <div class="story-body">
+              <blockquote>"Go directly for the architects"</blockquote>
+              <div class="who">Bradley Wheaton, construction business owner</div>
+              <p class="stat">He'd been paying for leads on lead sites and overspending. £440k turnover in his second year.</p>
+            </div>
+          </article>
+
+          <article class="story" data-more hidden>
+            <div class="story-video" data-yt="AePCs4liO0Q" data-title="Brad's story"></div>
+            <div class="story-body">
+              <blockquote>"Implementing cost tracking systems allows us to monitor each project individually"</blockquote>
+              <div class="who">Brad, family building company (new builds, extensions, lofts and refurbs)</div>
+              <p class="stat">He now tracks the cost of each project on its own. In his words, it "gives you a much better business".</p>
+            </div>
+          </article>
+
+          <article class="story" data-more hidden>
+            <div class="story-video" data-yt="4w0XjmkgUx0" data-title="Valy Stan's story"></div>
+            <div class="story-body">
+              <blockquote>"I had few doubts in my mind whether this is going to work"</blockquote>
+              <div class="who">Valy Stan, construction business owner</div>
+              <p class="stat">He'd read the book, had the call, and still wasn't sure. Processes and delegation freed up most of his time.</p>
+            </div>
+          </article>
+        </div>
+
+        <div class="show-more-wrap">
+          <button type="button" class="show-more" data-show-more aria-expanded="false" aria-controls="storiesGrid" data-label-closed="Show more builder stories" data-label-open="Show fewer builder stories">Show more builder stories</button>
+        </div>
+        <p class="proof-note">Self-reported member results from Develop Coaching's other programmes. Individual results vary.</p>
+
+        <div class="section-cta-bar">
+          <div class="cta-stack cta-stack-center">
+            <a class="btn-primary" href="#join">Join Trade to Company</a>
+            <a class="call-sub-link" href="https://link.flow-build.com/widget/booking/nlKVAdk1pdMWdpbRiwq5" target="_blank" rel="noopener">Book a 30-minute call</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Proof 2: Dense WhatsApp wins collage wall (all 26 loaded; all visible on desktop/tablet, clipped with fade + toggle on phone) -->
+    <section class="section on-dark" id="wins">
+      <div class="container-wins">
+        <div class="sec-head sec-head-center">
+          <h2>What members post in the group</h2>
+          <p class="sec-lead">Straight from the members' WhatsApp group. Real wins, big and small.</p>
+        </div>
+
+        <div class="wins-collage-wrap" id="winsCollageWrap">
+          <div class="wins-collage" id="winsWall">
+            <figure class="win-shot"><img src="./assets/wins/win-49b.webp" width="620" height="163" loading="eager" decoding="async" alt="WhatsApp win: Picked up a £100k extension on Friday."><figcaption class="shot-fallback" hidden>WhatsApp win: Picked up a £100k extension on Friday.</figcaption></figure>
+          <figure class="win-shot"><img src="./assets/wins/win-01.webp" width="620" height="194" loading="eager" decoding="async" alt="WhatsApp win: Just turned over the largest month to date."><figcaption class="shot-fallback" hidden>WhatsApp win: Just turned over the largest month to date.</figcaption></figure>
+          <figure class="win-shot"><img src="./assets/wins/win-35.webp" width="620" height="199" loading="eager" decoding="async" alt="WhatsApp win: Won 7 projects in a week, now fully booked until Christmas."><figcaption class="shot-fallback" hidden>WhatsApp win: Won 7 projects in a week, now fully booked until Christmas.</figcaption></figure>
+          <figure class="win-shot"><img src="./assets/wins/win-15.webp" width="620" height="156" loading="eager" decoding="async" alt="WhatsApp win: New project won with a new client."><figcaption class="shot-fallback" hidden>WhatsApp win: New project won with a new client.</figcaption></figure>
+          <figure class="win-shot"><img src="./assets/wins/win-50b.webp" width="620" height="107" loading="eager" decoding="async" alt="WhatsApp win: 3 big tenders have arrived last week."><figcaption class="shot-fallback" hidden>WhatsApp win: 3 big tenders have arrived last week.</figcaption></figure>
+          <figure class="win-shot"><img src="./assets/wins/win-54.webp" width="620" height="200" loading="eager" decoding="async" alt="WhatsApp win: Largest contract to date starting today, £250k-plus."><figcaption class="shot-fallback" hidden>WhatsApp win: Largest contract to date starting today, £250k-plus.</figcaption></figure>
+          <figure class="win-shot"><img src="./assets/wins/win-34.webp" width="620" height="345" loading="eager" decoding="async" alt="WhatsApp win: Planning pre-approved for a 6 house development in the green belt using the grey belt approach."><figcaption class="shot-fallback" hidden>WhatsApp win: Planning pre-approved for a 6 house development in the green belt using the grey belt approach.</figcaption></figure>
+          <figure class="win-shot"><img src="./assets/wins/win-20.webp" width="620" height="310" loading="eager" decoding="async" alt="WhatsApp win: Handed over 3 projects on time to clients this week, connected with two new architects, invited to tender for two projects."><figcaption class="shot-fallback" hidden>WhatsApp win: Handed over 3 projects on time to clients this week, connected with two new architects, invited to tender for two projects.</figcaption></figure>
+          <figure class="win-shot"><img src="./assets/wins/win-19.webp" width="585" height="338" loading="eager" decoding="async" alt="WhatsApp win: Started the Develop Coaching course, secured new project for March, built relationships with 2 new architects."><figcaption class="shot-fallback" hidden>WhatsApp win: Started the Develop Coaching course, secured new project for March, built relationships with 2 new architects.</figcaption></figure>
+          <figure class="win-shot"><img src="./assets/wins/win-32.webp" width="620" height="191" loading="eager" decoding="async" alt="WhatsApp win: Won a £250k pool house project in Surrey, start on site this morning."><figcaption class="shot-fallback" hidden>WhatsApp win: Won a £250k pool house project in Surrey, start on site this morning.</figcaption></figure>
+          <figure class="win-shot"><img src="./assets/wins/win-04.webp" width="617" height="263" loading="eager" decoding="async" alt="WhatsApp win: Won a £380k passivhaus fit out locally."><figcaption class="shot-fallback" hidden>WhatsApp win: Won a £380k passivhaus fit out locally.</figcaption></figure>
+          <figure class="win-shot"><img src="./assets/wins/win-11.webp" width="620" height="217" loading="eager" decoding="async" alt="WhatsApp win: Land development secured, turnover up 30% last month, new project secured."><figcaption class="shot-fallback" hidden>WhatsApp win: Land development secured, turnover up 30% last month, new project secured.</figcaption></figure>
+          <figure class="win-shot"><img src="./assets/wins/win-33.webp" width="620" height="325" loading="eager" decoding="async" alt="WhatsApp win: Won a £305k-plus extension and renovation with a new architect nurtured for 6 to 9 months."><figcaption class="shot-fallback" hidden>WhatsApp win: Won a £305k-plus extension and renovation with a new architect nurtured for 6 to 9 months.</figcaption></figure>
+          <figure class="win-shot"><img src="./assets/wins/win-18.webp" width="620" height="245" loading="eager" decoding="async" alt="WhatsApp win: Currently working through our biggest project all going well, priced new vets practice build."><figcaption class="shot-fallback" hidden>WhatsApp win: Currently working through our biggest project all going well, priced new vets practice build.</figcaption></figure>
+          <figure class="win-shot"><img src="./assets/wins/win-02.webp" width="620" height="241" loading="eager" decoding="async" alt="WhatsApp win: Just won Specifier of the year at Designerati."><figcaption class="shot-fallback" hidden>WhatsApp win: Just won Specifier of the year at Designerati.</figcaption></figure>
+          <figure class="win-shot"><img src="./assets/wins/win-06.webp" width="542" height="347" loading="eager" decoding="async" alt="WhatsApp win: Went to first networking event and spoke about our business in front of 50 strangers."><figcaption class="shot-fallback" hidden>WhatsApp win: Went to first networking event and spoke about our business in front of 50 strangers.</figcaption></figure>
+          <figure class="win-shot"><img src="./assets/wins/win-13.webp" width="620" height="204" loading="eager" decoding="async" alt="WhatsApp win: Won £440k new build, just need to sign contract."><figcaption class="shot-fallback" hidden>WhatsApp win: Won £440k new build, just need to sign contract.</figcaption></figure>
+          <figure class="win-shot"><img src="./assets/wins/win-39.webp" width="620" height="275" loading="eager" decoding="async" alt="WhatsApp win: Bought our first heritage project, a local landmark, and sold 2 houses."><figcaption class="shot-fallback" hidden>WhatsApp win: Bought our first heritage project, a local landmark, and sold 2 houses.</figcaption></figure>
+          <figure class="win-shot"><img src="./assets/wins/win-58.webp" width="620" height="352" loading="eager" decoding="async" alt="WhatsApp win: Contract signed on a project in Cobham."><figcaption class="shot-fallback" hidden>WhatsApp win: Contract signed on a project in Cobham.</figcaption></figure>
+          <figure class="win-shot"><img src="./assets/wins/win-14.webp" width="620" height="234" loading="eager" decoding="async" alt="WhatsApp win: New site manager started and office refurbishment nearly finished."><figcaption class="shot-fallback" hidden>WhatsApp win: New site manager started and office refurbishment nearly finished.</figcaption></figure>
+          <figure class="win-shot"><img src="./assets/wins/win-12.webp" width="619" height="305" loading="eager" decoding="async" alt="WhatsApp win: Connected with new architects and interior designers, nurture sequence set up, biggest tender to date."><figcaption class="shot-fallback" hidden>WhatsApp win: Connected with new architects and interior designers, nurture sequence set up, biggest tender to date.</figcaption></figure>
+          <figure class="win-shot"><img src="./assets/wins/win-07.webp" width="536" height="346" loading="eager" decoding="async" alt="WhatsApp win: Reached out to land agents and added a £400k single new build project to the pipeline."><figcaption class="shot-fallback" hidden>WhatsApp win: Reached out to land agents and added a £400k single new build project to the pipeline.</figcaption></figure>
+          <figure class="win-shot"><img src="./assets/wins/win-09.webp" width="620" height="284" loading="eager" decoding="async" alt="WhatsApp win: Locked in a deal with an investor to develop 2 new builds with a local land purchase."><figcaption class="shot-fallback" hidden>WhatsApp win: Locked in a deal with an investor to develop 2 new builds with a local land purchase.</figcaption></figure>
+          <figure class="win-shot"><img src="./assets/wins/win-61.webp" width="620" height="277" loading="eager" decoding="async" alt="WhatsApp win: Won another £200k contract starting 15th September."><figcaption class="shot-fallback" hidden>WhatsApp win: Won another £200k contract starting 15th September.</figcaption></figure>
+          <figure class="win-shot"><img src="./assets/wins/win-57.webp" width="620" height="199" loading="eager" decoding="async" alt="WhatsApp win: Secured our biggest project to date today, £350k."><figcaption class="shot-fallback" hidden>WhatsApp win: Secured our biggest project to date today, £350k.</figcaption></figure>
+          <figure class="win-shot"><img src="./assets/wins/win-56.webp" width="620" height="282" loading="eager" decoding="async" alt="WhatsApp win: Won our biggest project to date, £490k plus VAT."><figcaption class="shot-fallback" hidden>WhatsApp win: Won our biggest project to date, £490k plus VAT.</figcaption></figure>
+          </div>
+          <div class="wins-fade" aria-hidden="true"></div>
+        </div>
+
+        <div class="show-more-wrap wins-mobile-toggle">
+          <button type="button" class="show-more wins-show-more" id="toggleWinsWall" aria-expanded="false" aria-controls="winsWall">Show more wins</button>
+        </div>
+        <p class="proof-note">Shared in the Develop Coaching members' group. Self-reported. Individual results vary.</p>
+      </div>
+    </section>
+
+    <!-- Proof 3: Google reviews wall (heading "Google reviews" with no score) -->
+    <section class="section" id="reviews">
+      <div class="container">
+        <div class="sec-head sec-head-center">
+          <h2>Google reviews</h2>
+          <p class="sec-lead">A selection of our Google reviews.</p>
+        </div>
+
+        <div class="proof-shots-grid" id="reviewsWall" data-collapse>
+          <figure class="review-shot"><img src="/vsl/reviews/review-01.webp" width="784" height="437" loading="eager" decoding="async" alt="Google review from Will Mcdermott: Six months in, it helped turn my business around, and our profits reflect it."><figcaption class="shot-fallback" hidden>Google review from Will Mcdermott: Six months in, it helped turn my business around, and our profits reflect it.</figcaption></figure>
+          <figure class="review-shot"><img src="/vsl/reviews/review-02.webp" width="784" height="314" loading="eager" decoding="async" alt="Google review from Ellis Wiseman: We now have a two-year pipeline of work in place."><figcaption class="shot-fallback" hidden>Google review from Ellis Wiseman: We now have a two-year pipeline of work in place.</figcaption></figure>
+          <figure class="review-shot" data-more hidden><img data-src="/vsl/reviews/review-05.webp" width="784" height="437" loading="lazy" decoding="async" alt="Google review from Greg Partridge: Helped boost profits, gave more family time, and made running the business enjoyable again."><figcaption class="shot-fallback" hidden>Google review from Greg Partridge: Helped boost profits, gave more family time, and made running the business enjoyable again.</figcaption></figure>
+          <figure class="review-shot" data-more hidden><img data-src="/vsl/reviews/review-04.webp" width="784" height="355" loading="lazy" decoding="async" alt="Google review from Steve Massey: Greg helped me focus on bigger goals and set up the business to increase turnover and profits."><figcaption class="shot-fallback" hidden>Google review from Steve Massey: Greg helped me focus on bigger goals and set up the business to increase turnover and profits.</figcaption></figure>
+          <figure class="review-shot" data-more hidden><img data-src="/vsl/reviews/review-06.webp" width="784" height="273" loading="lazy" decoding="async" alt="Google review from Greg Timms: Now running a more efficient and profitable business."><figcaption class="shot-fallback" hidden>Google review from Greg Timms: Now running a more efficient and profitable business.</figcaption></figure>
+          <figure class="review-shot" data-more hidden><img data-src="/vsl/reviews/review-14.webp" width="784" height="314" loading="lazy" decoding="async" alt="Google review from Sophie and Neil Harrold: Came in burnt out, leaving with fresh energy to make positive changes."><figcaption class="shot-fallback" hidden>Google review from Sophie and Neil Harrold: Came in burnt out, leaving with fresh energy to make positive changes.</figcaption></figure>
+          <figure class="review-shot" data-more hidden><img data-src="/vsl/reviews/review-18.webp" width="784" height="355" loading="lazy" decoding="async" alt="Google review from Craig Biggadike: Greg can relate to problems on site and how to solve them."><figcaption class="shot-fallback" hidden>Google review from Craig Biggadike: Greg can relate to problems on site and how to solve them.</figcaption></figure>
+          <figure class="review-shot" data-more hidden><img data-src="/vsl/reviews/review-24.webp" width="784" height="355" loading="lazy" decoding="async" alt="Google review from Roxanne Davies: Practical tools I can apply immediately."><figcaption class="shot-fallback" hidden>Google review from Roxanne Davies: Practical tools I can apply immediately.</figcaption></figure>
+          <figure class="review-shot" data-more hidden><img data-src="/vsl/reviews/review-27.webp" width="784" height="314" loading="lazy" decoding="async" alt="Google review from Jim Prior: Tips we could implement straight away."><figcaption class="shot-fallback" hidden>Google review from Jim Prior: Tips we could implement straight away.</figcaption></figure>
+          <figure class="review-shot" data-more hidden><img data-src="/vsl/reviews/review-32.webp" width="784" height="273" loading="lazy" decoding="async" alt="Google review from Robert Biegala: Learned how to reach potential leads and market my business."><figcaption class="shot-fallback" hidden>Google review from Robert Biegala: Learned how to reach potential leads and market my business.</figcaption></figure>
+          <figure class="review-shot" data-more hidden><img data-src="/vsl/reviews/review-38.webp" width="784" height="273" loading="lazy" decoding="async" alt="Google review from Michael Angelo: Greg's ability to simplify complex business issues."><figcaption class="shot-fallback" hidden>Google review from Michael Angelo: Greg's ability to simplify complex business issues.</figcaption></figure>
+        </div>
+
+        <div class="show-more-wrap">
+          <button type="button" class="show-more" data-show-more aria-expanded="false" aria-controls="reviewsWall" data-label-closed="Show more Google reviews" data-label-open="Show fewer Google reviews">Show more Google reviews</button>
+        </div>
+        <p class="proof-note"><a href="https://www.google.com/maps/place/?q=place_id:ChIJ-Xs99F8FdkgRYoC1NcPV18c" target="_blank" rel="noopener">See them all on Google</a></p>
+      </div>
+    </section>
+
+    <!-- 9. FAQ -->
+    <section class="section section-concrete" id="faq">
+      <div class="container">
+        <div class="faq-layout">
+          <div class="faq-sticky">
+            <div class="try-square-rule" aria-hidden="true"></div>
+            <h2>Frequently asked questions</h2>
+          </div>
+          <div class="faq-list">
+            <details class="faq-item">
+              <summary><span>What if I can't attend a session live?</span><span class="faq-toggle" aria-hidden="true">+</span></summary>
+              <div class="faq-answer">
+                <p>Every single session is recorded, and you keep access for 12 months. Showing up live on Wednesdays at 7.30pm UK is great for asking questions on your own jobs, though missing a night will never leave you behind.</p>
+              </div>
+            </details>
+            <details class="faq-item">
+              <summary><span>How much time do I need each week?</span><span class="faq-toggle" aria-hidden="true">+</span></summary>
+              <div class="faq-answer">
+                <p>Plan for the weekly live online session (Wednesdays, 7.30pm to 9.00pm UK) plus one evening to put that week's step to work on a live job you are already running.</p>
+              </div>
+            </details>
+            <details class="faq-item">
+              <summary><span>I work on my own with subbies. Will this still fit me?</span><span class="faq-toggle" aria-hidden="true">+</span></summary>
+              <div class="faq-answer">
+                <p>Yes. Whether you are solo with subbies or running a small team under £750k, every system is kept simple and practical so you only build what you actually need.</p>
+              </div>
+            </details>
+            <details class="faq-item">
+              <summary><span>I am already turning over more than £750k. Should I join?</span><span class="faq-toggle" aria-hidden="true">+</span></summary>
+              <div class="faq-answer">
+                <p>No. Trade to Company is built specifically for builders under £750k who are still on the tools. If you are past £750k, <a href="/book-a-call/" target="_blank" rel="noopener">book a Scale Session instead</a> and we will look at the right next step for your business.</p>
+              </div>
+            </details>
+            <details class="faq-item">
+              <summary><span>I am not great with tech or AI. Will I get left behind?</span><span class="faq-toggle" aria-hidden="true">+</span></summary>
+              <div class="faq-answer">
+                <p>No. Everything is built for builders working from the van. If you can send a voice note or take a photo on your phone, you will be fine.</p>
+              </div>
+            </details>
+            <details class="faq-item">
+              <summary><span>Will Greg run this live again later in the year?</span><span class="faq-toggle" aria-hidden="true">+</span></summary>
+              <div class="faq-answer">
+                <p>No. This is the only live run with Greg. Live online Wednesdays run from 13 January to 31 March 2027, and enrolment closes Tuesday 12 January.</p>
+              </div>
+            </details>
+            <details class="faq-item">
+              <summary><span>What if I join and realise it isn't for me?</span><span class="faq-toggle" aria-hidden="true">+</span></summary>
+              <div class="faq-answer">
+                <p>You are covered by our 14-day buy-back guarantee from the date you join. If it isn't for you within those 14 days, email <a href="mailto:hello@develop-coaching.com">hello@develop-coaching.com</a> and we will refund every penny you have paid.</p>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CLOSING PANEL -->
+    <section class="final-cta blueprint-grid on-dark">
+      <div class="container">
+        <div class="final-cta-inner">
+          <h2>Enrol by Tuesday 12 January</h2>
+          <p class="final-cta-body">Live online Wednesdays with Greg Wilkes start 13 January 2027 (7.30pm to 9.00pm UK), and every session is recorded for 12 months. This is the only live run with Greg.</p>
+          <p class="final-cta-price">£2,495 in full (£2,450 if you came to the workshop) or 3 x £900 (£855 first, then two payments of £900 if you came to the workshop), backed by our 14-day buy-back.</p>
+          <div class="cta-stack cta-stack-center">
+            <a class="btn-primary" href="#join">Join Trade to Company</a>
+            <p class="call-sub-line">Still have a question first? <a href="https://link.flow-build.com/widget/booking/nlKVAdk1pdMWdpbRiwq5" target="_blank" rel="noopener">Book a 30-minute call</a></p>
+          </div>
+          <p class="final-scale-line">Already turning over more than £750k? <a href="/book-a-call/" target="_blank" rel="noopener">Book a Scale Session instead</a>.</p>
+          <p class="final-email">Questions? Email <a href="mailto:hello@develop-coaching.com">hello@develop-coaching.com</a>.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer on-dark">
+    <div class="container footer-inner">
+      <div class="footer-logo-badge">
+        <img src="/wp-content/uploads/2022/11/Screenshot-2022-08-15-at-11.07-1.svg" width="259" height="82" alt="Develop Coaching" loading="eager" decoding="async">
+      </div>
+      <div class="footer-meta">
+        <p>&copy; 2026 Develop Coaching. All rights reserved.</p>
+        <div class="footer-links">
+          <a href="mailto:hello@develop-coaching.com">hello@develop-coaching.com</a>
+          <a href="https://develop-coaching.com/" target="_blank" rel="noopener">develop-coaching.com</a>
+          <a href="/privacy/">Privacy Policy</a>
+          <a href="#" class="cky-banner-element dc-cookie-settings">Cookie settings</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Sticky phone bottom bar: Join ONLY, hidden on Hero and whenever Join form is in view -->
+  <div class="mobile-sticky-bar on-dark" id="mobileStickyBar" role="region" aria-label="Quick enrolment" aria-hidden="true">
+    <a class="btn-primary" href="#join" tabindex="-1">Join Trade to Company</a>
+  </div>
+
+  <script>
+    // Desktop: all 5 stages open; Phone (<= 760px): Stage 1 open, Stages 2-5 collapsed with teasers
+    (function() {
+      var stack = document.getElementById('stagesStack');
+      var btn = document.getElementById('toggleAllStages');
+      if (!stack) return;
+      var items = [].slice.call(stack.querySelectorAll('details.stage-band'));
+      var mq = window.matchMedia('(max-width: 760px)');
+
+      function syncBtn() {
+        if (!btn) return;
+        var allOpen = items.every(function(d) { return d.open; });
+        btn.setAttribute('aria-expanded', allOpen ? 'true' : 'false');
+        btn.textContent = allOpen ? 'Collapse stages' : 'Open all 5 stages';
+      }
+
+      function applyViewportMode(isPhone) {
+        if (isPhone) {
+          items.forEach(function(d, idx) { d.open = (idx === 0); });
+        } else {
+          items.forEach(function(d) { d.open = true; });
+        }
+        syncBtn();
+      }
+
+      applyViewportMode(mq.matches);
+      if (mq.addEventListener) {
+        mq.addEventListener('change', function(e) { applyViewportMode(e.matches); });
+      } else if (mq.addListener) {
+        mq.addListener(function(e) { applyViewportMode(e.matches); });
+      }
+
+      if (btn) {
+        btn.addEventListener('click', function() {
+          var allOpen = items.every(function(d) { return d.open; });
+          items.forEach(function(d, idx) { d.open = allOpen ? (idx === 0) : true; });
+          syncBtn();
+        });
+      }
+      items.forEach(function(d) { d.addEventListener('toggle', syncBtn); });
+    })();
+
+    // Hide header Join and phone sticky-bar Join whenever #join form is on screen
+    (function() {
+      var headerJoin = document.getElementById('headerJoinBtn');
+      var bar = document.getElementById('mobileStickyBar');
+      var barLink = bar && bar.querySelector('a');
+      var hero = document.querySelector('.hero');
+      var joinForm = document.getElementById('join');
+      if (!hero || !joinForm) return;
+
+      function updateFixedJoinControls() {
+        var vh = window.innerHeight || document.documentElement.clientHeight;
+        var formRect = joinForm.getBoundingClientRect();
+        var heroRect = hero.getBoundingClientRect();
+        var formInView = formRect.top < (vh - 16) && formRect.bottom > 56;
+        var pastHero = heroRect.bottom < 80;
+
+        if (headerJoin) {
+          headerJoin.classList.toggle('is-hidden-for-form', formInView);
+          headerJoin.setAttribute('aria-hidden', formInView ? 'true' : 'false');
+          if (formInView) headerJoin.setAttribute('tabindex', '-1');
+          else headerJoin.removeAttribute('tabindex');
+        }
+        if (bar) {
+          var showBar = pastHero && !formInView;
+          bar.classList.toggle('is-visible', showBar);
+          bar.setAttribute('aria-hidden', showBar ? 'false' : 'true');
+          if (barLink) {
+            if (showBar) barLink.removeAttribute('tabindex');
+            else barLink.setAttribute('tabindex', '-1');
+          }
+        }
+      }
+
+      updateFixedJoinControls();
+      window.addEventListener('scroll', updateFixedJoinControls, { passive: true });
+      window.addEventListener('resize', updateFixedJoinControls, { passive: true });
+      if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(updateFixedJoinControls, { threshold: [0, 0.05, 0.25, 0.5] });
+        io.observe(joinForm);
+        io.observe(hero);
+      }
+    })();
+
+    // ------------------------------------------------------------------
+    // Join form: the real Trade to Company checkout. Posts to CHECKOUT.endpoint, which answers with
+    // a Stripe Checkout URL (or a reason it can't); Stripe returns paid buyers to the welcome page.
+    // ------------------------------------------------------------------
+    (function() {
+      var CHECKOUT = {
+        endpoint: '/api/ttc-checkout/',   // trailing slash: the site redirects /api/x to /api/x/ (308)
+        instalments: true,                // the 3-payment option; the server can only switch it off
+        value: { full: 2495, monthly: 900 } // first charge in GBP, sent to Meta when the buyer heads to Stripe
+      };
+      // Open or closed comes only from the server: its settings say closed on load (the close date has
+      // passed or the TTC_SOLD_OUT stop is on), or a booking answer says "closed". No page switch.
+
+      var form = document.getElementById('join');
+      if (!form) return;
+      var qs = new URLSearchParams(window.location.search);
+      var radios = [].slice.call(form.querySelectorAll('input[name="plan"]'));
+      var cards = [].slice.call(form.querySelectorAll('[data-plan-card]'));
+      var authWrap = document.getElementById('monthlyAuthWrap');
+      var tick = document.getElementById('monthlyAuthTick');
+      var tickText = document.getElementById('monthlyAuthText');
+      var cardNote = document.getElementById('joinCardNoteText');
+      var email = document.getElementById('joinEmail');
+      var business = document.getElementById('joinBusinessName');
+      var submit = document.getElementById('joinSubmit');
+      var msg = document.getElementById('joinMsg');
+      var submitLabel = submit.textContent;
+
+      // The one 3-payment wording, the same for every buyer (from the server; never states a credit).
+      var consent = { id: 'C2-monthly-2026-12-17', text: tickText.textContent.replace(/\s+/g, ' ').trim() };
+      var consentId = consent.id;
+      function resetConsent() { tickText.textContent = consent.text; consentId = consent.id; tick.checked = false; }
+
+      var MESSAGES = {
+        paid: 'Your payment has already gone through. Check your inbox for your confirmation, or email hello@develop-coaching.com.',
+        confirm_consent: 'The payment wording has changed. Please tick it to continue.',
+        closed: 'Enrolment has closed. Email hello@develop-coaching.com if you have any questions.',
+        busy: 'Too many tries from your connection. Please wait a few minutes and try again.',
+        invalid: 'Please check your details and try again.',
+        unavailable: 'Booking is temporarily unavailable. Please try again shortly or email hello@develop-coaching.com.'
+      };
+      var NEED_EMAIL = 'Please enter your email address.';
+      var BAD_EMAIL = 'Please check your email address.';
+      var NEED_BUSINESS = 'Please enter your business name.';
+      var NEED_TICK = 'Please tick the box to authorise the 3 monthly payments.';
+      var CHECK_FIRST = 'Please complete the quick check above the button, then try again.';
+      var STILL_LOADING = 'The security check is still loading. Please wait a few seconds and try again.';
+      var NO_SETTINGS = 'Booking is temporarily unavailable. Please refresh the page in a moment, email hello@develop-coaching.com, or book a 30-minute call below.';
+      var CHECK_BLOCKED = "The security check couldn't load. Please turn off any ad or content blocker for this page and reload it, or email hello@develop-coaching.com and we'll help you book.";
+
+      function say(text) { msg.textContent = text || ''; msg.hidden = !text; }
+
+      function currentPlan() {
+        var on = radios.filter(function(r) { return r.checked; })[0];
+        return on && on.value === 'monthly' && CHECKOUT.instalments ? 'monthly' : 'full';
+      }
+      function selectPlan(val) {
+        radios.forEach(function(r) { r.checked = r.value === val; });
+        cards.forEach(function(c) { c.classList.toggle('is-selected', c.getAttribute('data-plan-card') === val); });
+        var isMonthly = val === 'monthly';
+        authWrap.hidden = !isMonthly || closedNow;
+        tick.required = isMonthly;
+        resetConsent(); // a tick given for one plan never carries over
+        say('');
+      }
+      radios.forEach(function(r) { r.addEventListener('change', function() { selectPlan(r.value); }); });
+
+      // Closed state: the price cards stay as information; the form controls go and the message shows.
+      var closedNow = false;
+      function setClosed(on, text) {
+        closedNow = on;
+        [].forEach.call(form.querySelectorAll('[data-pay]'), function(el) { el.hidden = on; });
+        radios.forEach(function(r) { r.disabled = on; });
+        if (on) { authWrap.hidden = true; say(MESSAGES.closed); } // the page's own wording (the only live run)
+      }
+      selectPlan(currentPlan());
+
+      // Hold token: lets THIS browser get its own open checkout back (back button, second click) and
+      // see "your payment has gone through". Kept for this tab only, never shared.
+      var hold = {
+        get: function() { try { return sessionStorage.getItem('ttc_hold') || undefined; } catch (e) { return undefined; } },
+        set: function(v) { try { if (v) sessionStorage.setItem('ttc_hold', v); } catch (e) {} }
+      };
+
+      // UTM values, cleaned the same way the server expects.
+      var attribution = {};
+      ['source', 'medium', 'campaign', 'content', 'term'].forEach(function(f) {
+        var v = (qs.get('utm_' + f) || '').toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50);
+        if (v) attribution[f] = v;
+      });
+
+      // A fresh attempt id for every click; with this browser's hold token the server hands back its
+      // own open checkout, so a retry never makes a second booking.
+      function newAttemptId() {
+        if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+        var a = new Uint8Array(16);
+        (window.crypto || window.msCrypto).getRandomValues(a);
+        return Array.prototype.map.call(a, function(b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+      }
+
+      // Public settings from the server: card notice, the 3-payment wording, Turnstile site key.
+      var widgetId = null, configReady = false, turnstileRequired = false, turnstileFailed = false;
+      function resetCheck() { if (widgetId !== null && window.turnstile) { try { window.turnstile.reset(widgetId); } catch (e) {} } }
+      // If the settings can't be read, the form can't be used safely (no Turnstile, no wording):
+      // say so plainly and leave the call link, instead of a button that leads nowhere.
+      function settingsFailed() {
+        configReady = true;
+        if (closedNow) return;
+        [].forEach.call(form.querySelectorAll('[data-pay]'), function(el) { el.hidden = true; });
+        authWrap.hidden = true;
+        radios.forEach(function(r) { r.disabled = true; });
+        settingsDown = true;
+        say(NO_SETTINGS);
+      }
+      var settingsDown = false;
+      function applySettings(cfg) {
+        configReady = true;
+        if (!cfg || typeof cfg !== 'object') throw new Error('settings');
+        if (cfg.closed === true) { setClosed(true); return; } // enrolment closed: no form on load
+        if (cfg.cardNotice && typeof cfg.cardNotice.text === 'string') cardNote.textContent = cfg.cardNotice.text;
+        if (cfg.monthlyConsent && typeof cfg.monthlyConsent.text === 'string' && cfg.monthlyConsent.id) {
+          consent = { id: cfg.monthlyConsent.id, text: cfg.monthlyConsent.text };
+          if (tickText.textContent.replace(/\s+/g, ' ').trim() !== consent.text) resetConsent(); else consentId = consent.id;
+        }
+        if (cfg.instalments === false && CHECKOUT.instalments) {
+          CHECKOUT.instalments = false;
+          [].forEach.call(form.querySelectorAll('[data-plan-card="monthly"]'), function(el) { el.hidden = true; });
+          selectPlan('full');
+        }
+        if (typeof cfg.turnstileSiteKey !== 'string' || !cfg.turnstileSiteKey) return;
+        turnstileRequired = true;
+        window.onTurnstileLoad = function() {
+          try {
+            widgetId = window.turnstile.render('#joinTurnstile', {
+              sitekey: cfg.turnstileSiteKey, action: 'ttc-checkout',
+              callback: function() { turnstileFailed = false; },
+              'error-callback': function() { turnstileFailed = true; }
+            });
+          } catch (e) { turnstileFailed = true; }
+        };
+        var sc = document.createElement('script');
+        sc.onerror = function() { turnstileFailed = true; };
+        sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileLoad&render=explicit';
+        sc.async = true;
+        sc.defer = true;
+        document.head.appendChild(sc);
+      }
+      function loadSettings(attempt) {
+        fetch(CHECKOUT.endpoint, { headers: { 'Accept': 'application/json' } }).then(function(r) {
+          if (!r.ok) throw new Error('settings ' + r.status);
+          return r.json();
+        }).then(applySettings).catch(function() {
+          if (attempt < 1) { setTimeout(function() { loadSettings(attempt + 1); }, 2500); return; }
+          settingsFailed();
+        });
+      }
+      loadSettings(0);
+
+      function busy(on) {
+        submit.disabled = on;
+        submit.textContent = on ? 'Opening secure checkout...' : submitLabel;
+        radios.forEach(function(r) { r.disabled = on || closedNow || settingsDown; });
+        form.setAttribute('aria-busy', on ? 'true' : 'false');
+      }
+      function stop(text, field) { say(text); if (field && field.focus) field.focus(); }
+
+      form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        if (form.getAttribute('aria-busy') === 'true' || closedNow || settingsDown) return;
+        var plan = currentPlan();
+        var mail = email.value.trim();
+        if (!mail) return stop(NEED_EMAIL, email);
+        if (!email.checkValidity() || mail.indexOf('.', mail.indexOf('@')) < 0) return stop(BAD_EMAIL, email);
+        if (business.value.trim().length < 2) return stop(NEED_BUSINESS, business);
+        if (plan === 'monthly' && !tick.checked) return stop(NEED_TICK, tick);
+        var turnstileToken;
+        if (!configReady) return stop(STILL_LOADING);
+        if (turnstileRequired) {
+          if (widgetId === null || !window.turnstile) return stop(turnstileFailed ? CHECK_BLOCKED : STILL_LOADING);
+          turnstileToken = window.turnstile.getResponse(widgetId) || '';
+          if (!turnstileToken) return stop(turnstileFailed ? CHECK_BLOCKED : CHECK_FIRST);
+        }
+        say('');
+        busy(true);
+        var ctrl = window.AbortController ? new AbortController() : null;
+        var timer = setTimeout(function() { if (ctrl) ctrl.abort(); }, 20000);
+        var body = {
+          email: mail,
+          businessName: business.value.trim(),
+          plan: plan,
+          attemptId: newAttemptId(),
+          attribution: attribution,
+          holdToken: hold.get(),
+          turnstileToken: turnstileToken
+        };
+        if (plan === 'monthly') { body.paymentConsent = tick.checked; body.consentId = consentId; }
+        fetch(CHECKOUT.endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+          signal: ctrl ? ctrl.signal : undefined
+        }).then(function(r) {
+          return r.json().catch(function() { return {}; }).then(function(d) {
+            d = (d && typeof d === 'object') ? d : {};
+            if (r.status === 429 && !d.status) return { status: 'busy' }; // e.g. a firewall rate limit
+            return d;
+          });
+        }).then(function(data) {
+          clearTimeout(timer);
+          resetCheck(); // Turnstile tokens are single use
+          if (data.status === 'ok' && typeof data.url === 'string' && /^https:\/\//.test(data.url)) {
+            hold.set(data.holdToken);
+            if (typeof fbq === 'function') {
+              fbq('track', 'InitiateCheckout', { value: CHECKOUT.value[plan], currency: 'GBP', content_name: 'Trade to Company (' + plan + ')' });
+            }
+            window.location.href = data.url;
+            return;
+          }
+          busy(false);
+          if (data.status === 'closed') { setClosed(true, typeof data.message === 'string' ? data.message : ''); return; }
+          if (data.status === 'confirm_consent' && typeof data.consentText === 'string' && data.consentText && data.consentId) {
+            consent = { id: data.consentId, text: data.consentText };
+            resetConsent(); // the wording was updated: show it and ask for the tick again
+          }
+          var known = MESSAGES[data.status];
+          say(known ? (typeof data.message === 'string' && data.message ? data.message : known) : MESSAGES.unavailable);
+        }).catch(function() {
+          clearTimeout(timer);
+          resetCheck();
+          busy(false);
+          say(MESSAGES.unavailable);
+        });
+      });
+
+      // Coming back from Stripe with the back button restores the page as it was left: make the form
+      // usable again and get a fresh Turnstile token.
+      window.addEventListener('pageshow', function(e) { if (e.persisted) { busy(false); say(''); resetCheck(); } });
+    })();
+
+    // Graceful fallback if any proof image fails to load
+    [].forEach.call(document.querySelectorAll('.win-shot img, .review-shot img'), function(img) {
+      img.addEventListener('error', function() {
+        img.hidden = true;
+        var cap = img.parentNode && img.parentNode.querySelector('.shot-fallback');
+        if (cap) cap.hidden = false;
+      });
+    });
+
+    // Dimensioned click-to-load YouTube embeds
+    function makePlayerFrame(id, start, end, title) {
+      var frame = document.createElement('iframe');
+      frame.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0' + (start ? '&start=' + start : '') + (end ? '&end=' + end : '');
+      frame.title = title;
+      frame.tabIndex = 0;
+      frame.allow = 'accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen';
+      frame.allowFullscreen = true;
+      return frame;
+    }
+
+    [].forEach.call(document.querySelectorAll('.story-video'), function(box) {
+      var id = box.getAttribute('data-yt');
+      var start = box.getAttribute('data-start');
+      var end = box.getAttribute('data-end');
+      var title = box.getAttribute('data-title');
+      var thumb = box.getAttribute('data-thumb') || ('https://i.ytimg.com/vi/' + id + '/hqdefault.jpg');
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.setAttribute('aria-label', 'Play ' + title);
+
+      var poster = document.createElement('img');
+      poster.width = 480;
+      poster.height = 360;
+      poster.decoding = 'async';
+      poster.alt = '';
+      if (box.closest('[hidden]')) {
+        poster.loading = 'lazy';
+        poster.setAttribute('data-poster-src', thumb);
+      } else {
+        poster.loading = 'eager';
+        poster.src = thumb;
+      }
+      btn.appendChild(poster);
+
+      btn.addEventListener('click', function() {
+        var frame = makePlayerFrame(id, start, end, title);
+        box.innerHTML = '';
+        box.appendChild(frame);
+        frame.focus();
+      });
+      box.appendChild(btn);
+    });
+
+    // Inline click-to-play buttons on builder quote cards
+    [].forEach.call(document.querySelectorAll('[data-inline-yt]'), function(btn) {
+      btn.addEventListener('click', function() {
+        var id = btn.getAttribute('data-inline-yt');
+        var start = btn.getAttribute('data-start');
+        var end = btn.getAttribute('data-end');
+        var title = btn.getAttribute('data-title');
+        var wrap = document.createElement('div');
+        wrap.className = 'story-video';
+        wrap.style.marginTop = '12px';
+        wrap.style.borderRadius = '8px';
+        wrap.style.overflow = 'hidden';
+        var frame = makePlayerFrame(id, start, end, title);
+        wrap.appendChild(frame);
+        btn.replaceWith(wrap);
+        frame.focus();
+      });
+    });
+
+    // Expandable proof sections: one column on phone, and Show fewer returns reader cleanly to the same button below header
+    (function() {
+      [].forEach.call(document.querySelectorAll('[data-show-more]'), function(btn) {
+        var section = btn.closest('section');
+        var box = section && section.querySelector('[data-collapse]');
+        if (!box) return;
+        btn.addEventListener('click', function() {
+          var expanded = btn.getAttribute('aria-expanded') === 'true';
+          var extras = [].slice.call(box.querySelectorAll('[data-more]'));
+          if (!expanded) {
+            extras.forEach(function(el) {
+              el.hidden = false;
+              [].forEach.call(el.querySelectorAll('img[data-src]'), function(img) {
+                img.src = img.getAttribute('data-src');
+                img.removeAttribute('data-src');
+              });
+              [].forEach.call(el.querySelectorAll('img[data-poster-src]'), function(img) {
+                img.src = img.getAttribute('data-poster-src');
+                img.removeAttribute('data-poster-src');
+              });
+            });
+            btn.setAttribute('aria-expanded', 'true');
+            btn.textContent = btn.getAttribute('data-label-open') || 'Show fewer';
+            box.classList.add('is-expanded');
+            if (extras.length) {
+              extras[0].setAttribute('tabindex', '-1');
+              extras[0].focus({ preventScroll: true });
+            }
+          } else {
+            extras.forEach(function(el) { el.hidden = true; });
+            box.classList.remove('is-expanded');
+            btn.setAttribute('aria-expanded', 'false');
+            btn.textContent = btn.getAttribute('data-label-closed') || 'Show more';
+            var header = document.querySelector('.site-header');
+            var headerH = header ? header.getBoundingClientRect().height : 66;
+            var targetY = Math.max(0, window.scrollY + btn.getBoundingClientRect().top - Math.max(headerH + 48, Math.round(window.innerHeight * 0.42)));
+            window.scrollTo({ top: targetY, behavior: 'instant' });
+            btn.focus({ preventScroll: true });
+          }
+        });
+      });
+    })();
+    // Phone-only WhatsApp wins collage expand/collapse (returns focus cleanly to button on collapse)
+    (function() {
+      var btn = document.getElementById('toggleWinsWall');
+      var wrap = document.getElementById('winsCollageWrap');
+      if (!btn || !wrap) return;
+      btn.addEventListener('click', function() {
+        var expanded = btn.getAttribute('aria-expanded') === 'true';
+        wrap.classList.toggle('is-expanded', !expanded);
+        btn.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+        btn.textContent = expanded ? 'Show more wins' : 'Show fewer wins';
+        if (expanded) {
+          var header = document.querySelector('.site-header');
+          var headerH = header ? header.getBoundingClientRect().height : 66;
+          var targetY = Math.max(0, window.scrollY + btn.getBoundingClientRect().top - Math.max(headerH + 48, Math.round(window.innerHeight * 0.42)));
+          window.scrollTo({ top: targetY, behavior: 'instant' });
+          btn.focus({ preventScroll: true });
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
