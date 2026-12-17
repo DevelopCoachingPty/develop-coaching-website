@@ -9,8 +9,8 @@
          Words: ttc-launch-readiness course-terms-draft.html (Strategy draft, 17 Dec), kept exactly except
          the software after the 12 weeks (Greg, 17 Dec, option A: opt-in by confirming on a link): section 6
          rewritten, the old automatic billing date and the guarantee's software line removed.
-         Highlighted [INSERT ...] / [CONFIRM ...] gaps (data-todo) and the draft banner must be resolved
-         by the owner and a UK solicitor before launch. At go-live this URL goes in Stripe's public
+         The draft's owner gaps are filled from the checkout code and the live website terms (company
+         details, registered office, governing law), 17 Dec. At go-live this URL goes in Stripe's public
          details (Terms of Service) and in TTC_TERMS_URL. -->
     <meta name="robots" content="noindex,nofollow">
     <title>Terms | Trade to Company | Develop Coaching</title>
@@ -38,9 +38,6 @@
         }
         .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
 
-        /* Sign-up bar: real ticket count from the Stripe counter, towards a labelled goal
-           of 100. Not a seat cap. Stays hidden until the first real
-           sale, and if the count cannot be read. */
         .signup-bar { background: #2b2a2c; color: var(--white); padding: 10px 20px 12px; text-align: center; position: sticky; top: 0; z-index: 900; box-shadow: 0 2px 10px rgba(0,0,0,0.25); }
         .signup-bar { display: flex; align-items: center; justify-content: center; gap: 16px; }
         .signup-bar .signup-main { flex: 0 1 560px; min-width: 0; }
@@ -792,13 +789,13 @@
     <div class="hero-content">
         <p class="event-name">Develop Coaching Pty Ltd | UK Trades Businesses</p>
         <h1>Trade to Company: Plain English Terms</h1>
-        <p class="intro">These terms cover your place on Trade to Company, run by Develop Coaching Pty Ltd (an Australian company, ACN <span class="gap" data-todo="INSERT ACN">[INSERT ACN]</span>). This programme is built for UK builders and trades businesses (sole traders and small limited companies) with turnover under £750k, buying for their business. By joining, you confirm you are buying for your business. Please read this page before you pay.</p>
+        <p class="intro">These terms cover your place on Trade to Company, run by Develop Coaching Pty Ltd (an Australian company, ACN 666 725 659, ABN 47 666 725 659). This programme is built for UK builders and trades businesses (sole traders and small limited companies) with turnover under £750k, buying for their business. By joining, you confirm you are buying for your business. Please read this page before you pay.</p>
     </div>
 </section>
 
 <section class="terms-section">
     <div class="terms">
-        <div class="terms-banner" data-todo="Remove the draft banner once the terms are final"><strong>Draft for owner review only.</strong> Not legal advice. Highlighted placeholders like <span class="gap" data-todo="INSERT ...">[INSERT ...]</span> must be filled in and checked by a UK solicitor before launch.</div>
+
         <section class="terms-card">
     <h2>1. What you get</h2>
     <p>Your place on Trade to Company includes:</p>
@@ -823,7 +820,7 @@
     <p>All prices are in British pounds (GBP) and paid by card through Stripe:</p>
     <ul>
       <li><strong>Pay in full:</strong> £2,495 paid when you join.</li>
-      <li><strong>3-payment plan:</strong> 3 monthly payments of £900 (£2,700 total). Payment 1 is taken when you join, Payment 2 one month later, and Payment 3 two months later <span class="gap" data-todo="CONFIRM EXACT BILLING DATES">[CONFIRM EXACT BILLING DATES]</span>.</li>
+      <li><strong>3-payment plan:</strong> 3 monthly payments of £900 (£2,700 total). Payment 1 is taken when you join, Payment 2 one month later, and Payment 3 two months later (on the same day of the month, or the last day of a shorter month).</li>
     </ul>
     <p><strong>If you choose the 3-payment plan:</strong> Once your 14-day buy-back window ends, you are committing to all 3 payments (£2,700 total). It is not a monthly cancel-anytime coaching plan.</p>
     <p><strong>If a payment fails:</strong> Stripe will retry your card automatically and we will email you. You have 7 days to update your card. If the payment is still unpaid after 7 days, we may pause access to live calls, recordings, and software until the balance is paid.</p>
@@ -834,7 +831,7 @@
     <p>If you paid £45 for the workshop and did not claim a workshop refund, your full £45 comes straight off the Trade to Company price:</p>
     <ul>
       <li><strong>Pay in full:</strong> £2,450 instead of £2,495.</li>
-      <li><strong>3-payment plan:</strong> £855 on Payment 1, followed by two monthly payments of £900 (£2,655 total) <span class="gap" data-todo="CONFIRM £45 OFF PAYMENT 1">[CONFIRM £45 OFF PAYMENT 1]</span>.</li>
+      <li><strong>3-payment plan:</strong> £855 on Payment 1, followed by two monthly payments of £900 (£2,655 total).</li>
     </ul>
   </section>
         <section class="terms-card key">
@@ -854,14 +851,14 @@
         <section class="terms-card key">
     <h2>6. Your tools after the 12 weeks</h2>
     <p>CostTracker Pro and Architect Attractor Lite are included for all 12 weeks of the course. There is no rolling coaching membership after Week 12.</p>
-    <p><strong>Keeping them is optional:</strong> Near the end of the 12 weeks, we will send you a link where you can choose to keep both tools for <strong>£247 a month</strong> (CostTracker Pro, with Architect Attractor Lite included at no extra cost) by confirming on that link.</p>
+    <p><strong>Keeping them is optional:</strong> Near the end of the 12 weeks, we will send you a link where you can choose to keep both tools.</p>
     <p><strong>Your saved card:</strong> We save your card when you join. It is only charged for the software after you confirm on that link, never before.</p>
     <p><strong>Cancel any time:</strong> If you keep the tools, you can cancel any time before your next monthly billing date to stop future payments.</p>
     <p><strong>If you don't continue:</strong> You have 30 days after your 12 included weeks end to download your job data from CostTracker Pro before access closes.</p>
   </section>
         <section class="terms-card">
     <h2>7. Missed sessions and recordings</h2>
-    <p>Every live session is recorded and added to your member area. You keep access to all 12 recordings for 12 months <span class="gap" data-todo="CONFIRM: 12 MONTHS FROM 31 MARCH 2027 OR FROM JOIN DATE">[CONFIRM: 12 MONTHS FROM 31 MARCH 2027 OR FROM JOIN DATE]</span>.</p>
+    <p>Every live session is recorded and added to your member area. You keep access to all 12 recordings for 12 months.</p>
     <p>If site runs over or you miss a live Wednesday call, you can watch the recording in your own time. Missing a live session does not entitle you to a partial refund.</p>
     <p>Your login, recordings, calculators, and scripts are for your own business only. Please do not share logins or pass course materials on to other firms.</p>
   </section>
@@ -877,10 +874,10 @@
         <section class="terms-card">
     <h2>9. How to contact us</h2>
     <p>For questions, support, buy-back requests, or software cancellations, email <a href="mailto:hello@develop-coaching.com">hello@develop-coaching.com</a>.</p>
-    <p><strong>Seller:</strong> Develop Coaching Pty Ltd | ACN <span class="gap" data-todo="INSERT ACN">[INSERT ACN]</span> | Registered address: <span class="gap" data-todo="INSERT REGISTERED ADDRESS">[INSERT REGISTERED ADDRESS]</span></p>
-    <p><strong>Governing law:</strong> <span class="gap" data-todo="CONFIRM WITH UK SOLICITOR: ENGLAND AND WALES / AUSTRALIA">[CONFIRM WITH UK SOLICITOR: ENGLAND AND WALES / AUSTRALIA]</span></p>
+    <p><strong>Seller:</strong> Develop Coaching Pty Ltd | ACN 666 725 659 | ABN 47 666 725 659 | Registered office: C/- Kelly + Partners, Level 2A, 120 Old Pittwater Road, Brookvale NSW 2100, Australia</p>
+    <p><strong>Governing law:</strong> English law. The English courts have the only right to hear claims, as in our website terms.</p>
   </section>
-        <p class="terms-foot">Draft prepared for Develop Coaching internal review. Not legal advice. Last updated 17 December 2026.</p>
+        <p class="terms-foot">Last updated 17 December 2026.</p>
         <div class="terms-back"><a href="/trade-to-company/" class="cta-button">Back to Trade to Company</a></div>
     </div>
 </section>

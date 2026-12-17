@@ -3199,7 +3199,8 @@
         value: { full: 2495, monthly: 900 } // first charge in GBP, sent to Meta when the buyer heads to Stripe
       };
       // CLOSED: true stops bookings on the page (there is no place limit; this is an emergency stop).
-      // The page also closes by itself if the server answers "closed" (its TTC_SOLD_OUT switch).
+      // The page also closes by itself when the server's settings say closed (on load) or a booking
+      // answer says "closed" (its close date or TTC_SOLD_OUT switch).
       // ?preview=closed or ?preview=open checks each state.
       var CLOSED = false;
 
@@ -3226,7 +3227,7 @@
       var MESSAGES = {
         paid: 'Your payment has already gone through. Check your inbox for your confirmation, or email hello@develop-coaching.com.',
         confirm_consent: 'The payment wording has changed. Please tick it to continue.',
-        closed: 'Bookings for Trade to Company are closed. Email hello@develop-coaching.com and we will let you know about the next one.',
+        closed: 'Enrolment has closed. Email hello@develop-coaching.com if you have any questions.',
         busy: 'Too many tries from your connection. Please wait a few minutes and try again.',
         invalid: 'Please check your details and try again.',
         unavailable: 'Booking is temporarily unavailable. Please try again shortly or email hello@develop-coaching.com.'
@@ -3237,6 +3238,7 @@
       var NEED_TICK = 'Please tick the box to authorise the 3 monthly payments.';
       var CHECK_FIRST = 'Please complete the quick check above the button, then try again.';
       var STILL_LOADING = 'The security check is still loading. Please wait a few seconds and try again.';
+      var NO_SETTINGS = 'Booking is temporarily unavailable. Please refresh the page in a moment, email hello@develop-coaching.com, or book a 30-minute call below.';
       var CHECK_BLOCKED = "The security check couldn't load. Please turn off any ad or content blocker for this page and reload it, or email hello@develop-coaching.com and we'll help you book.";
 
       function say(text) { msg.textContent = text || ''; msg.hidden = !text; }
@@ -3262,7 +3264,7 @@
         closedNow = on;
         [].forEach.call(form.querySelectorAll('[data-pay]'), function(el) { el.hidden = on; });
         radios.forEach(function(r) { r.disabled = on; });
-        if (on) { authWrap.hidden = true; say(typeof text === 'string' && text ? text : MESSAGES.closed); }
+        if (on) { authWrap.hidden = true; say(MESSAGES.closed); } // the page's own wording (the only live run)
       }
       selectPlan(currentPlan());
       var forced = qs.get('preview');
@@ -3294,9 +3296,22 @@
       // Public settings from the server: card notice, the 3-payment wording, Turnstile site key.
       var widgetId = null, configReady = false, turnstileRequired = false, turnstileFailed = false;
       function resetCheck() { if (widgetId !== null && window.turnstile) { try { window.turnstile.reset(widgetId); } catch (e) {} } }
-      fetch(CHECKOUT.endpoint, { headers: { 'Accept': 'application/json' } }).then(function(r) { return r.json(); }).then(function(cfg) {
+      // If the settings can't be read, the form can't be used safely (no Turnstile, no wording):
+      // say so plainly and leave the call link, instead of a button that leads nowhere.
+      function settingsFailed() {
         configReady = true;
-        if (!cfg) return;
+        if (closedNow) return;
+        [].forEach.call(form.querySelectorAll('[data-pay]'), function(el) { el.hidden = true; });
+        authWrap.hidden = true;
+        radios.forEach(function(r) { r.disabled = true; });
+        settingsDown = true;
+        say(NO_SETTINGS);
+      }
+      var settingsDown = false;
+      function applySettings(cfg) {
+        configReady = true;
+        if (!cfg || typeof cfg !== 'object') throw new Error('settings');
+        if (cfg.closed === true) { setClosed(true); return; } // enrolment closed: no form on load
         if (cfg.cardNotice && typeof cfg.cardNotice.text === 'string') cardNote.textContent = cfg.cardNotice.text;
         if (cfg.monthlyConsent && typeof cfg.monthlyConsent.text === 'string' && cfg.monthlyConsent.id) {
           consent = { id: cfg.monthlyConsent.id, text: cfg.monthlyConsent.text };
@@ -3324,19 +3339,29 @@
         sc.async = true;
         sc.defer = true;
         document.head.appendChild(sc);
-      }).catch(function() { configReady = true; });
+      }
+      function loadSettings(attempt) {
+        fetch(CHECKOUT.endpoint, { headers: { 'Accept': 'application/json' } }).then(function(r) {
+          if (!r.ok) throw new Error('settings ' + r.status);
+          return r.json();
+        }).then(applySettings).catch(function() {
+          if (attempt < 1) { setTimeout(function() { loadSettings(attempt + 1); }, 2500); return; }
+          settingsFailed();
+        });
+      }
+      loadSettings(0);
 
       function busy(on) {
         submit.disabled = on;
         submit.textContent = on ? 'Opening secure checkout...' : submitLabel;
-        radios.forEach(function(r) { r.disabled = on || closedNow; });
+        radios.forEach(function(r) { r.disabled = on || closedNow || settingsDown; });
         form.setAttribute('aria-busy', on ? 'true' : 'false');
       }
       function stop(text, field) { say(text); if (field && field.focus) field.focus(); }
 
       form.addEventListener('submit', function(e) {
         e.preventDefault();
-        if (form.getAttribute('aria-busy') === 'true' || closedNow) return;
+        if (form.getAttribute('aria-busy') === 'true' || closedNow || settingsDown) return;
         var plan = currentPlan();
         var mail = email.value.trim();
         if (!mail) return stop(NEED_EMAIL, email);
