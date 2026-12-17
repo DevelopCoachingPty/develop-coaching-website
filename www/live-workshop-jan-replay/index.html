@@ -473,6 +473,7 @@
         .video-frame .placeholder { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 20px; }
         .video-frame mark { background: #fff27a; color: #1a1a1a; padding: 2px 8px; border-radius: 3px; }
         .video-note { text-align: center; font-size: 1.1rem; max-width: 760px; margin: 28px auto 0; }
+        .gap { background: #fff27a; color: #1a1a1a; padding: 1px 6px; border-radius: 4px; font-weight: 700; font-size: 0.95em; } /* wording for Greg to confirm: never live */
         .alt-route { margin-top: 22px; }
         .alt-route a { color: var(--yellow); }
     </style>
@@ -537,6 +538,9 @@ fbq('track', 'PageView');
             <div class="placeholder"><mark>Replay video goes here (added after the live session on 6 January)</mark></div>
         </div>
         <p class="video-note">Have a pen, a calculator, and a rough idea of your last 12 months' turnover and monthly overheads to hand.</p>
+        <!-- Shown only after the fast-action bonus deadline (and, being in this section, only while the replay
+             is open). Wording is a placeholder until Greg confirms it: the "gap" mark fails a test until then. -->
+        <p class="video-note" id="ttcBonusClosedNote" hidden><span class="gap">The early bonuses mentioned in the recording closed at 11.59pm UK on Friday 8 January.</span></p>
     </div>
 </section>
 
@@ -596,6 +600,40 @@ fbq('track', 'PageView');
     f.title = PROGRAMME_NAME + ' Live replay';
     var pl = document.getElementById('player'); pl.textContent = ''; pl.appendChild(f);
   }
+
+  // Fast-action bonus clock, the same rule as the course page: the bonus runs through 23:59:59 UK on
+  // the deadline second inclusive (now < (bonusUntil + 1) seconds), matching the server's
+  // created <= bonusUntil. bonusUntil comes from the checkout settings, else the fixed deadline. "Now" is
+  // the server's clock (the settings reply's Date header); hidden until that is known, and the device clock
+  // is used only if the request fails, has no usable Date, or takes more than 3 seconds.
+  // This is the inverse: a note that the bonuses have closed, shown only AFTER the deadline.
+  (function () {
+    var el = document.getElementById('ttcBonusClosedNote');
+    if (!el || state !== 'open') return; // the note lives in the replay section: nothing to do otherwise
+    var BONUS_UNTIL = 1799452799; // 23:59:59 UK, Friday 8 January 2027
+    var SHOW_WHILE_OPEN = false;
+    var until = BONUS_UNTIL, skew = null, timer = null;
+    function apply() {
+      var left = (until + 1) * 1000 - (Date.now() + (skew || 0)); // open through 23:59:59 inclusive
+      el.hidden = SHOW_WHILE_OPEN ? left <= 0 : left > 0;
+      clearTimeout(timer); // a page left open across the deadline switches by itself
+      if (left > 0 && left < 2147483647) timer = setTimeout(apply, left);
+    }
+    var slow = setTimeout(function () { if (skew === null) { skew = 0; apply(); } }, 3000);
+    fetch('/api/ttc-checkout/', { headers: { 'Accept': 'application/json' } }).then(function (r) {
+      var t = Date.parse(r.headers.get('Date') || '');
+      skew = isFinite(t) && t > 0 ? t - Date.now() : 0; // no usable Date: the device clock
+      clearTimeout(slow);
+      return (r.ok ? r.json() : Promise.resolve(null)).catch(function () { return null; });
+    }).then(function (cfg) {
+      if (cfg && typeof cfg.bonusUntil === 'number' && isFinite(cfg.bonusUntil)) until = cfg.bonusUntil;
+      apply();
+    }).catch(function () {
+      clearTimeout(slow);
+      if (skew === null) skew = 0; // request failed: the device clock decides
+      apply();
+    });
+  })();
 
 })();
 </script>

@@ -936,28 +936,40 @@ if (window.TTC_PURCHASE) {
   if (note && plan === 'full') note.hidden = true;
   if (note && plan === 'monthly') note.querySelector('[data-renewal-prefix]').remove();
 
-  // Fast-action bonus: shown only when this page is viewed before the deadline. Set from the fixed
-  // deadline straight away, then the checkout settings (bonusUntil, unix seconds) can move or end it;
-  // if they can't be read, the fixed deadline stands. "Now" is the server's clock (the settings reply's
-  // Date header) when it has one, else the device clock. The confirmation email decides from the Stripe
-  // purchase time separately; this is only the on-page welcome.
-  var BONUS_UNTIL = 1799452799; // 11.59pm UK, Friday 8 January 2027
-  var bonus = document.getElementById('ttcBonus');
-  var showBonus = function (until, now) { if (bonus) bonus.hidden = !(now < until * 1000); };
-  showBonus(BONUS_UNTIL, Date.now());
-  if (bonus) {
-    fetch('/api/ttc-checkout/', { headers: { 'Accept': 'application/json' } })
-      .then(function (r) {
-        var t = Date.parse(r.headers.get('Date') || '');
-        var now = isFinite(t) && t > 0 ? t : Date.now();
-        var json = r.ok ? r.json() : Promise.resolve(null);
-        return json.catch(function () { return null; }).then(function (cfg) {
-          var until = cfg && typeof cfg.bonusUntil === 'number' && isFinite(cfg.bonusUntil) ? cfg.bonusUntil : BONUS_UNTIL;
-          showBonus(until, now);
-        });
-      })
-      .catch(function () {});
-  }
+  // Fast-action bonus clock, the same rule as the course page: the bonus runs through 23:59:59 UK on
+  // the deadline second inclusive (now < (bonusUntil + 1) seconds), matching the server's
+  // created <= bonusUntil. bonusUntil comes from the checkout settings, else the fixed deadline. "Now" is
+  // the server's clock (the settings reply's Date header); hidden until that is known, and the device clock
+  // is used only if the request fails, has no usable Date, or takes more than 3 seconds.
+  // Shown only when this page is viewed by then. The confirmation email decides from the Stripe purchase
+  // time separately; this is only the on-page welcome.
+  (function () {
+    var el = document.getElementById('ttcBonus');
+    if (!el) return;
+    var BONUS_UNTIL = 1799452799; // 23:59:59 UK, Friday 8 January 2027
+    var SHOW_WHILE_OPEN = true;
+    var until = BONUS_UNTIL, skew = null, timer = null;
+    function apply() {
+      var left = (until + 1) * 1000 - (Date.now() + (skew || 0)); // open through 23:59:59 inclusive
+      el.hidden = SHOW_WHILE_OPEN ? left <= 0 : left > 0;
+      clearTimeout(timer); // a page left open across the deadline switches by itself
+      if (left > 0 && left < 2147483647) timer = setTimeout(apply, left);
+    }
+    var slow = setTimeout(function () { if (skew === null) { skew = 0; apply(); } }, 3000);
+    fetch('/api/ttc-checkout/', { headers: { 'Accept': 'application/json' } }).then(function (r) {
+      var t = Date.parse(r.headers.get('Date') || '');
+      skew = isFinite(t) && t > 0 ? t - Date.now() : 0; // no usable Date: the device clock
+      clearTimeout(slow);
+      return (r.ok ? r.json() : Promise.resolve(null)).catch(function () { return null; });
+    }).then(function (cfg) {
+      if (cfg && typeof cfg.bonusUntil === 'number' && isFinite(cfg.bonusUntil)) until = cfg.bonusUntil;
+      apply();
+    }).catch(function () {
+      clearTimeout(slow);
+      if (skew === null) skew = 0; // request failed: the device clock decides
+      apply();
+    });
+  })();
 
 })();
 </script>

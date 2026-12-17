@@ -8,7 +8,8 @@ const path = require('node:path');
 const ttc = require('../www/api/_lib/ttc');
 
 const REPO = path.resolve(__dirname, '..');
-const PAGES = ['www/trade-to-company/index.html', 'www/trade-to-company-welcome/index.html'];
+// Each page and the id of its bonus-timed element (the replay note is the inverse: shown after).
+const PAGES = { 'www/trade-to-company/index.html': 'ttcBonus', 'www/trade-to-company-welcome/index.html': 'ttcBonus', 'www/live-workshop-jan-replay/index.html': 'ttcBonusClosedNote' };
 const DEADLINE = 1799452799; // 11.59pm UK, Friday 8 January 2027
 const read = (f) => fs.readFileSync(path.join(REPO, f), 'utf8');
 
@@ -17,10 +18,13 @@ test('BONUS the fallback deadline is 11.59pm UK on Friday 8 January 2027, before
   assert.ok(DEADLINE < ttc.config({}).closeAt);
 });
 
-for (const f of PAGES) {
-  test(`BONUS ${f}: hidden in the HTML, same fixed deadline, config can move it, no page switch`, () => {
+for (const [f, id] of Object.entries(PAGES)) {
+  test(`BONUS ${f}: hidden in the HTML, same fixed deadline and cut-off rule, config can move it, no page switch`, () => {
     const html = read(f);
-    assert.match(html, /<[a-z]+ [^>]*id="ttcBonus"[^>]*\bhidden\b[^>]*>/, 'hidden by default, so no-JS and late visitors never see it');
+    assert.match(html, new RegExp(`<[a-z]+ [^>]*id="${id}"[^>]*\\bhidden\\b[^>]*>`), 'hidden by default, so no-JS visitors never see it');
+    assert.match(html, /\(until \+ 1\) \* 1000/, 'one cut-off rule: open through bonusUntil inclusive, like the server created <= bonusUntil');
+    assert.ok(!/[^(]until \* 1000/.test(html), 'no page uses the old exclusive rule');
+    assert.match(html, /3000\)/, 'device clock only after 3 seconds without the server');
     assert.equal(html.match(/var BONUS_UNTIL = (\d+);/)[1], String(DEADLINE));
     assert.match(html, /cfg\.bonusUntil/, 'reads bonusUntil from /api/ttc-checkout/');
     assert.match(html, /\/api\/ttc-checkout\//);

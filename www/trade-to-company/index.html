@@ -1406,7 +1406,7 @@
     /* Fast-action bonus box: hidden in the HTML, shown by the script only before the bonus deadline */
     .bonus-box {
       max-width: 780px;
-      margin: 0 auto 18px;
+      margin: 0 auto 34px;
       background: var(--gold-tint);
       border: 1px solid var(--gold-border);
       border-top: 4px solid var(--gold);
@@ -2040,7 +2040,7 @@
 
       /* Phone Join Form: 14px plan detail, 16px form inputs, compact above-the-fold layout */
       .join-panel { padding: 16px 13px; }
-      .bonus-box { padding: 14px 13px; margin-bottom: 12px; }
+      .bonus-box { padding: 14px 13px; margin-bottom: 28px; }
       .join-legend { font-size: 1rem; margin-bottom: 10px; text-align: left; }
       .price-cards { grid-template-columns: 1fr; gap: 9px; }
       .price-card {
@@ -3303,31 +3303,60 @@
       }
       radios.forEach(function(r) { r.addEventListener('change', function() { selectPlan(r.value); }); });
 
-      // Fast-action bonus box: off unless now is before the deadline. It is set from the fixed deadline
-      // straight away (so the form below never jumps), then the server's settings (bonusUntil, unix
-      // seconds) can move or end it without a deploy; without that field, or if the settings can't be
-      // read, the fixed deadline stands. "Now" is the server's clock (the settings reply's Date header)
-      // once it has answered, so a device clock set wrong can't show or hide it; the device clock is
-      // only the fallback. Off for good once enrolment closes. No page switch: browser checks fake the clock.
-      var BONUS_UNTIL = 1799452799; // 11.59pm UK, Friday 8 January 2027
-      var bonusBox = document.getElementById('ttcBonus'), bonusTimer = null, clockSkew = 0;
+      // Fast-action bonus box. One cut-off rule on every page: the bonus runs through 23:59:59 UK on the
+      // deadline second inclusive (now < (bonusUntil + 1) seconds), the same as the server's
+      // created <= bonusUntil. bonusUntil comes from the settings (so it can end early without a deploy),
+      // else the fixed deadline below. "Now" is the server's clock (the settings reply's Date header); the
+      // box stays hidden until that is known, and the device clock is used only if the request fails, has
+      // no usable Date, or takes more than 3 seconds. Off for good once enrolment closes. No page switch:
+      // browser checks fake the clock.
+      var BONUS_UNTIL = 1799452799; // 23:59:59 UK, Friday 8 January 2027
+      var bonusBox = document.getElementById('ttcBonus'), bonusTimer = null, clockSkew = 0, clockKnown = false, bonusFromConfig = false, bonusCfg = null;
       function useServerClock(r) {
         var t = Date.parse((r && r.headers && r.headers.get('Date')) || '');
-        if (isFinite(t) && t > 0) clockSkew = t - Date.now();
+        clockSkew = isFinite(t) && t > 0 ? t - Date.now() : 0; // no usable Date: the device clock
+        clockKnown = true;
       }
       function applyBonus(cfg) {
         if (!bonusBox) return;
+        if (cfg) { bonusFromConfig = true; bonusCfg = cfg; }
         var until = cfg && typeof cfg.bonusUntil === 'number' && isFinite(cfg.bonusUntil) ? cfg.bonusUntil : BONUS_UNTIL;
-        var left = until * 1000 - (Date.now() + clockSkew);
+        var left = (until + 1) * 1000 - (Date.now() + clockSkew);
         var on = left > 0 && !closedNow && !(cfg && cfg.closed === true);
+        var form = document.getElementById('join');
+        var formTop = on && bonusBox.hidden && form ? form.getBoundingClientRect().top : null;
         bonusBox.hidden = !on;
-        clearTimeout(bonusTimer); // a page left open past the deadline drops the box by itself
-        if (on && left < 2147483647) bonusTimer = setTimeout(function() { bonusBox.hidden = true; }, left);
+        if (formTop !== null) keepPlace(form, formTop);
+        clearTimeout(bonusTimer); // a page left open past the deadline drops the box by itself (checked again then)
+        if (on && left < 2147483647) bonusTimer = setTimeout(function() { applyBonus(bonusCfg); }, left);
       }
+      // Showing the box above the form must not push the form away from a reader already looking at it.
+      // Browsers with scroll anchoring keep it in place themselves (no shift). Without it (Safari): move
+      // back by the shift, and if the reader came on a link to the form or below it (#join, #price) and
+      // hasn't scrolled themselves, land on that target again once the page's smooth jump has settled,
+      // since that jump still aims at the old spot.
+      var readerScrolled = false;
+      ['wheel', 'touchstart', 'keydown'].forEach(function(ev) { window.addEventListener(ev, function() { readerScrolled = true; }, { passive: true, once: true }); });
+      function keepPlace(form, formTop) {
+        var shift = form.getBoundingClientRect().top - formTop;
+        if (shift <= 0) return;
+        if (formTop < window.innerHeight) window.scrollTo({ top: window.pageYOffset + shift, behavior: 'instant' }); // not the page's smooth scroll
+        var target = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+        if (readerScrolled || !target || !(bonusBox.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING)) return;
+        var lastY = -1, still = 0, stopAt = performance.now() + 3000;
+        (function settle() {
+          if (readerScrolled || performance.now() > stopAt) return;
+          still = window.pageYOffset === lastY ? still + 1 : 0;
+          lastY = window.pageYOffset;
+          if (still < 5) { requestAnimationFrame(settle); return; }
+          target.scrollIntoView({ behavior: 'instant', block: 'start' });
+        })();
+      }
+      // Slow settings: after 3 seconds without the server's time, decide on the device clock.
+      setTimeout(function() { if (!clockKnown && !bonusFromConfig) applyBonus(null); }, 3000);
 
       // Closed state: the price cards stay as information; the form controls go and the message shows.
       var closedNow = false;
-      applyBonus(null);
       function setClosed(on, text) {
         closedNow = on;
         if (on && bonusBox) { clearTimeout(bonusTimer); bonusBox.hidden = true; }
@@ -3367,7 +3396,7 @@
       // say so plainly and leave the call link, instead of a button that leads nowhere.
       function settingsFailed() {
         configReady = true;
-        applyBonus(null);
+        if (!bonusFromConfig) applyBonus(null); // settings never came: fixed deadline (server clock if it answered)
         if (closedNow) return;
         [].forEach.call(form.querySelectorAll('[data-pay]'), function(el) { el.hidden = true; });
         authWrap.hidden = true;
@@ -3415,6 +3444,7 @@
           if (!r.ok) { applyBonus(null); throw new Error('settings ' + r.status); } // server clock, fixed deadline
           return r.json();
         }).then(applySettings).catch(function() {
+          if (!clockKnown && !bonusFromConfig) applyBonus(null); // request failed: the device clock decides
           if (attempt < 1) { setTimeout(function() { loadSettings(attempt + 1); }, 2500); return; }
           settingsFailed();
         });
