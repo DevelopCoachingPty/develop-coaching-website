@@ -1403,6 +1403,37 @@
       text-align: center;
     }
 
+    /* Fast-action bonus box: hidden in the HTML, shown by the script only before the bonus deadline */
+    .bonus-box {
+      max-width: 780px;
+      margin: 0 auto 18px;
+      background: var(--gold-tint);
+      border: 1px solid var(--gold-border);
+      border-top: 4px solid var(--gold);
+      border-radius: var(--radius-lg);
+      padding: 20px 28px;
+    }
+    .bonus-box h3 {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 1.2rem;
+      line-height: 1.25;
+      color: var(--ink-strong);
+      margin-bottom: 4px;
+    }
+    .bonus-box > p { font-size: 0.95rem; line-height: 1.45; color: var(--ink); margin-bottom: 12px; }
+    .bonus-list { list-style: none; display: grid; gap: 8px; }
+    .bonus-list li {
+      background: var(--paper);
+      border: 1px solid #efd57d;
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-size: 0.95rem;
+      line-height: 1.4;
+      color: var(--ink);
+    }
+    .bonus-list strong { color: var(--ink-strong); }
+
     /* 8. ABOUT GREG */
     .about-card {
       background: var(--charcoal-soft);
@@ -2007,6 +2038,7 @@
 
       /* Phone Join Form: 14px plan detail, 16px form inputs, compact above-the-fold layout */
       .join-panel { padding: 16px 13px; }
+      .bonus-box { padding: 14px 13px; margin-bottom: 12px; }
       .join-legend { font-size: 1rem; margin-bottom: 10px; text-align: left; }
       .price-cards { grid-template-columns: 1fr; gap: 9px; }
       .price-card {
@@ -2732,6 +2764,18 @@
           <p class="sec-lead">This is the only live run with Greg.</p>
         </div>
 
+        <!-- Fast-action bonus pack. Hidden here so no-JS and late visitors never see it; the join script
+             shows it only before bonusUntil from /api/ttc-checkout/ (or the fixed deadline below it). -->
+        <aside class="bonus-box" id="ttcBonus" aria-labelledby="ttcBonusTitle" hidden>
+          <h3 id="ttcBonusTitle">[PLACEHOLDER] Join by 11.59pm UK on Friday 8 January and get 3 bonuses</h3>
+          <p>[PLACEHOLDER] One line on who qualifies and how the bonuses arrive.</p>
+          <ul class="bonus-list">
+            <li><strong>[PLACEHOLDER] Bonus 1 name.</strong> [PLACEHOLDER] One line on what it is.</li>
+            <li><strong>[PLACEHOLDER] Bonus 2 name.</strong> [PLACEHOLDER] One line on what it is.</li>
+            <li><strong>[PLACEHOLDER] Bonus 3 name.</strong> [PLACEHOLDER] One line on what it is.</li>
+          </ul>
+        </aside>
+
         <form class="join-panel" id="join" novalidate>
           <fieldset class="join-fieldset">
             <legend class="join-legend">Choose how to pay:</legend>
@@ -3255,10 +3299,29 @@
       }
       radios.forEach(function(r) { r.addEventListener('change', function() { selectPlan(r.value); }); });
 
+      // Fast-action bonus box: off unless now is before the deadline. It is set from the fixed deadline
+      // straight away (so the form below never jumps), then the server's settings (bonusUntil, unix
+      // seconds) can move or end it without a deploy; without that field, or if the settings can't be
+      // read, the fixed deadline stands. Off for good once enrolment closes. No page switch: browser
+      // checks fake the clock instead.
+      var BONUS_UNTIL = 1799452799; // 11.59pm UK, Friday 8 January 2027
+      var bonusBox = document.getElementById('ttcBonus'), bonusTimer = null;
+      function applyBonus(cfg) {
+        if (!bonusBox) return;
+        var until = cfg && typeof cfg.bonusUntil === 'number' && isFinite(cfg.bonusUntil) ? cfg.bonusUntil : BONUS_UNTIL;
+        var left = until * 1000 - Date.now();
+        var on = left > 0 && !closedNow && !(cfg && cfg.closed === true);
+        bonusBox.hidden = !on;
+        clearTimeout(bonusTimer); // a page left open past the deadline drops the box by itself
+        if (on && left < 2147483647) bonusTimer = setTimeout(function() { bonusBox.hidden = true; }, left);
+      }
+
       // Closed state: the price cards stay as information; the form controls go and the message shows.
       var closedNow = false;
+      applyBonus(null);
       function setClosed(on, text) {
         closedNow = on;
+        if (on && bonusBox) { clearTimeout(bonusTimer); bonusBox.hidden = true; }
         [].forEach.call(form.querySelectorAll('[data-pay]'), function(el) { el.hidden = on; });
         radios.forEach(function(r) { r.disabled = on; });
         if (on) { authWrap.hidden = true; say(MESSAGES.closed); } // the page's own wording (the only live run)
@@ -3295,6 +3358,7 @@
       // say so plainly and leave the call link, instead of a button that leads nowhere.
       function settingsFailed() {
         configReady = true;
+        applyBonus(null);
         if (closedNow) return;
         [].forEach.call(form.querySelectorAll('[data-pay]'), function(el) { el.hidden = true; });
         authWrap.hidden = true;
@@ -3305,6 +3369,7 @@
       var settingsDown = false;
       function applySettings(cfg) {
         configReady = true;
+        applyBonus(cfg && typeof cfg === 'object' ? cfg : null);
         if (!cfg || typeof cfg !== 'object') throw new Error('settings');
         if (cfg.closed === true) { setClosed(true); return; } // enrolment closed: no form on load
         if (cfg.cardNotice && typeof cfg.cardNotice.text === 'string') cardNote.textContent = cfg.cardNotice.text;
