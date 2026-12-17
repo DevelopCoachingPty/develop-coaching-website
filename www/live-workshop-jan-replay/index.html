@@ -597,12 +597,6 @@ fbq('track', 'PageView');
     var pl = document.getElementById('player'); pl.textContent = ''; pl.appendChild(f);
   }
 
-  // Placeholder links: no live URL yet (see each link's data-todo).
-  [].forEach.call(document.querySelectorAll('a[data-todo]'), function(a){
-    if (a.getAttribute('href') !== '#') return; // real links with a to-do note still work
-    a.title = 'Link to be added: ' + a.getAttribute('data-todo');
-    a.addEventListener('click', function(e){ e.preventDefault(); });
-  });
 })();
 </script>
 
