@@ -19,7 +19,7 @@ const STRIPE_VERSION = '2024-06-20'; // pinned so request shapes never drift (sc
 
 const DEFAULTS = {
   offer: '2027_01', // names the Stripe product, prices and coupon (one per cohort)
-  cohort: '2027-01', // tags customers and checkouts; place counting uses it
+  cohort: '2027-01', // tags customers and checkouts
   // No place limit (Greg, 17 Dec: "Let's just get rid of the cap"). TTC_SOLD_OUT=on is an off-by-default emergency stop.
   openAt: Math.floor(Date.UTC(2026, 11, 1) / 1000), // set TTC_OPEN_AT to the real launch time
   holdMinutes: 31, // checkout link lifetime; Stripe's minimum is 30 and expires_at is stamped just before the create call
@@ -66,7 +66,7 @@ function config(env = process.env) {
     instalmentsEnabled: env.TTC_INSTALMENTS !== 'off',
     instalmentCount: num(env.TTC_INSTALMENT_COUNT, DEFAULTS.instalmentCount),
     instalmentTotalPence: num(env.TTC_INSTALMENT_TOTAL_PENCE, DEFAULTS.instalmentTotalPence),
-    signingSecret: env.TTC_SIGNING_SECRET || null, // signs hold tokens and connection tags
+    signingSecret: env.TTC_SIGNING_SECRET || null, // signs hold tokens
     notifyUrl: env.TTC_NOTIFY_WEBHOOK_URL || null,
     notifySecret: env.TTC_NOTIFY_SECRET || null,
     turnstileSecret: env.TTC_TURNSTILE_SECRET || null,
@@ -91,7 +91,9 @@ const MESSAGES = {
   paid: (c) => `Your payment has gone through. Check your inbox for your confirmation, or email ${c.waitlistEmail}.`,
   unavailable: (c) => `Booking is temporarily unavailable. Please try again shortly or email ${c.waitlistEmail}.`,
   consent: () => 'Please tick to authorise the 3 monthly course payments from your card.',
-  confirmConsent: () => 'Your £45 workshop credit applies, so the payment wording has changed. Please tick it to continue.',
+  confirmConsent: (c, withCredit) => (withCredit
+    ? 'Your £45 workshop credit applies, so the payment wording has changed. Please tick it to continue.'
+    : 'The payment wording has changed. Please tick it to continue.'),
 };
 
 // ---------- small helpers ----------
@@ -109,16 +111,6 @@ const hmac = (secret, text) => crypto.createHmac('sha256', secret).update(text).
 const normEmail = (e) => String(e || '').trim().toLowerCase();
 const validEmail = (e) => typeof e === 'string' && e.length <= 254 && /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/i.test(e);
 
-/** ISO time in UK local time with its offset, e.g. 2027-04-07T09:00:00+01:00. */
-function ukIso(ts) {
-  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit',
-    hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23', timeZoneName: 'longOffset',
-  }).formatToParts(new Date(ts * 1000)).map((p) => [p.type, p.value]));
-  const offset = parts.timeZoneName.replace('GMT', '') || '+00:00';
-  return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}:${parts.second}${offset}`;
-}
-
 /** Split a total into n whole-pence payments: earlier payments carry the odd pence. */
 function splitPence(total, n) {
   if (!Number.isInteger(n) || n < 1) throw new Error('instalment count must be at least 1');
@@ -132,12 +124,12 @@ const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'sev
 const pounds = (pence) => `£${(pence / 100).toLocaleString('en-GB', { minimumFractionDigits: pence % 100 ? 2 : 0, maximumFractionDigits: 2 })}`;
 
 /** The extra line above Pay on the instalment checkout (Strategy wording). */
-function instalmentLine(amounts) {
+function instalmentLine(amounts, creditPence = DEFAULTS.creditPence) {
   const n = amounts.length;
   const total = amounts.reduce((a, b) => a + b, 0);
   const rest = amounts.slice(1);
   const restText = rest.every((x) => x === amounts[0]) ? `${NUMBER_WORDS[rest.length] || rest.length} monthly payments of ${pounds(amounts[0])}` : `then ${rest.map(pounds).join(', ')}`;
-  return `${n}-payment plan: ${n} monthly payments of ${pounds(amounts[0])} (${pounds(total)} total; or ${pounds(amounts[0] - 4500)} today with your £45 workshop credit, then ${restText.replace(/^then /, '')}), charged automatically to your saved card.`;
+  return `${n}-payment plan: ${n} monthly payments of ${pounds(amounts[0])} (${pounds(total)} total; or ${pounds(amounts[0] - creditPence)} today with your ${pounds(creditPence)} workshop credit, then ${restText.replace(/^then /, '')}), charged automatically to your saved card.`;
 }
 
 /**
@@ -363,17 +355,26 @@ async function workshopCredit(stripe, customerId, c) {
   return res.data.find((p) => p.times_redeemed < (p.max_redemptions || 1)) || null;
 }
 
-/** Idempotent: one single-use £45 code restricted to the buyer's TTC customer. */
-async function grantWorkshopCredit(stripe, email, c, source = 'manual') {
+/**
+ * Idempotent: one single-use £45 code restricted to the buyer's TTC customer. If the code was used or
+ * revoked, nothing new is minted unless opts.reissue (ops.js grant --reissue), which adds a suffixed code.
+ */
+async function grantWorkshopCredit(stripe, email, c, source = 'manual', opts = {}) {
   email = normEmail(email);
   if (!validEmail(email)) throw new Error('invalid email');
   const customer = await ensureCustomer(stripe, email, c);
   if (!customer.metadata.ttc_workshop_credit) {
     await stripe.post(`/customers/${customer.id}`, { metadata: { ttc_workshop_credit: c.cohort } });
   }
-  const code = creditCode(customer.id, c);
-  const existing = await stripe.get('/promotion_codes', { code, limit: 1 });
-  if (existing.data[0]) return { email, customerId: customer.id, code, created: false };
+  const usable = await workshopCredit(stripe, customer.id, c);
+  if (usable) return { email, customerId: customer.id, code: usable.code, created: false };
+  const base = creditCode(customer.id, c);
+  let code = base;
+  for (let n = 2; (await stripe.get('/promotion_codes', { code, limit: 1 })).data[0]; n += 1) {
+    if (!opts.reissue) return { email, customerId: customer.id, code: base, created: false, note: 'used or revoked; use --reissue to give a new one' };
+    if (n > 20) throw new Error('too many re-issued codes');
+    code = `${base}-${n}`;
+  }
   await stripe.post('/promotion_codes', {
     coupon: c.couponId, code, customer: customer.id, max_redemptions: 1,
     metadata: { ttc_cohort: c.cohort, source },
@@ -418,7 +419,7 @@ async function grantCreditsFromWorkshopSales(stripe, c, workshopPriceId, since) 
 const TURNSTILE_TEST_PASS = '1x0000000000000000000000000000000AA';
 const TURNSTILE_TEST_FAIL = '2x0000000000000000000000000000000AA';
 
-async function verifyTurnstile(token, ip, secret, fetchImpl = globalThis.fetch, allowedHosts = null) {
+async function verifyTurnstile(token, ip, secret, fetchImpl = globalThis.fetch, allowedHosts = null, expectedAction = null) {
   if (typeof token !== 'string' || !token || token.length > 2048) return false;
   if (secret === TURNSTILE_TEST_PASS) return true;
   if (secret === TURNSTILE_TEST_FAIL) return false;
@@ -427,8 +428,10 @@ async function verifyTurnstile(token, ip, secret, fetchImpl = globalThis.fetch, 
     const res = await fetchImpl('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body, signal: AbortSignal.timeout(8000) });
     const json = await res.json();
     if (json.success !== true) return false;
-    // The token must have been issued on our own site (Cloudflare reports the hostname).
-    return !allowedHosts || !json.hostname || allowedHosts.includes(String(json.hostname).toLowerCase());
+    // The token must have been issued on our own site for this form (fail closed if Cloudflare omits either).
+    if (allowedHosts && !(json.hostname && allowedHosts.includes(String(json.hostname).toLowerCase()))) return false;
+    if (expectedAction && json.action !== expectedAction) return false;
+    return true;
   } catch { return false; }
 }
 
@@ -480,23 +483,25 @@ async function startCheckout(stripe, input, c = config()) {
   const own = found && found.customer === customer.id && isTtc(found, c) ? found : null;
   if (own && isPaid(own)) return { status: 'paid', message: MESSAGES.paid(c) };
   const myHold = own && isHolding(own, t0) ? own : null;
-  // Back button, double click or second tab of the same browser: hand back the same checkout.
-  if (myHold && myHold.metadata.ttc_plan === plan && myHold.url && myHold.expires_at - t0 >= c.reuseHoldSeconds) {
+  const credit = await workshopCredit(stripe, customer.id, c);
+  // Back button, double click or second tab of the same browser: hand back the same checkout, unless the
+  // £45 credit has changed since it was made (granted or revoked by ops), when a fresh one is needed.
+  if (myHold && myHold.metadata.ttc_plan === plan && myHold.url && myHold.expires_at - t0 >= c.reuseHoldSeconds
+    && (myHold.metadata.ttc_credit || '') === (credit ? credit.id : '')) {
     return { status: 'ok', url: myHold.url, sessionId: myHold.id, holdToken: input.holdToken, reused: true };
   }
-  const credit = await workshopCredit(stripe, customer.id, c);
   // The tick must match the wording for this buyer (with or without the £45 credit). If the page showed
   // the other wording, send back the right one to tick; nothing is created or released before that.
   const consent = plan === 'monthly' ? instalmentConsent(c, Boolean(credit)) : null;
   if (consent && input.consentId !== consent.id) {
-    return { status: 'confirm_consent', consentId: consent.id, consentText: consent.text, message: MESSAGES.confirmConsent(c) };
+    return { status: 'confirm_consent', consentId: consent.id, consentText: consent.text, message: MESSAGES.confirmConsent(c, Boolean(credit)) };
   }
   if (myHold && (await expireQuietly(stripe, myHold.id)) === 'complete') return { status: 'paid', message: MESSAGES.paid(c) };
 
   const meta = {
     ttc_cohort: c.cohort, ttc_plan: plan, ttc_terms_version: c.termsVersion,
     ...textMetadata('ttc_card_notice', c.cardNotice), ...(consent ? consentMetadata(consent) : {}),
-    ttc_attempt: attemptTag(input.attemptId, c), ...cleanAttribution(input.attribution),
+    ttc_attempt: attemptTag(input.attemptId, c), ttc_credit: credit ? credit.id : '', ...cleanAttribution(input.attribution),
   };
   const firstPrice = plan === 'full' ? prices.full : prices.instalments.byAmount[prices.instalments.amounts[0]];
   const params = {
@@ -508,7 +513,7 @@ async function startCheckout(stripe, input, c = config()) {
     cancel_url: `${c.siteOrigin}/trade-to-company/`,
     metadata: meta,
     custom_text: {
-      submit: { message: plan === 'monthly' ? `${instalmentLine(prices.instalments.amounts)} ${c.cardNotice.text}` : c.cardNotice.text },
+      submit: { message: plan === 'monthly' ? `${instalmentLine(prices.instalments.amounts, c.creditPence)} ${c.cardNotice.text}` : c.cardNotice.text },
       ...(c.consent ? { terms_of_service_acceptance: { message: c.consentText.replace('{TERMS_URL}', c.termsUrl) } } : {}),
     },
     ...(c.consent ? { consent_collection: { terms_of_service: 'required' } } : {}),
@@ -571,26 +576,37 @@ async function fulfil(stripe, sessionId, c = config(), opts = {}) {
   const email = sessionEmail(s);
   const result = { sessionId, customer: customerId, plan: s.metadata.ttc_plan, outcome: 'fulfilled' };
 
-  // 1. Instalments stop after the agreed number of payments (before anything else can fail).
-  if (s.mode === 'subscription') {
-    const sub = s.subscription;
+  // 1. Instalments stop after the agreed number of payments (before anything else can fail). A
+  //    subscription that has already ended (all 3 paid, refunded or held) is left alone: Stripe has
+  //    detached its schedule and refuses to make a new one.
+  const sub = s.mode === 'subscription' ? s.subscription : null;
+  const subLive = Boolean(sub && !['canceled', 'incomplete_expired'].includes(sub.status));
+  if (sub) {
     let scheduleId = typeof sub.schedule === 'string' ? sub.schedule : sub.schedule && sub.schedule.id;
-    if (!scheduleId) scheduleId = (await stripe.post('/subscription_schedules', { from_subscription: sub.id }, `ttc-sched-${sub.id}`)).id;
-    const sched = await stripe.get(`/subscription_schedules/${scheduleId}`);
-    if (!(sched.metadata && sched.metadata.ttc_role === 'course_instalments')) {
-      await stripe.post(`/subscription_schedules/${scheduleId}`, {
-        end_behavior: 'cancel', proration_behavior: 'none',
-        metadata: { ttc_cohort: c.cohort, ttc_role: 'course_instalments' },
-        phases: schedulePhases(prices.instalments, sched.phases[0].start_date, c),
-      }, `ttc-sched-update-${scheduleId}`);
+    if (subLive && !scheduleId) {
+      if (opts.dryRun) (opts.log || console.log)(`WOULD POST /v1/subscription_schedules from_subscription=${sub.id}`);
+      else scheduleId = (await stripe.post('/subscription_schedules', { from_subscription: sub.id }, `ttc-sched-${sub.id}`)).id;
     }
-    result.scheduleId = scheduleId;
+    if (subLive && scheduleId) {
+      const sched = await stripe.get(`/subscription_schedules/${scheduleId}`);
+      if (!(sched.metadata && sched.metadata.ttc_role === 'course_instalments') && !['canceled', 'completed', 'released'].includes(sched.status)) {
+        await stripe.post(`/subscription_schedules/${scheduleId}`, {
+          end_behavior: 'cancel', proration_behavior: 'none',
+          metadata: { ttc_cohort: c.cohort, ttc_role: 'course_instalments' },
+          phases: schedulePhases(prices.instalments, sched.phases[0].start_date, c),
+        }, `ttc-sched-update-${scheduleId}`);
+      }
+    }
+    result.scheduleId = scheduleId || null;
   }
 
   // A held (duplicate) payment: later instalments stopped (repeated on every retry until it works), ops refunds.
   const hold = async (outcome, event, reason) => {
-    if (result.scheduleId && !opts.dryRun) {
-      try { await stripe.post(`/subscription_schedules/${result.scheduleId}/cancel`, { invoice_now: false, prorate: false }); } catch (e) { if (e.status !== 400) throw e; }
+    if (subLive && !opts.dryRun) {
+      try {
+        if (result.scheduleId) await stripe.post(`/subscription_schedules/${result.scheduleId}/cancel`, { invoice_now: false, prorate: false });
+        else await stripe.del(`/subscriptions/${sub.id}`);
+      } catch (e) { if (e.status !== 400 && e.status !== 404) throw e; }
     }
     await notify(notificationPayload(event, c, { email, sessionId: s.id, reason, amountPaidPence: s.amount_total, plan: s.metadata.ttc_plan }), c, opts);
     return { ...result, outcome };
@@ -603,6 +619,13 @@ async function fulfil(stripe, sessionId, c = config(), opts = {}) {
     // A second paid booking for the same email (the join page cannot refuse it without revealing that
     // the email is booked). Hold it for a refund.
     return hold('duplicate_held', 'needs_attention', 'duplicate_booking');
+  }
+  if (m.ttc_placed_session !== s.id) {
+    // Same-instant payments for one email: the earliest-created paid checkout wins, decided the same
+    // way by every delivery, before anything is written.
+    const paid = (await stripe.listAll('/checkout/sessions', { customer: customerId, status: 'complete' }, { maxPages: 5 })).filter((x) => isTtc(x, c) && isPaid(x));
+    if (!paid.some((x) => x.id === s.id)) paid.push(s);
+    if (paid.sort(byCreated)[0].id !== s.id) return hold('duplicate_held', 'needs_attention', 'duplicate_booking');
   }
   if (m.ttc_placed_session !== s.id && !opts.dryRun) {
     await stripe.post(`/customers/${customerId}`, { metadata: { ttc_placed_session: s.id, ttc_placed_at: String(Date.now()) } });
@@ -621,6 +644,11 @@ async function fulfil(stripe, sessionId, c = config(), opts = {}) {
     ...(businessName && m.business_name !== businessName ? { metadata: { business_name: businessName } } : {}),
   };
   if (Object.keys(update).length && !opts.dryRun) await stripe.post(`/customers/${customerId}`, update);
+  if (!pmId) {
+    // Booking stands, but there is no saved card for the later opt-in (or for payments 2 and 3).
+    await notify(notificationPayload('needs_attention', c, { email, sessionId: s.id, reason: 'no_saved_card', plan: s.metadata.ttc_plan }), c, opts);
+    result.warning = 'no_saved_card';
+  }
 
   // 4. Confirmation email (once). The payload carries an idempotency key so the email tool drops a
   //    repeat if two deliveries race.
@@ -646,7 +674,7 @@ async function fulfil(stripe, sessionId, c = config(), opts = {}) {
 function notificationPayload(event, c, x) {
   return {
     event,
-    idempotency_key: `${event}:${x.sessionId}`,
+    idempotency_key: `${event}:${x.sessionId}${x.reason ? `:${x.reason}` : ''}`,
     cohort: c.cohort, email: x.email || '', business_name: x.businessName || '',
     seller: c.sellerName, terms_url: c.termsUrl, terms_version: c.termsVersion,
     plan: x.plan || '', reason: x.reason || '',
@@ -698,7 +726,7 @@ function verifySignature(payload, header, secret, toleranceSec = 300, now = Math
 }
 
 module.exports = {
-  DEFAULTS, MESSAGES, STRIPE_VERSION, config, keyAllowed, form, makeStripe, StripeError, safeEqual, ukIso,
+  DEFAULTS, MESSAGES, STRIPE_VERSION, config, keyAllowed, form, makeStripe, StripeError, safeEqual,
   splitPence, instalmentPlan, instalmentLookupKey, schedulePhases, priceByLookup, cleanAttribution,
   instalmentLine, instalmentConsent, consentMetadata, textMetadata,
   resolvePrices, placeState, ttcSessions, isPaid, isTtcCustomer, expireQuietly,

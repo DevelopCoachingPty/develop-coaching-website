@@ -176,7 +176,8 @@ function createFake({ start = 1_800_000_000 } = {}) {
     ['POST', /^\/subscription_schedules$/, (m, b) => {
       const sub = db.subscriptions[b.from_subscription];
       if (!sub || sub.schedule) return err(400, 'subscription already has a schedule');
-      const sc = { id: id('sub_sched'), object: 'subscription_schedule', created: tick(), subscription: sub.id, end_behavior: 'release', metadata: {}, phases: [{ start_date: sub.created, items: sub.items.data.map((i) => ({ price: i.price.id, quantity: 1 })) }] };
+      if (sub.status === 'canceled') return err(400, 'You cannot create a subscription schedule from a canceled subscription.');
+      const sc = { id: id('sub_sched'), object: 'subscription_schedule', created: tick(), status: 'active', subscription: sub.id, end_behavior: 'release', metadata: {}, phases: [{ start_date: sub.created, items: sub.items.data.map((i) => ({ price: i.price.id, quantity: 1 })) }] };
       sub.schedule = sc.id;
       return (db.schedules[sc.id] = sc);
     }],
@@ -185,7 +186,8 @@ function createFake({ start = 1_800_000_000 } = {}) {
       if (!sc) return err(404, 'No such schedule');
       if (sc.status === 'canceled') return err(400, 'You cannot cancel a canceled schedule.', 'resource_missing');
       sc.status = 'canceled';
-      if (db.subscriptions[sc.subscription]) db.subscriptions[sc.subscription].status = 'canceled';
+      // Like Stripe: cancelling the schedule ends the subscription and detaches the schedule.
+      if (db.subscriptions[sc.subscription]) { db.subscriptions[sc.subscription].status = 'canceled'; db.subscriptions[sc.subscription].schedule = null; }
       return sc;
     }],
     ['GET', /^\/subscription_schedules\/([^/]+)$/, (m) => db.schedules[m[1]] || err(404, 'No such schedule')],
@@ -284,7 +286,9 @@ function createFake({ start = 1_800_000_000 } = {}) {
 
   /** Stripe ending a subscription (trial end after cancel, or immediate cancel). */
   function endSubscription(subId) { db.subscriptions[subId].status = 'canceled'; }
-  return { fetch, db, calls, hooks, notifications, endSubscription, complete, advance: (sec) => { clock += sec; }, now: () => clock, parseForm };
+  /** Stripe forgets idempotency keys after 24 hours. */
+  function clearIdempotency() { for (const k of Object.keys(idem)) delete idem[k]; }
+  return { fetch, db, calls, hooks, notifications, endSubscription, clearIdempotency, complete, advance: (sec) => { clock += sec; }, now: () => clock, parseForm };
 }
 
 module.exports = { createFake, parseForm };

@@ -9,8 +9,8 @@
 const ttc = require('./_lib/ttc');
 
 // Rate limits without a database: in memory, per serverless instance, so best effort only (the site
-// has no Vercel KV). The durable limits live in Stripe (2 open checkouts per connection, create-then-
-// rank) and in Turnstile; a Vercel firewall rate-limit rule on /api/ttc-checkout/ is the outer wall.
+// has no Vercel KV). Turnstile is the main bot check, and a Vercel firewall rate-limit rule on
+// /api/ttc-checkout/ is the outer wall.
 const LIMITS = {
   ip: [[60, 6], [3600, 30]], // 6 a minute, 30 an hour per IP
   email: [[600, 5], [3600, 10]], // 5 in 10 minutes, 10 an hour per email address
@@ -42,7 +42,7 @@ async function handler(req, res) {
   const key = process.env.STRIPE_TTC_SECRET_KEY;
   const testTurnstileWithLive = /^(sk|rk)_live_/.test(key || '') && [ttc.TURNSTILE_TEST_PASS, ttc.TURNSTILE_TEST_FAIL].includes(c.turnstileSecret);
   if (!key || !ttc.keyAllowed(key, c) || !c.signingSecret || c.signingSecret.length < 32 || testTurnstileWithLive) {
-    // Without the signing secret the per-connection hold limit and hold tokens are off.
+    // Without the signing secret, hold tokens cannot be signed or checked.
     console.error('[ttc] checkout misconfigured: Stripe key missing, live key without TTC_LIVE_MODE=on, TTC_SIGNING_SECRET missing/short, or a Turnstile test secret with a live key');
     return res.status(503).json({ status: 'unavailable', message: ttc.MESSAGES.unavailable(c) });
   }
@@ -62,7 +62,7 @@ async function handler(req, res) {
   // Counted on every attempt, whatever the email's state, so the limit itself reveals nothing.
   if (limited('email', ttc.normEmail(body.email))) return res.status(429).json(TOO_MANY);
   // Turnstile is required whenever a secret is set (Cloudflare's test secrets work offline for local tests).
-  if (c.turnstileSecret && !(await ttc.verifyTurnstile(body.turnstileToken, ip, c.turnstileSecret, globalThis.fetch, c.allowedHosts))) {
+  if (c.turnstileSecret && !(await ttc.verifyTurnstile(body.turnstileToken, ip, c.turnstileSecret, globalThis.fetch, c.allowedHosts, 'ttc-checkout'))) {
     return res.status(400).json({ status: 'invalid', message: 'Please complete the quick check and try again.' });
   }
   try {

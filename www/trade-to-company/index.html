@@ -1324,8 +1324,8 @@ fbq('track', 'ViewContent', {content_name: 'Trade to Company Course LP'});
 
 <!-- 10. Price and join form. The buyer picks a plan (the two price boxes), ticks the consent
      for that plan, and the form POSTs to CHECKOUT.endpoint (script at the bottom), then goes
-     on to Stripe. CHECKOUT.instalments shows the 3-payment option; SOLD_OUT (or a "full"
-     answer from the server) swaps the form for the waiting list. -->
+     on to Stripe. CHECKOUT.instalments shows the 3-payment option; CLOSED (or a "closed"
+     answer from the server) swaps the form for the "bookings are closed" box. -->
 <section class="price-section" id="price">
     <div class="container">
         <h2 class="section-headline">Price</h2>
@@ -1552,6 +1552,17 @@ fbq('track', 'ViewContent', {content_name: 'Trade to Company Course LP'});
   var consentTextEl = document.getElementById('joinConsentText');
   var cardNoticeEl = document.getElementById('joinCardNotice');
   var consentId = 'C1-monthly-2026-12-17';                     // id of the tick wording shown (server's default)
+  var plainConsent = { id: consentId, text: consentTextEl.textContent.replace(/\s+/g, ' ').trim() };
+  // Back to the plain 3-payment wording (no credit) and unticked. Runs when the email or the plan
+  // changes, so a credit wording shown for one email is never ticked for another.
+  function resetConsent() {
+    consentTextEl.textContent = plainConsent.text;
+    consentId = plainConsent.id;
+    tick.checked = false;
+  }
+  document.getElementById('joinEmail').addEventListener('input', function(){
+    if (consentId !== plainConsent.id) resetConsent();
+  });
   var planInputs = [].slice.call(document.querySelectorAll('input[name="plan"]'));
   if (!CHECKOUT.instalments) planInputs.forEach(function(i){ i.checked = i.value === 'full'; });
 
@@ -1571,7 +1582,7 @@ fbq('track', 'ViewContent', {content_name: 'Trade to Company Course LP'});
   }
   planInputs.forEach(function(i){
     i.addEventListener('change', function(){
-      tick.checked = false; // consent was given for the other plan's wording
+      resetConsent(); // consent was given for the other plan's wording
       say('');
       showPlan();
     });
@@ -1581,7 +1592,7 @@ fbq('track', 'ViewContent', {content_name: 'Trade to Company Course LP'});
   // Plain-words fallbacks for each answer; the server's own message is shown when it sends one.
   var MESSAGES = {
     paid: 'Your payment has already gone through. Check your inbox for your confirmation, or email hello@develop-coaching.com.',
-    confirm_consent: 'Your £45 workshop credit applies, so the payment wording has changed. Please tick it to continue.',
+    confirm_consent: 'The payment wording has changed. Please tick it to continue.',
     closed: 'Bookings for Trade to Company are closed. Email hello@develop-coaching.com and we will let you know about the next one.',
     busy: 'Too many tries from your connection. Please wait a few minutes and try again.',
     invalid: 'Please check your email address and complete the quick check (and tick the box for 3 payments), then try again.',
@@ -1611,8 +1622,9 @@ fbq('track', 'ViewContent', {content_name: 'Trade to Company Course LP'});
     if (cfg && cfg.cardNotice && typeof cfg.cardNotice.text === 'string') cardNoticeEl.textContent = cfg.cardNotice.text;
     if (cfg && cfg.monthlyConsent && cfg.monthlyConsent.plain && typeof cfg.monthlyConsent.plain.text === 'string') {
       if (consentTextEl.textContent !== cfg.monthlyConsent.plain.text) tick.checked = false;
-      consentTextEl.textContent = cfg.monthlyConsent.plain.text;
-      consentId = cfg.monthlyConsent.plain.id;
+      plainConsent = { id: cfg.monthlyConsent.plain.id, text: cfg.monthlyConsent.plain.text };
+      consentTextEl.textContent = plainConsent.text;
+      consentId = plainConsent.id;
     }
     if (cfg && cfg.instalments === false && CHECKOUT.instalments) {
       if (currentPlan() === 'monthly') tick.checked = false; // the tick was for the 3-payment wording (Optional 4)

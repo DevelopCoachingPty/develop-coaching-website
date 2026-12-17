@@ -357,7 +357,7 @@ test('EP confirm_consent goes back to the page with the wording; ok includes the
     await withEnv({ STRIPE_TTC_SECRET_KEY: 'sk_test_fake', TTC_SIGNING_SECRET: SECRET, TTC_OPEN_AT: String(c.openAt) }, async () => {
       const res = fakeRes();
       await handler({ method: 'POST', headers: { host: 'develop-coaching.com', 'x-real-ip': '192.0.2.80' }, body: { email: 'epws@example.com', plan: 'monthly', attemptId: attempt(), paymentConsent: true, consentId: 'C1-monthly-2026-12-17' } }, res);
-      assert.deepEqual(res.body, { status: 'confirm_consent', consentId: 'C1-monthly-credit-2026-12-17', consentText: TICK_CREDIT, message: ttc.MESSAGES.confirmConsent(c) });
+      assert.deepEqual(res.body, { status: 'confirm_consent', consentId: 'C1-monthly-credit-2026-12-17', consentText: TICK_CREDIT, message: ttc.MESSAGES.confirmConsent(c, true) });
       const ok = fakeRes();
       await handler({ method: 'POST', headers: { host: 'develop-coaching.com', 'x-real-ip': '192.0.2.81' }, body: { email: 'new@example.com', plan: 'full', attemptId: attempt() } }, ok);
       assert.equal(ok.body.status, 'ok');
@@ -557,4 +557,70 @@ test('NOTIFY https only, signed when a secret is set, idempotency key', async ()
   await ttc.notify(payload, { notifyUrl: 'https://h.example', notifySecret: 'ns' }, { fetch: async (u, o) => { seen = o; return { ok: true }; } });
   assert.match(seen.headers['X-TTC-Signature'], /^t=\d+,v1=[0-9a-f]{64}$/);
   assert.equal(seen.headers['Idempotency-Key'], 'x:1');
+});
+
+// ---------------- R4 ----------------
+
+test('R4-1 a held 3-payment duplicate retried after Stripe forgot the idempotency key: no new schedule, still held', async () => {
+  const { fake, buy, purchase, fulfil } = await world();
+  await purchase('late-dupe@example.com');
+  const again = await buy('late-dupe@example.com', { plan: 'monthly' });
+  fake.complete(again.sessionId);
+  assert.equal((await fulfil(again.sessionId)).outcome, 'duplicate_held');
+  const sub = fake.db.subscriptions[fake.db.sessions[again.sessionId].subscription];
+  assert.deepEqual([sub.status, sub.schedule], ['canceled', null], 'like Stripe: ended and detached');
+  fake.clearIdempotency(); // more than 24 hours later
+  assert.equal((await fulfil(again.sessionId)).outcome, 'duplicate_held');
+  assert.equal(Object.keys(fake.db.schedules).length, 1, 'no new schedule attempted on a cancelled subscription');
+});
+
+
+
+test('R4-2 same-instant payments for one email: the earliest checkout wins in every delivery order', async () => {
+  for (const order of ['later-first', 'earlier-first', 'together']) {
+    const { fake, buy, fulfil } = await world();
+    const a = await buy('tie@example.com'); // created first
+    const b = await buy('tie@example.com');
+    fake.complete(a.sessionId);
+    fake.complete(b.sessionId);
+    let ra; let rb;
+    if (order === 'later-first') { rb = await fulfil(b.sessionId); ra = await fulfil(a.sessionId); }
+    else if (order === 'earlier-first') { ra = await fulfil(a.sessionId); rb = await fulfil(b.sessionId); }
+    else { [ra, rb] = await Promise.all([fulfil(a.sessionId), fulfil(b.sessionId)]); } // read A, read B, write A, re-read A, write B
+    assert.deepEqual([ra.outcome, rb.outcome], ['fulfilled', 'duplicate_held'], order);
+    assert.equal(fake.db.customers[fake.db.sessions[a.sessionId].customer].metadata.ttc_placed_session, a.sessionId, order);
+    assert.equal(fake.notifications.length, 0);
+  }
+});
+
+test('R4-3 the wording message only mentions the credit when the credit applies; the page resets wording on email change', async () => {
+  const { buy } = await world();
+  const plain = await buy('nocredit@example.com', { plan: 'monthly', consentId: 'C1-monthly-credit-2026-12-17', autoRetick: false });
+  assert.equal(plain.message, 'The payment wording has changed. Please tick it to continue.');
+  const demo = fs.readFileSync(at('site/trade-to-company-checkout-demo.html'), 'utf8');
+  assert.match(demo, /getElementById\('joinEmail'\)\.addEventListener\('input'/);
+  assert.match(demo, /function resetConsent\(\)/);
+});
+
+
+test('R4-5 dead code and stale comments removed; credit amount comes from config', () => {
+  assert.equal(ttc.ukIso, undefined);
+  const src = ['site/api/_lib/ttc.js', 'site/api/ttc-checkout.js'].map((f) => fs.readFileSync(at(f), 'utf8')).join('\n');
+  assert.ok(!/create-then-rank|per-connection|place counting|connection tags|taken \/ held \/ free/.test(src));
+  assert.match(ttc.instalmentLine([90000, 90000, 90000], 5000), /or £850 today with your £50 workshop credit/);
+});
+
+test('R4-6 Turnstile fails closed without a hostname or with the wrong action; a missing card is flagged', async () => {
+  const cf = (json) => async () => ({ json: async () => json });
+  const hosts = ['develop-coaching.com'];
+  assert.equal(await ttc.verifyTurnstile('t', '', 's', cf({ success: true, action: 'ttc-checkout' }), hosts, 'ttc-checkout'), false, 'no hostname, right action');
+  assert.equal(await ttc.verifyTurnstile('t', '', 's', cf({ success: true, hostname: 'develop-coaching.com', action: 'other' }), hosts, 'ttc-checkout'), false);
+  assert.equal(await ttc.verifyTurnstile('t', '', 's', cf({ success: true, hostname: 'develop-coaching.com', action: 'ttc-checkout' }), hosts, 'ttc-checkout'), true);
+  const { fake, buy, fulfil, sent } = await world();
+  const r = await buy('nocard@example.com');
+  fake.complete(r.sessionId);
+  fake.db.payment_intents[fake.db.sessions[r.sessionId].payment_intent].payment_method = null;
+  const f = await fulfil(r.sessionId);
+  assert.deepEqual([f.outcome, f.warning], ['fulfilled', 'no_saved_card']);
+  assert.deepEqual(sent.map((n) => [n.event, n.reason]), [['needs_attention', 'no_saved_card'], ['purchase_confirmed', '']]);
 });
