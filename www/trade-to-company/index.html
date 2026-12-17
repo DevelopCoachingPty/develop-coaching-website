@@ -1434,7 +1434,6 @@
     }
     .bonus-list strong { display: block; color: var(--ink-strong); }
     .bonus-box > p:last-child { margin: 12px 0 0; }
-    .gap { background: #fff27a; color: #1a1a1a; padding: 1px 6px; border-radius: 4px; font-weight: 700; font-size: 0.95em; } /* question for Greg: never live */
 
     /* 8. ABOUT GREG */
     .about-card {
@@ -2767,15 +2766,14 @@
         </div>
 
         <!-- Fast-action bonus pack. Hidden here so no-JS and late visitors never see it; the join script
-             shows it only before bonusUntil from /api/ttc-checkout/ (or the fixed deadline in the script).
-             Each "gap" span is a question for Greg: a test fails while any is left, so none can go live. -->
+             shows it only until bonusUntil from /api/ttc-checkout/ (or the fixed deadline in the script). -->
         <aside class="bonus-box" id="ttcBonus" aria-labelledby="ttcBonusTitle" hidden>
-          <h3 id="ttcBonusTitle">Join by 11.59pm UK on Friday 8 January for three included bonuses</h3>
+          <h3 id="ttcBonusTitle">Three bonuses if you join by Friday 8 January</h3>
           <p>Join by 11.59pm UK on Friday 8 January 2027 and these three are included at the same price. It goes by the time your payment goes through.</p>
           <ul class="bonus-list">
-            <li><strong>My personal video review of your website and social pages</strong> I will look through your website and social pages and send you a recorded video with the fixes to make first, tied to Week 2 (Trust-First Brand Upgrade). <span class="gap">[GREG: confirm when the video review is delivered]</span> <span class="gap">[GREG: confirm whether there is any cap on reviews]</span></li>
-            <li><strong>A free seat for your business partner or office person</strong> One extra person from your same business joins all 12 weeks free.</li>
-            <li><strong>A guest seat at three private Develop Mastermind sessions</strong> Listen in at three of my private Develop Mastermind sessions to see how £1m to £5m building firms run things now. The Mastermind itself is for bigger builders, so this is a guest seat to listen in and see what's ahead. We will share the dates once confirmed.</li>
+            <li><strong>My personal video review of your website and social pages</strong> I will look through your website and social pages and send you a recorded video with the fixes to make first, delivered in the week of 18 January in time for Week 2 (Trust-First Brand Upgrade).</li>
+            <li><strong>A free seat for your business partner or office person</strong> One extra person from your same business joins all 12 live weeks and the WhatsApp group free, with their own access to the recordings and a user seat on your CostTracker Pro.</li>
+            <li><strong>A guest seat at three private Develop Mastermind sessions</strong> Listen in at three of my private Develop Mastermind sessions to see how £1m to £5m building firms run things now (for the buyer only). The Mastermind itself is for bigger builders, so this is a guest seat to listen in and see what's ahead. I will offer five dates once confirmed and you pick any three.</li>
           </ul>
           <p>After 11.59pm UK on Friday 8 January these bonuses end for good (anyone who joined earlier qualifies too). The price stays the same until Tuesday 12 January at 11.30pm UK with no later discount, and your £45 still comes off if you came to the workshop.</p>
         </aside>
@@ -2839,14 +2837,14 @@
           <div class="join-action-band">
             <button type="submit" class="btn-primary join-submit" id="joinSubmit" data-pay>Continue to payment</button>
             <div class="join-buyback">
-              <svg class="join-buyback-seal" viewBox="0 0 120 120" role="img" aria-label="14-day buy-back guarantee seal">
+              <svg class="join-buyback-seal" viewBox="0 0 120 120" role="img" aria-label="Buy-back guarantee until 27 January seal">
                 <circle cx="60" cy="60" r="56" fill="#fdce36"/>
                 <circle cx="60" cy="60" r="49" fill="none" stroke="#222123" stroke-width="2.5" stroke-dasharray="4 3"/>
                 <circle cx="60" cy="60" r="35" fill="#222123"/>
-                <text x="60" y="57" text-anchor="middle" font-family="Archivo, Arial, sans-serif" font-size="24" font-weight="900" fill="#fdce36">14</text>
-                <text x="60" y="75" text-anchor="middle" font-family="Archivo, Arial, sans-serif" font-size="11" font-weight="800" letter-spacing="1.2" fill="#ffffff">DAYS</text>
+                <text x="60" y="57" text-anchor="middle" font-family="Archivo, Arial, sans-serif" font-size="24" font-weight="900" fill="#fdce36">27</text>
+                <text x="60" y="75" text-anchor="middle" font-family="Archivo, Arial, sans-serif" font-size="11" font-weight="800" letter-spacing="1.2" fill="#ffffff">JAN</text>
               </svg>
-              <p><strong>14-day buy-back from joining.</strong> If you decide Trade to Company isn't for you within 14 days of joining, email <a href="mailto:hello@develop-coaching.com">hello@develop-coaching.com</a> and we will refund every penny you have paid.</p>
+              <p><strong>Buy-back until Wednesday 27 January.</strong> Join, come to the first two live sessions, and if it is not for you, email <a href="mailto:hello@develop-coaching.com">hello@develop-coaching.com</a> by 11.59pm UK on Wednesday 27 January 2027 and we refund every penny you have paid.</p>
             </div>
           </div>
           <p class="join-mock-msg" id="joinMsg" role="status" aria-live="polite" hidden></p>
@@ -3103,7 +3101,7 @@
             <details class="faq-item">
               <summary><span>What if I join and realise it isn't for me?</span><span class="faq-toggle" aria-hidden="true">+</span></summary>
               <div class="faq-answer">
-                <p>You are covered by our 14-day buy-back guarantee from the date you join. If it isn't for you within those 14 days, email <a href="mailto:hello@develop-coaching.com">hello@develop-coaching.com</a> and we will refund every penny you have paid.</p>
+                <p>You are covered by our buy-back until Wednesday 27 January. Join, come to the first two live sessions, and if it is not for you, email <a href="mailto:hello@develop-coaching.com">hello@develop-coaching.com</a> by 11.59pm UK on Wednesday 27 January 2027 and we refund every penny you have paid.</p>
               </div>
             </details>
           </div>
@@ -3117,7 +3115,7 @@
         <div class="final-cta-inner">
           <h2>Enrol by Tuesday 12 January</h2>
           <p class="final-cta-body">Live online Wednesdays with Greg Wilkes start 13 January 2027 (7.30pm to 9.00pm UK), and every session is recorded for 12 months. This is the only live run with Greg.</p>
-          <p class="final-cta-price">£2,495 in full (£2,450 if you came to the workshop) or 3 x £900 (£855 first, then two payments of £900 if you came to the workshop), backed by our 14-day buy-back.</p>
+          <p class="final-cta-price">£2,495 in full (£2,450 if you came to the workshop) or 3 x £900 (£855 first, then two payments of £900 if you came to the workshop), backed by our buy-back until Wednesday 27 January.</p>
           <div class="cta-stack cta-stack-center">
             <a class="btn-primary" href="#join">Join Trade to Company</a>
             <p class="call-sub-line">Still have a question first? <a href="https://link.flow-build.com/widget/booking/nlKVAdk1pdMWdpbRiwq5" target="_blank" rel="noopener">Book a 30-minute call</a></p>

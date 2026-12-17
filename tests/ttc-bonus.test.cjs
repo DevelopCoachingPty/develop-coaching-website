@@ -33,9 +33,12 @@ for (const [f, id] of Object.entries(PAGES)) {
   });
 }
 
-// Open questions for Greg are left in the copy as <span class="gap">[GREG: ...]</span>. This test fails
-// while any is left anywhere on the live site, so a gap can never be merged and go live by accident.
-test('GAPS no open [GREG: ...] question or placeholder is left on any page (fails until Greg fills them)', () => {
+// Open questions and placeholders are marked in the copy as <span class="gap">...</span>. Greg has answered
+// every [GREG: ...] question, so none may come back. The one placeholder still allowed is
+// [BONUS FORM LINK] (the form is built later), and it is a blocker: the second test fails until the real
+// form URL replaces it, so it can never go live.
+const ALLOWED_PLACEHOLDER = '[BONUS FORM LINK]';
+function scanWww(re) {
   const found = [];
   const walk = (dir) => {
     for (const e of fs.readdirSync(path.join(REPO, dir), { withFileTypes: true })) {
@@ -43,9 +46,21 @@ test('GAPS no open [GREG: ...] question or placeholder is left on any page (fail
       if (e.isDirectory()) { if (e.name !== 'wp-content') walk(rel); continue; }
       if (!/\.(html|js|mjs|json)$/.test(e.name)) continue;
       const text = fs.readFileSync(path.join(REPO, rel), 'utf8');
-      for (const m of text.matchAll(/\[GREG:[^\]]*\]|\[PLACEHOLDER\]|class="gap"/g)) found.push(`${rel}: ${m[0].slice(0, 90)}`);
+      for (const m of text.matchAll(re)) found.push({ file: rel, text: m[0] });
     }
   };
   walk('www');
-  assert.deepEqual(found, [], `${found.length} open gap(s) for Greg:\n${found.join('\n')}`);
+  return found;
+}
+
+test('GAPS no [GREG: ...] question or other placeholder is left; only [BONUS FORM LINK] may remain', () => {
+  const greg = scanWww(/\[GREG\b[^\]]*\]?|\[PLACEHOLDER\]/g);
+  assert.deepEqual(greg.map((g) => `${g.file}: ${g.text.slice(0, 90)}`), [], 'every question for Greg is answered');
+  const marks = scanWww(/<span class="gap">([\s\S]*?)<\/span>/g).filter((g) => g.text !== `<span class="gap">${ALLOWED_PLACEHOLDER}</span>`);
+  assert.deepEqual(marks.map((g) => `${g.file}: ${g.text.slice(0, 90)}`), [], `the only marked placeholder allowed is ${ALLOWED_PLACEHOLDER}`);
+});
+
+test('BLOCKER [BONUS FORM LINK] has been swapped for the live bonus form URL (fails until the form exists)', () => {
+  const left = scanWww(/\[BONUS FORM LINK\]/g).filter((g) => !/^www\/api\//.test(g.file));
+  assert.deepEqual(left.map((g) => g.file), [], `${ALLOWED_PLACEHOLDER} is still on: ${[...new Set(left.map((g) => g.file))].join(', ')}`);
 });
