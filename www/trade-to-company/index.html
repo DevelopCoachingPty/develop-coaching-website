@@ -4,7 +4,7 @@
 <script src="/dc-consent.js" data-dc-consent></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <!-- TRADE TO COMPANY COURSE PAGE (v8 design, signed off 17 Dec). Not for search: noindex,nofollow, kept
+  <!-- TRADE TO COMPANY COURSE PAGE. Not for search: noindex,nofollow, kept
        out of the sitemap, search index and navigation. The join form posts to /api/ttc-checkout/; its
        settings are at the top of the join script near the bottom of this file. -->
   <meta name="robots" content="noindex,nofollow">
@@ -1173,7 +1173,7 @@
     }
     .tool-aa-check svg { width: 13px; height: 13px; }
 
-    /* 7. DATES AND PRICE + JOIN FORM + SIDE-BY-SIDE 14-DAY BUY-BACK */
+    /* 7. DATES AND PRICE + JOIN FORM + SIDE-BY-SIDE BUY-BACK */
     .join-panel {
       max-width: 780px;
       margin: 0 auto;
@@ -1358,7 +1358,7 @@
       --ico-fill: rgba(0, 105, 177, 0.14);
     }
 
-    /* Continue to payment + 14-day buy-back right beside it */
+    /* Continue to payment + buy-back right beside it */
     .join-action-band {
       display: grid;
       grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
@@ -2757,7 +2757,7 @@
       </div>
     </section>
 
-    <!-- 7. DATES AND PRICE + JOIN FORM + 14-DAY BUY-BACK -->
+    <!-- 7. DATES AND PRICE + JOIN FORM + BUY-BACK -->
     <section class="section" id="price">
       <div class="container">
         <div class="sec-head sec-head-center">
@@ -3306,10 +3306,9 @@
       // created <= bonusUntil. bonusUntil comes from the settings (so it can end early without a deploy),
       // else the fixed deadline below. "Now" is the server's clock (the settings reply's Date header); the
       // box stays hidden until that is known, and the device clock is used only if the request fails, has
-      // no usable Date, or takes more than 3 seconds. Off for good once enrolment closes. No page switch:
-      // browser checks fake the clock.
+      // no usable Date, or takes more than 3 seconds. Off for good once enrolment closes.
       var BONUS_UNTIL = 1799452799; // 23:59:59 UK, Friday 8 January 2027
-      var bonusBox = document.getElementById('ttcBonus'), bonusTimer = null, clockSkew = 0, clockKnown = false, bonusFromConfig = false, bonusCfg = null;
+      var bonusBox = document.getElementById('ttcBonus'), bonusTimer = null, clockSkew = 0, clockKnown = false, bonusFromConfig = false, bonusCfg = null, bonusApplied = false;
       function useServerClock(r) {
         var t = Date.parse((r && r.headers && r.headers.get('Date')) || '');
         clockSkew = isFinite(t) && t > 0 ? t - Date.now() : 0; // no usable Date: the device clock
@@ -3317,6 +3316,7 @@
       }
       function applyBonus(cfg) {
         if (!bonusBox) return;
+        bonusApplied = true;
         if (cfg) { bonusFromConfig = true; bonusCfg = cfg; }
         var until = cfg && typeof cfg.bonusUntil === 'number' && isFinite(cfg.bonusUntil) ? cfg.bonusUntil : BONUS_UNTIL;
         var left = (until + 1) * 1000 - (Date.now() + clockSkew);
@@ -3350,8 +3350,9 @@
           target.scrollIntoView({ behavior: 'instant', block: 'start' });
         })();
       }
-      // Slow settings: after 3 seconds without the server's time, decide on the device clock.
-      setTimeout(function() { if (!clockKnown && !bonusFromConfig) applyBonus(null); }, 3000);
+      // Slow or failing settings: nothing decided after 3 seconds (a retry may still be under way), so decide
+      // now on the fixed deadline, with the server's clock if any reply carried it, else the device clock.
+      setTimeout(function() { if (!bonusApplied) applyBonus(null); }, 3000);
 
       // Closed state: the price cards stay as information; the form controls go and the message shows.
       var closedNow = false;
@@ -3439,10 +3440,9 @@
       function loadSettings(attempt) {
         fetch(CHECKOUT.endpoint, { headers: { 'Accept': 'application/json' } }).then(function(r) {
           useServerClock(r);
-          if (!r.ok) { applyBonus(null); throw new Error('settings ' + r.status); } // server clock, fixed deadline
+          if (!r.ok) throw new Error('settings ' + r.status); // a retry follows: no eager fallback, so a passing error can't flash the box
           return r.json();
         }).then(applySettings).catch(function() {
-          if (!clockKnown && !bonusFromConfig) applyBonus(null); // request failed: the device clock decides
           if (attempt < 1) { setTimeout(function() { loadSettings(attempt + 1); }, 2500); return; }
           settingsFailed();
         });
@@ -3527,7 +3527,11 @@
 
       // Coming back from Stripe with the back button restores the page as it was left: make the form
       // usable again and get a fresh Turnstile token.
-      window.addEventListener('pageshow', function(e) { if (e.persisted) { busy(false); say(''); resetCheck(); } });
+      window.addEventListener('pageshow', function(e) {
+        if (!e.persisted) return;
+        busy(false); say(''); resetCheck();
+        if (clockKnown || bonusFromConfig) applyBonus(bonusCfg); // the deadline may have passed while away (e.g. at Stripe)
+      });
     })();
 
     // Graceful fallback if any proof image fails to load
