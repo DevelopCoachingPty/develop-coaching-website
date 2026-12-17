@@ -59,8 +59,12 @@ function config(env = process.env) {
     ...DEFAULTS,
     offer,
     productId: `ttc_${offer}`,
+    // The 3-payment price has its own product so Stripe Checkout can show the limit first in the line
+    // item description (Checkout shows the product description, not a subscription description).
+    instalmentProductId: `ttc_${offer}_instalments`,
     fullLookupKey: `ttc_${offer}_full`,
-    couponId: `ttc_${offer}_workshop45`,
+    // Applies to both products (a coupon's products cannot be changed later, hence a new id).
+    couponId: `ttc_${offer}_credit45`,
     cohort: env.TTC_COHORT || DEFAULTS.cohort,
     soldOut: env.TTC_SOLD_OUT === 'on',
     // A value past the internal cut-off (e.g. milliseconds typed by mistake) is ignored, not capped.
@@ -157,6 +161,17 @@ const instalmentLookupKey = (c, amount) => `ttc_${c.offer}_instalment_${amount}`
 
 const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven'];
 const pounds = (pence) => `£${(pence / 100).toLocaleString('en-GB', { minimumFractionDigits: pence % 100 ? 2 : 0, maximumFractionDigits: 2 })}`;
+
+/**
+ * The 3-payment limit, said first: bold lead above the Pay button, and the start of the 3-payment
+ * product's description on Stripe Checkout (Strategy wording, 17 Dec).
+ */
+function instalmentLimit(n) {
+  return {
+    lead: `**${n} payments in total, then it stops by itself.** Nothing is taken after payment ${n}.`,
+    product: `${n} payments only. Ends automatically after payment ${n}.`,
+  };
+}
 
 /** The extra line above Pay on the instalment checkout (Strategy wording). */
 function instalmentLine(amounts, creditPence = DEFAULTS.creditPence) {
@@ -309,6 +324,8 @@ async function resolvePrices(stripe, c, { instalmentAmounts = null } = {}) {
     for (const amount of new Set(amounts)) {
       const p = await priceByLookup(stripe, instalmentLookupKey(c, amount));
       if (!recurringGbp(p, amount, 'month')) throw new Error('TTC instalment price missing');
+      // On the 3-payment product, or Checkout would not show "3 payments only" (re-run setup.js).
+      if ((p.product && p.product.id) !== c.instalmentProductId && p.product !== c.instalmentProductId) throw new Error('TTC instalment price is not on the 3-payment product');
       byAmount[amount] = p;
     }
     out.instalments = { amounts, byAmount };
@@ -550,7 +567,7 @@ async function startCheckout(stripe, input, c = config()) {
     cancel_url: `${c.siteOrigin}/trade-to-company/`,
     metadata: meta,
     custom_text: {
-      submit: { message: plan === 'monthly' ? `${instalmentLine(prices.instalments.amounts, c.creditPence)} ${c.cardNotice.text}` : c.cardNotice.text },
+      submit: { message: plan === 'monthly' ? `${instalmentLimit(prices.instalments.amounts.length).lead} ${instalmentLine(prices.instalments.amounts, c.creditPence)} ${c.cardNotice.text}` : c.cardNotice.text },
       ...(c.consent ? { terms_of_service_acceptance: { message: c.consentText.replace('{TERMS_URL}', c.termsUrl) } } : {}),
     },
     ...(c.consent ? { consent_collection: { terms_of_service: 'required' } } : {}),
@@ -939,7 +956,7 @@ function verifySignature(payload, header, secret, toleranceSec = 300, now = Math
 module.exports = {
   DEFAULTS, MESSAGES, STRIPE_VERSION, config, keyAllowed, form, makeStripe, StripeError, safeEqual,
   splitPence, instalmentPlan, instalmentLookupKey, schedulePhases, priceByLookup, cleanAttribution,
-  instalmentLine, instalmentConsent, consentMetadata, textMetadata,
+  instalmentLine, instalmentLimit, instalmentConsent, consentMetadata, textMetadata,
   resolvePrices, placeState, ttcSessions, isPaid, isTtcCustomer, expireQuietly,
   ensureCustomer, findTtcCustomers, creditCode, workshopCredit, grantWorkshopCredit, revokeWorkshopCredit, grantCreditsFromWorkshopSales,
   verifyTurnstile, TURNSTILE_TEST_PASS, TURNSTILE_TEST_FAIL, holdToken, checkHoldToken, startCheckout,

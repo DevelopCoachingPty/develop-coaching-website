@@ -19,17 +19,25 @@ async function ensurePrice(lookupKey, params) {
     const same = found.unit_amount === params.unit_amount && found.currency === params.currency
       && Boolean(found.recurring) === Boolean(params.recurring);
     if (!same) throw new Error(`price ${lookupKey} exists with different terms; fix by hand, not overwriting`);
-    return { id: found.id, existed: true };
+    const onProduct = (found.product && found.product.id) || found.product;
+    if (onProduct === params.product) return { id: found.id, existed: true };
+    // Same terms on another product (a price cannot move): a new price takes over the lookup key.
+    // The old price is left as it is, so nothing already sold on it changes.
+    const moved = await stripe.post('/prices', { lookup_key: lookupKey, transfer_lookup_key: true, ...params }, `ttc-setup-price-${lookupKey}-${params.product}`);
+    return { id: moved.id, existed: false, movedFrom: found.id };
   }
   const made = await stripe.post('/prices', { lookup_key: lookupKey, ...params }, `ttc-setup-price-${lookupKey}`);
   return { id: made.id, existed: false };
 }
 
   const o = report.objects;
-  o.product = await ensureProduct(c.productId, {
-    name: 'Trade to Company (January 2027)',
-    description: '12 live weekly sessions with Greg Wilkes from Wednesday 13 January 2027, 12 months of recordings, and 12 weeks of CostTracker Pro and Architect Attractor Lite included.',
-    metadata: { app: 'ttc', ttc_offer: c.offer },
+  const name = 'Trade to Company (January 2027)';
+  const course = '12 live weekly sessions with Greg Wilkes from Wednesday 13 January 2027, 12 months of recordings, and 12 weeks of CostTracker Pro and Architect Attractor Lite included.';
+  o.product = await ensureProduct(c.productId, { name, description: course, metadata: { app: 'ttc', ttc_offer: c.offer } });
+  // Always made (cheap), so the coupon can cover it even if instalments are switched on later.
+  o.instalmentProduct = await ensureProduct(c.instalmentProductId, {
+    name, description: `${ttc.instalmentLimit(c.instalmentCount).product} ${course}`,
+    metadata: { app: 'ttc', ttc_offer: c.offer, ttc_plan: 'monthly' },
   });
   o.fullPrice = await ensurePrice(c.fullLookupKey, {
     product: c.productId, currency: 'gbp', unit_amount: c.fullPence, nickname: 'TTC pay in full',
@@ -40,7 +48,7 @@ async function ensurePrice(lookupKey, params) {
     o.instalmentPrices = [];
     for (const amount of plan.distinct) {
       o.instalmentPrices.push(await ensurePrice(ttc.instalmentLookupKey(c, amount), {
-        product: c.productId, currency: 'gbp', unit_amount: amount, recurring: { interval: 'month' },
+        product: c.instalmentProductId, currency: 'gbp', unit_amount: amount, recurring: { interval: 'month' },
         nickname: `TTC instalment ${(amount / 100).toFixed(2)}`, metadata: { ttc_cohort: c.cohort, ttc_plan: 'monthly' },
       }));
     }
@@ -56,7 +64,7 @@ async function ensurePrice(lookupKey, params) {
   o.coupon = coupon ? { id: coupon.id, existed: true } : {
     id: (await stripe.post('/coupons', {
       id: c.couponId, name: 'Trade to Company Live credit', amount_off: 4500, currency: 'gbp', duration: 'once',
-      applies_to: { products: [c.productId] }, metadata: { ttc_cohort: c.cohort },
+      applies_to: { products: [c.productId, c.instalmentProductId] }, metadata: { ttc_cohort: c.cohort },
     }, `ttc-setup-coupon-${c.couponId}`)).id,
     existed: false,
   };

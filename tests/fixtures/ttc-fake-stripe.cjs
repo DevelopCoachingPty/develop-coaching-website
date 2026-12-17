@@ -82,6 +82,10 @@ function createFake({ start = 1_799_000_000 } = {}) { // 3 Jan 2027, before the 
     ['GET', /^\/prices\/([^/]+)$/, (m) => db.prices[m[1]] || err(404, 'No such price')],
     ['POST', /^\/prices$/, (m, b) => {
       if (!db.products[b.product]) return err(400, 'No such product');
+      if (b.lookup_key && Object.values(db.prices).some((x) => x.lookup_key === b.lookup_key)) {
+        if (b.transfer_lookup_key !== true && b.transfer_lookup_key !== 'true') return err(400, 'A price with this lookup_key already exists');
+        for (const x of Object.values(db.prices)) if (x.lookup_key === b.lookup_key) x.lookup_key = null;
+      }
       const p = { id: id('price'), object: 'price', active: true, created: tick(), product: b.product, currency: b.currency, unit_amount: b.unit_amount, lookup_key: b.lookup_key, type: b.recurring ? 'recurring' : 'one_time', recurring: b.recurring || null, nickname: b.nickname, metadata: meta(b.metadata) };
       return (db.prices[p.id] = p);
     }],

@@ -105,7 +105,7 @@ test('A 3 x £900: card saved for the course payments, required tick stored, sch
   assert.deepEqual([s.metadata.ttc_consent_id, s.metadata.ttc_consent_text, s.metadata.ttc_consent_sha256], ['C2-monthly-2026-12-17', TICK, sha(TICK)]);
   assert.equal(s.metadata.ttc_card_notice_text, CARD_NOTICE);
   assert.equal(s.subscription_data.metadata.ttc_consent_text, TICK, 'also on the instalment subscription');
-  assert.equal(s.custom_text.submit.message, `3-payment plan: 3 monthly payments of £900 (£2,700 total; or £855 today with your £45 workshop credit, then two monthly payments of £900), charged automatically to your saved card. ${CARD_NOTICE}`);
+  assert.equal(s.custom_text.submit.message, `**3 payments in total, then it stops by itself.** Nothing is taken after payment 3. 3-payment plan: 3 monthly payments of £900 (£2,700 total; or £855 today with your £45 workshop credit, then two monthly payments of £900), charged automatically to your saved card. ${CARD_NOTICE}`);
   fake.complete(r.sessionId);
   const f = await fulfil(r.sessionId);
   const sched = fake.db.schedules[f.scheduleId];
@@ -1085,4 +1085,45 @@ test('PASTDUE-5 a held pay-in-full duplicate run twice through the daily check: 
   assert.equal((await fulfil(again.sessionId)).outcome, 'duplicate_held', 'still held');
   assert.equal(fake.db.customers[first.session.customer].metadata.ttc_placed_session, first.session.id, 'the first booking stays');
   assert.equal(fake.db.payment_intents[fake.db.sessions[again.sessionId].payment_intent].metadata.ttc_alerted, 'duplicate_booking');
+});
+
+// ---------- CHECKOUT-TEXT: the 3-payment limit is said first on Stripe Checkout ----------
+
+test('CHECKOUT-TEXT the 3-payment price sits on its own product whose description leads with the limit; pay in full is unchanged', async () => {
+  const { fake, stripe, c, buy } = await world();
+  const m = await buy('limit@example.com', { plan: 'monthly' });
+  const ms = fake.db.sessions[m.sessionId];
+  const mPrice = fake.db.prices[ms._line_items[0].price];
+  assert.equal(mPrice.product, c.instalmentProductId);
+  const mProduct = fake.db.products[mPrice.product];
+  assert.ok(mProduct.description.startsWith('3 payments only. Ends automatically after payment 3. 12 live weekly sessions'), mProduct.description);
+  assert.equal(mProduct.name, 'Trade to Company (January 2027)', 'same name on Checkout, receipts and invoices');
+  assert.ok(ms.custom_text.submit.message.startsWith('**3 payments in total, then it stops by itself.** Nothing is taken after payment 3. 3-payment plan:'));
+  assert.ok(ms.custom_text.submit.message.length <= 1200, 'Stripe custom text limit');
+  const f = await buy('limitfull@example.com');
+  const fs2 = fake.db.sessions[f.sessionId];
+  const fProduct = fake.db.products[fake.db.prices[fs2._line_items[0].price].product];
+  assert.equal(fProduct.id, c.productId);
+  assert.ok(fProduct.description.startsWith('12 live weekly sessions'), 'pay in full keeps the plain description');
+  assert.ok(!/payments in total/.test(fs2.custom_text.submit.message), 'pay in full has no 3-payment line');
+  assert.equal(ttc.instalmentConsent(c).text, 'I authorise Develop Coaching Pty Ltd to take my 3 monthly course payments of £900 from this card. If you have a £45 workshop credit, it comes off the first payment.', 'the tick wording (and so its stored hash) is unchanged');
+  assert.deepEqual(fake.db.coupons[c.couponId].applies_to.products.sort(), [c.productId, c.instalmentProductId].sort(), 'the £45 credit works on both plans');
+});
+
+test('CHECKOUT-TEXT setup moves an old 3-payment price onto the new product (lookup key transferred), then is idempotent; checkout refuses a price on the wrong product', async () => {
+  const fake = createFake();
+  const stripe = ttc.makeStripe({ key: 'sk_test_fake', fetch: fake.fetch });
+  const c = ttc.config({ TTC_OPEN_AT: String(fake.now() - 10), TTC_SIGNING_SECRET: SECRET });
+  await stripe.post('/products', { id: c.productId, name: 'Trade to Company (January 2027)', description: 'old' });
+  const old = await stripe.post('/prices', { product: c.productId, currency: 'gbp', unit_amount: 90000, recurring: { interval: 'month' }, lookup_key: ttc.instalmentLookupKey(c, 90000) });
+  await assert.rejects(ttc.resolvePrices(stripe, c), /3-payment product|prices missing/);
+  const r1 = await runSetup(stripe, c);
+  assert.equal(r1.objects.instalmentPrices[0].movedFrom, old.id);
+  const now = await ttc.priceByLookup(stripe, ttc.instalmentLookupKey(c, 90000));
+  assert.equal(now.product, c.instalmentProductId);
+  assert.equal(fake.db.prices[old.id].lookup_key, null, 'the old price lost the key and is otherwise untouched');
+  assert.equal(fake.db.prices[old.id].active, true);
+  const r2 = await runSetup(stripe, c);
+  assert.equal(r2.objects.instalmentPrices[0].existed, true, 'second run changes nothing');
+  assert.equal((await ttc.resolvePrices(stripe, c)).instalments.byAmount[90000].id, now.id);
 });
