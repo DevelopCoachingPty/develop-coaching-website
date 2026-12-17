@@ -165,6 +165,7 @@ function createFake({ start = 1_799_000_000 } = {}) { // 3 Jan 2027, before the 
       if (hooks.onSubscriptionUpdate) hooks.onSubscriptionUpdate(x, prev);
       return x;
     }],
+    ['GET', /^\/charges$/, (m, q) => list(Object.values(db.charges).filter((x) => !q.payment_intent || x.payment_intent === q.payment_intent), q)],
     ['GET', /^\/charges\/([^/]+)$/, (m) => db.charges[m[1]] || err(404, 'No such charge')],
     ['GET', /^\/invoices\/([^/]+)$/, (m) => db.invoices[m[1]] || err(404, 'No such invoice')],
     ['POST', /^\/invoices\/([^/]+)$/, (m, b) => { const x = db.invoices[m[1]]; if (!x) return err(404, 'No such invoice'); if (b.metadata) x.metadata = mergeMeta(x.metadata, b.metadata); return x; }],

@@ -2,9 +2,17 @@
 // Test fixture: creates the Trade to Company products and prices in the simulated Stripe
 // (tests/fixtures/ttc-fake-stripe.cjs). Same logic as the private setup tool, no CLI, no keys.
 const ttc = require('../../www/api/_lib/ttc');
+class Refusal extends Error {} // the setup tool's refusal type (live-mode guard)
 
-async function runSetup(stripe, c, { dryRun = false } = {}) {
-const report = { mode: dryRun ? 'dry-run' : 'test', offer: c.offer, cohort: c.cohort, objects: {} };
+async function runSetup(stripe, c, { dryRun = false, live = false } = {}) {
+const report = { mode: `${live ? 'live' : 'test'}${dryRun ? '-dry-run' : ''}`, offer: c.offer, cohort: c.cohort, objects: {} };
+// Live: the real workshop price must be named and correct, so no test stand-in is ever made live.
+if (live) {
+  if (!c.workshopPriceId) throw new Refusal('Refusing live setup: set TTC_WORKSHOP_PRICE_ID to the live £45 workshop price. Nothing was created.');
+  const wp = await stripe.getOrNull(`/prices/${c.workshopPriceId}`);
+  if (!wp || !wp.active || wp.type !== 'one_time' || wp.unit_amount !== 4500 || wp.currency !== 'gbp') throw new Refusal(`Refusing live setup: ${c.workshopPriceId} is not an active one-time £45 GBP price. Nothing was created.`);
+  report.objects.workshopPrice = { id: wp.id, existed: true };
+}
 
 async function ensureProduct(id, params) {
   const found = await stripe.getOrNull(`/products/${id}`);
@@ -17,7 +25,9 @@ async function ensurePrice(lookupKey, params) {
   const found = await ttc.priceByLookup(stripe, lookupKey).catch((e) => (e.status === 404 ? null : Promise.reject(e)));
   if (found) {
     const same = found.unit_amount === params.unit_amount && found.currency === params.currency
-      && Boolean(found.recurring) === Boolean(params.recurring);
+      && (params.recurring
+        ? found.type === 'recurring' && Boolean(found.recurring) && found.recurring.interval === params.recurring.interval
+        : found.type === 'one_time' && !found.recurring);
     if (!same) throw new Error(`price ${lookupKey} exists with different terms; fix by hand, not overwriting`);
     const onProduct = (found.product && found.product.id) || found.product;
     if (onProduct === params.product) return { id: found.id, existed: true };
@@ -57,9 +67,11 @@ async function ensurePrice(lookupKey, params) {
     o.instalmentPrices = 'OFF (TTC_INSTALMENTS=off, not created)';
   }
 
-  const coupon = await stripe.getOrNull(`/coupons/${c.couponId}`);
-  if (coupon && (coupon.amount_off !== 4500 || coupon.currency !== 'gbp' || coupon.duration !== 'once')) {
-    throw new Error('coupon exists with different terms; fix by hand');
+  const coupon = await stripe.getOrNull(`/coupons/${c.couponId}`, { expand: ['applies_to'] });
+  const wantProducts = [c.productId, c.instalmentProductId].sort().join(',');
+  const hasProducts = coupon && coupon.applies_to && Array.isArray(coupon.applies_to.products) ? [...coupon.applies_to.products].sort().join(',') : '';
+  if (coupon && (coupon.amount_off !== 4500 || coupon.currency !== 'gbp' || coupon.duration !== 'once' || hasProducts !== wantProducts)) {
+    throw new Error(`coupon ${c.couponId} exists with different terms (amount, duration or products ${hasProducts || 'none'}); fix by hand`);
   }
   o.coupon = coupon ? { id: coupon.id, existed: true } : {
     id: (await stripe.post('/coupons', {

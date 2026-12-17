@@ -1116,7 +1116,8 @@ test('CHECKOUT-TEXT setup moves an old 3-payment price onto the new product (loo
   const c = ttc.config({ TTC_OPEN_AT: String(fake.now() - 10), TTC_SIGNING_SECRET: SECRET });
   await stripe.post('/products', { id: c.productId, name: 'Trade to Company (January 2027)', description: 'old' });
   const old = await stripe.post('/prices', { product: c.productId, currency: 'gbp', unit_amount: 90000, recurring: { interval: 'month' }, lookup_key: ttc.instalmentLookupKey(c, 90000) });
-  await assert.rejects(ttc.resolvePrices(stripe, c), /3-payment product|prices missing/);
+  await stripe.post('/prices', { product: c.productId, currency: 'gbp', unit_amount: c.fullPence, lookup_key: c.fullLookupKey });
+  await assert.rejects(ttc.resolvePrices(stripe, c), /not on the 3-payment product/, 'only the product guard can fail here');
   const r1 = await runSetup(stripe, c);
   assert.equal(r1.objects.instalmentPrices[0].movedFrom, old.id);
   const now = await ttc.priceByLookup(stripe, ttc.instalmentLookupKey(c, 90000));
@@ -1126,4 +1127,31 @@ test('CHECKOUT-TEXT setup moves an old 3-payment price onto the new product (loo
   const r2 = await runSetup(stripe, c);
   assert.equal(r2.objects.instalmentPrices[0].existed, true, 'second run changes nothing');
   assert.equal((await ttc.resolvePrices(stripe, c)).instalments.byAmount[90000].id, now.id);
+});
+
+// ---------- LIVE MODE (R2): site-code parts (the setup/ops script tests run in the private folder) ----------
+const FAKE_RK_LIVE = ['rk', 'live', 'notreal_placeholder'].join('_'); // not a key: shape only
+
+
+
+
+test('LIVE fulfil dry run: the 3-payment schedule update is printed, never sent', async () => {
+  const { fake, stripe, c, buy } = await world();
+  const r = await buy('dryfulfil@example.com', { plan: 'monthly' });
+  fake.complete(r.sessionId);
+  const sub = fake.db.sessions[r.sessionId].subscription;
+  const sched = await stripe.post('/subscription_schedules', { from_subscription: sub });
+  const n = fake.calls.length;
+  const lines = [];
+  await ttc.fulfil(stripe, r.sessionId, c, { dryRun: true, log: (l) => lines.push(l), notifier: () => true });
+  assert.deepEqual(fake.calls.slice(n).filter((x) => x.method !== 'GET'), []);
+  assert.ok(lines.some((l) => l.includes(`WOULD POST /v1/subscription_schedules/${sched.id}`)));
+});
+
+
+
+test('LIVE redaction: Stripe errors never show a key or webhook secret', async () => {
+  const leaky = async () => ({ ok: false, status: 401, json: async () => ({ error: { message: `Invalid API Key provided: ${FAKE_RK_LIVE}xyz, also sk_test_abc123 and whsec_abcdef` } }) });
+  const stripe = ttc.makeStripe({ key: FAKE_RK_LIVE, fetch: leaky });
+  await assert.rejects(stripe.get('/prices/x'), (e) => !/rk_live_n|sk_test_a|whsec_a/.test(e.message) && /rk_live_\[redacted\]/.test(e.message) && /whsec_\[redacted\]/.test(e.message));
 });

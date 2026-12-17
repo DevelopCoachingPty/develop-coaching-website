@@ -227,10 +227,13 @@ function form(params, prefix = '', out = new URLSearchParams()) {
   return out;
 }
 
+/** Never let a key or signing secret reach a log or error (Stripe echoes part of a bad key). */
+const redactSecrets = (text) => String(text).replace(/\b(sk|rk|pk)_(live|test)_[A-Za-z0-9_*]+/g, '$1_$2_[redacted]').replace(/\bwhsec_[A-Za-z0-9_*]+/g, 'whsec_[redacted]');
+
 class StripeError extends Error {
   constructor(status, body) {
     const e = (body && body.error) || {};
-    super(`Stripe ${status}: ${e.message || 'error'}`);
+    super(redactSecrets(`Stripe ${status}: ${e.message || 'error'}`));
     this.status = status;
     this.code = e.code;
     this.type = e.type;
@@ -254,6 +257,11 @@ function makeStripe(opts = {}) {
       log(`WOULD ${method} /v1${path} ${JSON.stringify(params || {})}`);
       seq += 1;
       return { id: (params && params.id) || `dry_${seq}`, dry_run: true, ...(params || {}) };
+    }
+    // A dry run cannot read back what it only pretended to create: such reads come back empty.
+    if (opts.dryRun && /(^|[/=":,])dry_\d+/.test(`${path} ${JSON.stringify(params || {})}`)) {
+      if (/\/dry_\d+/.test(path)) throw new StripeError(404, { error: { message: 'dry-run object', code: 'resource_missing' } });
+      return { object: 'list', data: [], has_more: false };
     }
     if (!opts.key) {
       if (opts.dryRun) throw new StripeError(404, { error: { message: 'dry run without key', code: 'resource_missing' } });
@@ -451,13 +459,39 @@ const sessionEmail = (s) => (s.customer_details && s.customer_details.email) || 
 const hasPrice = (s, priceId) => ((s.line_items && s.line_items.data) || []).some((li) => li.price && li.price.id === priceId);
 
 /** Every paid checkout for the workshop price gets a credit (backfill; the webhook does it live). */
-async function grantCreditsFromWorkshopSales(stripe, c, workshopPriceId, since) {
+/** True when every successful charge behind a paid checkout has been refunded in full. */
+async function fullyRefunded(stripe, s) {
+  const pi = typeof s.payment_intent === 'string' ? s.payment_intent : s.payment_intent && s.payment_intent.id;
+  if (!pi) return false;
+  const charges = (await stripe.get('/charges', { payment_intent: pi, limit: 10 })).data.filter((ch) => ch.status !== 'failed' && ch.paid !== false);
+  return charges.length > 0 && charges.every((ch) => ch.refunded === true || ch.amount_refunded >= ch.amount);
+}
+
+/**
+ * Workshop buyers since a time, one entry per email (oldest ticket first). Skips free (£0) checkouts
+ * and tickets already refunded in full, so a backfill never credits someone who has had their money back.
+ */
+async function workshopBuyers(stripe, workshopPriceId, since) {
   const sessions = await stripe.listAll('/checkout/sessions', { status: 'complete', created: { gte: since }, expand: ['data.line_items'] }, { maxPages: 100 });
-  const results = [];
-  for (const s of sessions) {
+  const seen = new Set();
+  const buyers = [];
+  const skipped = { free: 0, refunded: 0, repeat: 0 };
+  for (const s of sessions.sort((a, b) => a.created - b.created || (a.id < b.id ? -1 : 1))) {
     if (!isPaid(s) || !hasPrice(s, workshopPriceId) || !sessionEmail(s)) continue;
-    results.push(await grantWorkshopCredit(stripe, sessionEmail(s), c, `workshop_session:${s.id}`));
+    if (!(s.amount_total > 0)) { skipped.free += 1; continue; }
+    if (await fullyRefunded(stripe, s)) { skipped.refunded += 1; continue; }
+    const email = normEmail(sessionEmail(s));
+    if (seen.has(email)) { skipped.repeat += 1; continue; }
+    seen.add(email);
+    buyers.push({ email, sessionId: s.id });
   }
+  return { buyers, skipped };
+}
+
+async function grantCreditsFromWorkshopSales(stripe, c, workshopPriceId, since) {
+  const { buyers } = await workshopBuyers(stripe, workshopPriceId, since);
+  const results = [];
+  for (const b of buyers) results.push(await grantWorkshopCredit(stripe, b.email, c, `workshop_session:${b.sessionId}`));
   return results;
 }
 
@@ -643,11 +677,13 @@ async function fulfil(stripe, sessionId, c = config(), opts = {}) {
     if (subLive && scheduleId) {
       const sched = await stripe.get(`/subscription_schedules/${scheduleId}`);
       if (!(sched.metadata && sched.metadata.ttc_role === 'course_instalments') && !['canceled', 'completed', 'released'].includes(sched.status)) {
-        await stripe.post(`/subscription_schedules/${scheduleId}`, {
+        const limit = {
           end_behavior: 'cancel', proration_behavior: 'none',
           metadata: { ttc_cohort: c.cohort, ttc_role: 'course_instalments' },
           phases: schedulePhases(prices.instalments, sched.phases[0].start_date, c),
-        }, `ttc-sched-update-${scheduleId}`);
+        };
+        if (opts.dryRun) (opts.log || console.log)(`WOULD POST /v1/subscription_schedules/${scheduleId} (3-payment limit)`);
+        else await stripe.post(`/subscription_schedules/${scheduleId}`, limit, `ttc-sched-update-${scheduleId}`);
       }
     }
     result.scheduleId = scheduleId || null;
@@ -958,7 +994,7 @@ module.exports = {
   splitPence, instalmentPlan, instalmentLookupKey, schedulePhases, priceByLookup, cleanAttribution,
   instalmentLine, instalmentLimit, instalmentConsent, consentMetadata, textMetadata,
   resolvePrices, placeState, ttcSessions, isPaid, isTtcCustomer, expireQuietly,
-  ensureCustomer, findTtcCustomers, creditCode, workshopCredit, grantWorkshopCredit, revokeWorkshopCredit, grantCreditsFromWorkshopSales,
+  ensureCustomer, findTtcCustomers, creditCode, workshopCredit, grantWorkshopCredit, revokeWorkshopCredit, grantCreditsFromWorkshopSales, workshopBuyers, redactSecrets,
   verifyTurnstile, TURNSTILE_TEST_PASS, TURNSTILE_TEST_FAIL, holdToken, checkHoldToken, startCheckout,
   fulfil, verifySignature, normEmail, validEmail, cleanBusinessName,
   salesClosed, hostKeyProblem, stopInstalments, onInvoicePaymentFailed, onInstalmentsEnded, dailyCheck, notificationPayload, notify, onChargeRefunded,
