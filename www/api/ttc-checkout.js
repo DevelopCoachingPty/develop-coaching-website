@@ -4,7 +4,7 @@
 // -> { status: 'ok', url, holdToken } to redirect to Stripe Checkout,
 //    { status: 'confirm_consent', consentId, consentText, message } (show this tick wording, ask again), or { status, message }.
 // GET  /api/ttc-checkout/  -> public settings for the join form: Turnstile site key, instalments on/off,
-//                             the card notice and both 3-payment tick wordings (exact text and ids).
+//                             the card notice and the 3-payment tick wording (exact text and id).
 // Drops into develop-coaching-website/www/api/ next to the old workshop checkout.
 const ttc = require('./_lib/ttc');
 
@@ -35,7 +35,7 @@ async function handler(req, res) {
   if (req.method === 'GET') {
     return res.status(200).json({
       turnstileSiteKey: c.turnstileSiteKey, instalments: c.instalmentsEnabled, cardNotice: c.cardNotice,
-      monthlyConsent: c.instalmentsEnabled ? { plain: ttc.instalmentConsent(c, false), withCredit: ttc.instalmentConsent(c, true) } : null,
+      monthlyConsent: c.instalmentsEnabled ? ttc.instalmentConsent(c) : null,
     });
   }
   if (req.method !== 'POST') { res.setHeader('Allow', 'GET, POST'); return res.status(405).json({ error: 'Method not allowed' }); }

@@ -91,9 +91,7 @@ const MESSAGES = {
   paid: (c) => `Your payment has gone through. Check your inbox for your confirmation, or email ${c.waitlistEmail}.`,
   unavailable: (c) => `Booking is temporarily unavailable. Please try again shortly or email ${c.waitlistEmail}.`,
   consent: () => 'Please tick to authorise the 3 monthly course payments from your card.',
-  confirmConsent: (c, withCredit) => (withCredit
-    ? 'Your £45 workshop credit applies, so the payment wording has changed. Please tick it to continue.'
-    : 'The payment wording has changed. Please tick it to continue.'),
+  confirmConsent: () => 'The payment wording has changed. Please tick it to continue.',
 };
 
 // ---------- small helpers ----------
@@ -133,20 +131,17 @@ function instalmentLine(amounts, creditPence = DEFAULTS.creditPence) {
 }
 
 /**
- * The 3-payment tick (Greg, 17 Dec), one wording without and one with the £45 credit. The card is
- * saved for these course payments only.
+ * The 3-payment tick: ONE wording for everyone, so the page never reveals whether an email has a
+ * workshop credit (the credit applies silently on Stripe's checkout page). The card is saved for these
+ * course payments.
  */
-function instalmentConsent(c, withCredit) {
+function instalmentConsent(c) {
   const amounts = instalmentPlan(c).amounts;
-  const n = amounts.length;
-  const even = amounts.every((x) => x === amounts[0]);
-  if (!withCredit) {
-    const what = even ? `of ${pounds(amounts[0])}` : `(${amounts.map(pounds).join(', ')})`;
-    return { id: `C1-monthly-${c.consentVersion}`, text: `I authorise Develop Coaching Pty Ltd to take my ${n} monthly course payments ${what} from this card.` };
-  }
-  const rest = amounts.slice(1);
-  const restText = rest.every((x) => x === rest[0]) ? `${rest.length} payments of ${pounds(rest[0] || 0)}` : rest.map(pounds).join(', ');
-  return { id: `C1-monthly-credit-${c.consentVersion}`, text: `I authorise Develop Coaching Pty Ltd to take my ${n} monthly course payments (${pounds(amounts[0] - c.creditPence)} today, then ${restText}) from this card.` };
+  const what = amounts.every((x) => x === amounts[0]) ? `of ${pounds(amounts[0])}` : `(${amounts.map(pounds).join(', ')})`;
+  return {
+    id: `C2-monthly-${c.consentVersion}`,
+    text: `I authorise Develop Coaching Pty Ltd to take my ${amounts.length} monthly course payments ${what} from this card. If you have a ${pounds(c.creditPence)} workshop credit, it comes off the first payment.`,
+  };
 }
 
 /** Text, version id and a short SHA-256 under a key prefix (Stripe metadata values max 500 chars). */
@@ -468,8 +463,14 @@ async function startCheckout(stripe, input, c = config()) {
   if (!validEmail(email) || !plans.includes(plan) || !/^[a-zA-Z0-9-]{16,80}$/.test(input.attemptId || '')) {
     return { status: 'invalid', message: 'Please check your email address and try again.' };
   }
-  // Pay in full: no tick (Stripe's terms box only). 3 payments: the card-authorisation tick is required.
-  if (plan === 'monthly' && input.paymentConsent !== true) return { status: 'invalid', message: MESSAGES.consent(c) };
+  // Pay in full: no tick (Stripe's terms box only). 3 payments: the card-authorisation tick is required,
+  // and must be the current wording. Checked before the email is even looked up, so the answer is the
+  // same for everyone.
+  const consent = plan === 'monthly' ? instalmentConsent(c) : null;
+  if (consent && input.paymentConsent !== true) return { status: 'invalid', message: MESSAGES.consent(c) };
+  if (consent && input.consentId !== consent.id) {
+    return { status: 'confirm_consent', consentId: consent.id, consentText: consent.text, message: MESSAGES.confirmConsent(c) };
+  }
   if (c.soldOut) return { status: 'closed', message: MESSAGES.closed(c) };
   const prices = await resolvePrices(stripe, c);
   const t0 = clock();
@@ -489,12 +490,6 @@ async function startCheckout(stripe, input, c = config()) {
   if (myHold && myHold.metadata.ttc_plan === plan && myHold.url && myHold.expires_at - t0 >= c.reuseHoldSeconds
     && (myHold.metadata.ttc_credit || '') === (credit ? credit.id : '')) {
     return { status: 'ok', url: myHold.url, sessionId: myHold.id, holdToken: input.holdToken, reused: true };
-  }
-  // The tick must match the wording for this buyer (with or without the £45 credit). If the page showed
-  // the other wording, send back the right one to tick; nothing is created or released before that.
-  const consent = plan === 'monthly' ? instalmentConsent(c, Boolean(credit)) : null;
-  if (consent && input.consentId !== consent.id) {
-    return { status: 'confirm_consent', consentId: consent.id, consentText: consent.text, message: MESSAGES.confirmConsent(c, Boolean(credit)) };
   }
   if (myHold && (await expireQuietly(stripe, myHold.id)) === 'complete') return { status: 'paid', message: MESSAGES.paid(c) };
 

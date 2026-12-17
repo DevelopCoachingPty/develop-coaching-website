@@ -22,8 +22,7 @@ const { runSetup } = require('./fixtures/ttc-stripe-setup.cjs');
 const SECRET = 's'.repeat(40);
 const attempt = () => crypto.randomUUID();
 const CARD_NOTICE = 'We save your card so you can add the software later with one tap if you want it. You will not be charged for software unless you choose it.';
-const TICK_PLAIN = 'I authorise Develop Coaching Pty Ltd to take my 3 monthly course payments of £900 from this card.';
-const TICK_CREDIT = 'I authorise Develop Coaching Pty Ltd to take my 3 monthly course payments (£855 today, then 2 payments of £900) from this card.';
+const TICK = 'I authorise Develop Coaching Pty Ltd to take my 3 monthly course payments of £900 from this card. If you have a £45 workshop credit, it comes off the first payment.';
 const sha = (t) => crypto.createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 32);
 
 async function world(env = {}, fakeOpts = {}) {
@@ -37,9 +36,8 @@ async function world(env = {}, fakeOpts = {}) {
   /** Like the join form: 3-payment buyers tick the plain wording, and re-tick if the server swaps it. */
   const buy = async (email, extra = {}) => {
     const input = { email, plan: 'full', attemptId: attempt(), clock: fake.now, ...extra };
-    if (input.plan === 'monthly' && extra.paymentConsent === undefined) { input.paymentConsent = true; input.consentId = input.consentId || ttc.instalmentConsent(c, false).id; }
+    if (input.plan === 'monthly' && extra.paymentConsent === undefined) { input.paymentConsent = true; input.consentId = input.consentId || ttc.instalmentConsent(c).id; }
     let r = await ttc.startCheckout(stripe, input, c);
-    if (r.status === 'confirm_consent' && extra.autoRetick !== false) r = await ttc.startCheckout(stripe, { ...input, attemptId: attempt(), consentId: r.consentId }, c);
     return r;
   };
   const purchase = async (email, opts, extra) => {
@@ -101,9 +99,9 @@ test('A 3 x £900: card saved for the course payments, required tick stored, sch
   const s = fake.db.sessions[r.sessionId];
   assert.equal(s.mode, 'subscription');
   assert.equal(s.amount_total, 90000);
-  assert.deepEqual([s.metadata.ttc_consent_id, s.metadata.ttc_consent_text, s.metadata.ttc_consent_sha256], ['C1-monthly-2026-12-17', TICK_PLAIN, sha(TICK_PLAIN)]);
+  assert.deepEqual([s.metadata.ttc_consent_id, s.metadata.ttc_consent_text, s.metadata.ttc_consent_sha256], ['C2-monthly-2026-12-17', TICK, sha(TICK)]);
   assert.equal(s.metadata.ttc_card_notice_text, CARD_NOTICE);
-  assert.equal(s.subscription_data.metadata.ttc_consent_text, TICK_PLAIN, 'also on the instalment subscription');
+  assert.equal(s.subscription_data.metadata.ttc_consent_text, TICK, 'also on the instalment subscription');
   assert.equal(s.custom_text.submit.message, `3-payment plan: 3 monthly payments of £900 (£2,700 total; or £855 today with your £45 workshop credit, then two monthly payments of £900), charged automatically to your saved card. ${CARD_NOTICE}`);
   fake.complete(r.sessionId);
   const f = await fulfil(r.sessionId);
@@ -124,18 +122,24 @@ test('A the 3-payment tick is required; pay in full needs none', async () => {
   assert.equal((await buy('full-notick@example.com')).status, 'ok');
 });
 
-test('A workshop buyer on 3 payments ticks the £855 wording: the server asks before creating anything', async () => {
+test('ONE-TICK the same wording and the same answer for every email; the credit applies silently on Stripe\'s page', async () => {
   const { fake, stripe, c, buy } = await world();
   await ttc.grantWorkshopCredit(stripe, 'ws@example.com', c);
-  const ask = await buy('ws@example.com', { plan: 'monthly', autoRetick: false });
-  assert.deepEqual([ask.status, ask.consentId, ask.consentText], ['confirm_consent', 'C1-monthly-credit-2026-12-17', TICK_CREDIT]);
-  assert.equal(Object.keys(fake.db.sessions).length, 0, 'nothing created until the right wording is ticked');
-  const ok = await buy('ws@example.com', { plan: 'monthly' });
-  const s = fake.db.sessions[ok.sessionId];
-  assert.equal(s.amount_total, 85500);
-  assert.deepEqual([s.metadata.ttc_consent_id, s.metadata.ttc_consent_text], ['C1-monthly-credit-2026-12-17', TICK_CREDIT]);
-  const plain = await buy('plain@example.com', { plan: 'monthly', consentId: 'C1-monthly-credit-2026-12-17', autoRetick: false });
-  assert.deepEqual([plain.status, plain.consentText], ['confirm_consent', TICK_PLAIN], 'a plain buyer sending the credit wording is corrected too');
+  const ws = await buy('ws@example.com', { plan: 'monthly' });
+  const plain = await buy('plain@example.com', { plan: 'monthly' });
+  assert.deepEqual([ws.status, plain.status], ['ok', 'ok']);
+  assert.deepEqual(Object.keys(ws).filter((k) => k !== 'credit').sort(), Object.keys(plain).filter((k) => k !== 'credit').sort());
+  const [sw, sp] = [fake.db.sessions[ws.sessionId], fake.db.sessions[plain.sessionId]];
+  for (const k of ['ttc_consent_id', 'ttc_consent_text', 'ttc_consent_sha256']) assert.equal(sw.metadata[k], sp.metadata[k], k);
+  assert.deepEqual([sw.metadata.ttc_consent_id, sw.metadata.ttc_consent_text], ['C2-monthly-2026-12-17', TICK]);
+  assert.deepEqual([sw.amount_total, sp.amount_total], [85500, 90000], 'credit only shows as the price on Stripe\'s checkout page');
+  // A stale wording id gets the identical answer whatever the email (checked before the email is looked up).
+  const callsBefore = fake.calls.length;
+  const a = await buy('ws@example.com', { plan: 'monthly', consentId: 'C1-monthly-2026-12-17' });
+  const b = await buy('plain@example.com', { plan: 'monthly', consentId: 'C1-monthly-2026-12-17' });
+  assert.deepEqual(a, b);
+  assert.deepEqual([a.status, a.consentId, a.consentText, a.message], ['confirm_consent', 'C2-monthly-2026-12-17', TICK, 'The payment wording has changed. Please tick it to continue.']);
+  assert.equal(fake.calls.length, callsBefore, 'no Stripe lookup at all before answering');
 });
 
 test('A £45 credit: £2,450 in full, £855 then two £900 on 3 payments', async () => {
@@ -154,11 +158,11 @@ test('A £45 credit: £2,450 in full, £855 then two £900 on 3 payments', async
 test('A wordings: exact text, under Stripe\'s 500-character limit, demo page matches the server', () => {
   const c = ttc.config({});
   assert.equal(c.cardNotice.text, CARD_NOTICE);
-  assert.equal(ttc.instalmentConsent(c, false).text, TICK_PLAIN);
-  assert.equal(ttc.instalmentConsent(c, true).text, TICK_CREDIT);
-  for (const t of [CARD_NOTICE, TICK_PLAIN, TICK_CREDIT]) assert.ok(t.length <= 500);
+  assert.deepEqual(ttc.instalmentConsent(c), { id: 'C2-monthly-2026-12-17', text: TICK });
+  for (const t of [CARD_NOTICE, TICK]) assert.ok(t.length <= 500);
   const demo = fs.readFileSync(at('site/trade-to-company-checkout-demo.html'), 'utf8');
-  assert.ok(demo.includes(CARD_NOTICE) && demo.includes(TICK_PLAIN));
+  assert.ok(demo.includes(CARD_NOTICE) && demo.includes(TICK));
+  assert.ok(!/credit applies|withCredit/.test(demo), 'the page never states a buyer\'s credit');
   assert.ok(!/£247|week 13|7 April|cancel the software/i.test(demo), 'no software plan on the page');
 });
 
@@ -342,7 +346,7 @@ test('EP GET gives the join form its settings and the exact wordings', async () 
     assert.equal(res.body.turnstileSiteKey, '1x00000000000000000000AA');
     assert.equal(res.body.instalments, true);
     assert.deepEqual(res.body.cardNotice, { id: 'N1-card-2026-12-17', text: CARD_NOTICE });
-    assert.deepEqual(res.body.monthlyConsent, { plain: { id: 'C1-monthly-2026-12-17', text: TICK_PLAIN }, withCredit: { id: 'C1-monthly-credit-2026-12-17', text: TICK_CREDIT } });
+    assert.deepEqual(res.body.monthlyConsent, { id: 'C2-monthly-2026-12-17', text: TICK }, 'one wording only');
   });
 });
 
@@ -357,7 +361,7 @@ test('EP confirm_consent goes back to the page with the wording; ok includes the
     await withEnv({ STRIPE_TTC_SECRET_KEY: 'sk_test_fake', TTC_SIGNING_SECRET: SECRET, TTC_OPEN_AT: String(c.openAt) }, async () => {
       const res = fakeRes();
       await handler({ method: 'POST', headers: { host: 'develop-coaching.com', 'x-real-ip': '192.0.2.80' }, body: { email: 'epws@example.com', plan: 'monthly', attemptId: attempt(), paymentConsent: true, consentId: 'C1-monthly-2026-12-17' } }, res);
-      assert.deepEqual(res.body, { status: 'confirm_consent', consentId: 'C1-monthly-credit-2026-12-17', consentText: TICK_CREDIT, message: ttc.MESSAGES.confirmConsent(c, true) });
+      assert.deepEqual(res.body, { status: 'confirm_consent', consentId: 'C2-monthly-2026-12-17', consentText: TICK, message: ttc.MESSAGES.confirmConsent(c) });
       const ok = fakeRes();
       await handler({ method: 'POST', headers: { host: 'develop-coaching.com', 'x-real-ip': '192.0.2.81' }, body: { email: 'new@example.com', plan: 'full', attemptId: attempt() } }, ok);
       assert.equal(ok.body.status, 'ok');
@@ -593,13 +597,11 @@ test('R4-2 same-instant payments for one email: the earliest checkout wins in ev
   }
 });
 
-test('R4-3 the wording message only mentions the credit when the credit applies; the page resets wording on email change', async () => {
-  const { buy } = await world();
-  const plain = await buy('nocredit@example.com', { plan: 'monthly', consentId: 'C1-monthly-credit-2026-12-17', autoRetick: false });
-  assert.equal(plain.message, 'The payment wording has changed. Please tick it to continue.');
+test('R4-3 (superseded by ONE-TICK) the wording message never mentions a credit; the page has no credit-specific wording logic', async () => {
+  assert.equal(ttc.MESSAGES.confirmConsent(ttc.config({})), 'The payment wording has changed. Please tick it to continue.');
   const demo = fs.readFileSync(at('site/trade-to-company-checkout-demo.html'), 'utf8');
-  assert.match(demo, /getElementById\('joinEmail'\)\.addEventListener\('input'/);
   assert.match(demo, /function resetConsent\(\)/);
+  assert.ok(!/plainConsent|withCredit|credit wording/.test(demo));
 });
 
 
