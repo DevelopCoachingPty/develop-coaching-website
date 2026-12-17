@@ -25,5 +25,23 @@ for (const f of PAGES) {
     assert.match(html, /cfg\.bonusUntil/, 'reads bonusUntil from /api/ttc-checkout/');
     assert.match(html, /\/api\/ttc-checkout\//);
     assert.ok(!/bonus_preview|bonusPreview/.test(html), 'no preview switch in public behaviour');
+    assert.match(html, /headers\.get\('Date'\)/, "uses the server's clock (the settings reply's Date header) over the device clock");
   });
 }
+
+// Open questions for Greg are left in the copy as <span class="gap">[GREG: ...]</span>. This test fails
+// while any is left anywhere on the live site, so a gap can never be merged and go live by accident.
+test('GAPS no open [GREG: ...] question or placeholder is left on any page (fails until Greg fills them)', () => {
+  const found = [];
+  const walk = (dir) => {
+    for (const e of fs.readdirSync(path.join(REPO, dir), { withFileTypes: true })) {
+      const rel = path.join(dir, e.name);
+      if (e.isDirectory()) { if (e.name !== 'wp-content') walk(rel); continue; }
+      if (!/\.(html|js|mjs|json)$/.test(e.name)) continue;
+      const text = fs.readFileSync(path.join(REPO, rel), 'utf8');
+      for (const m of text.matchAll(/\[GREG:[^\]]*\]|\[PLACEHOLDER\]|class="gap"/g)) found.push(`${rel}: ${m[0].slice(0, 90)}`);
+    }
+  };
+  walk('www');
+  assert.deepEqual(found, [], `${found.length} open gap(s) for Greg:\n${found.join('\n')}`);
+});

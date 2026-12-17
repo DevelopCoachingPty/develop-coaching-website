@@ -1432,7 +1432,9 @@
       line-height: 1.4;
       color: var(--ink);
     }
-    .bonus-list strong { color: var(--ink-strong); }
+    .bonus-list strong { display: block; color: var(--ink-strong); }
+    .bonus-box > p:last-child { margin: 12px 0 0; }
+    .gap { background: #fff27a; color: #1a1a1a; padding: 1px 6px; border-radius: 4px; font-weight: 700; font-size: 0.95em; } /* question for Greg: never live */
 
     /* 8. ABOUT GREG */
     .about-card {
@@ -2765,15 +2767,17 @@
         </div>
 
         <!-- Fast-action bonus pack. Hidden here so no-JS and late visitors never see it; the join script
-             shows it only before bonusUntil from /api/ttc-checkout/ (or the fixed deadline below it). -->
+             shows it only before bonusUntil from /api/ttc-checkout/ (or the fixed deadline in the script).
+             Each "gap" span is a question for Greg: a test fails while any is left, so none can go live. -->
         <aside class="bonus-box" id="ttcBonus" aria-labelledby="ttcBonusTitle" hidden>
-          <h3 id="ttcBonusTitle">[PLACEHOLDER] Join by 11.59pm UK on Friday 8 January and get 3 bonuses</h3>
-          <p>[PLACEHOLDER] One line on who qualifies and how the bonuses arrive.</p>
+          <h3 id="ttcBonusTitle">Join by 11.59pm UK on Friday 8 January for three included bonuses</h3>
+          <p>Anyone who joins Trade to Company before <strong>11.59pm UK on Friday 8 January 2027</strong> (including anyone who joined before or during the Wednesday 6 January workshop) gets three extras included at the same price:</p>
           <ul class="bonus-list">
-            <li><strong>[PLACEHOLDER] Bonus 1 name.</strong> [PLACEHOLDER] One line on what it is.</li>
-            <li><strong>[PLACEHOLDER] Bonus 2 name.</strong> [PLACEHOLDER] One line on what it is.</li>
-            <li><strong>[PLACEHOLDER] Bonus 3 name.</strong> [PLACEHOLDER] One line on what it is.</li>
+            <li><strong>Personal website and social review from Greg</strong> I will look through your website and social pages myself and send you a recorded video with the fixes to make first, tied directly to Week 2 (Trust-First Brand Upgrade). <span class="gap">[GREG: confirm when the video review is delivered]</span> <span class="gap">[GREG: confirm whether there is any cap on reviews]</span></li>
+            <li><strong>Bring your business partner or office person free</strong> One extra person from your same business (your business partner, or the person who runs your office or paperwork) joins all 12 weeks with you at no extra cost.</li>
+            <li><strong>Guest seat at three private Develop Mastermind sessions</strong> Listen in as a guest at three of my private Develop Mastermind sessions to see how £1m to £5m building businesses run things and what is working for them right now. The Mastermind itself is for bigger builders, so this is a guest seat to listen in and see what's ahead. Dates are confirmed after you join.</li>
           </ul>
+          <p>After 11.59pm UK on Friday 8 January, these three bonuses are gone for good. Final enrolment stays open until Tuesday 12 January at 11.30pm UK at the same price (£2,495 in full or 3 x £900; and if you came to the workshop, your £45 still comes off for £2,450 in full or £855 first then two payments of £900). There is no discount and never a better deal later.</p>
         </aside>
 
         <form class="join-panel" id="join" novalidate>
@@ -3302,14 +3306,19 @@
       // Fast-action bonus box: off unless now is before the deadline. It is set from the fixed deadline
       // straight away (so the form below never jumps), then the server's settings (bonusUntil, unix
       // seconds) can move or end it without a deploy; without that field, or if the settings can't be
-      // read, the fixed deadline stands. Off for good once enrolment closes. No page switch: browser
-      // checks fake the clock instead.
+      // read, the fixed deadline stands. "Now" is the server's clock (the settings reply's Date header)
+      // once it has answered, so a device clock set wrong can't show or hide it; the device clock is
+      // only the fallback. Off for good once enrolment closes. No page switch: browser checks fake the clock.
       var BONUS_UNTIL = 1799452799; // 11.59pm UK, Friday 8 January 2027
-      var bonusBox = document.getElementById('ttcBonus'), bonusTimer = null;
+      var bonusBox = document.getElementById('ttcBonus'), bonusTimer = null, clockSkew = 0;
+      function useServerClock(r) {
+        var t = Date.parse((r && r.headers && r.headers.get('Date')) || '');
+        if (isFinite(t) && t > 0) clockSkew = t - Date.now();
+      }
       function applyBonus(cfg) {
         if (!bonusBox) return;
         var until = cfg && typeof cfg.bonusUntil === 'number' && isFinite(cfg.bonusUntil) ? cfg.bonusUntil : BONUS_UNTIL;
-        var left = until * 1000 - Date.now();
+        var left = until * 1000 - (Date.now() + clockSkew);
         var on = left > 0 && !closedNow && !(cfg && cfg.closed === true);
         bonusBox.hidden = !on;
         clearTimeout(bonusTimer); // a page left open past the deadline drops the box by itself
@@ -3402,7 +3411,8 @@
       }
       function loadSettings(attempt) {
         fetch(CHECKOUT.endpoint, { headers: { 'Accept': 'application/json' } }).then(function(r) {
-          if (!r.ok) throw new Error('settings ' + r.status);
+          useServerClock(r);
+          if (!r.ok) { applyBonus(null); throw new Error('settings ' + r.status); } // server clock, fixed deadline
           return r.json();
         }).then(applySettings).catch(function() {
           if (attempt < 1) { setTimeout(function() { loadSettings(attempt + 1); }, 2500); return; }

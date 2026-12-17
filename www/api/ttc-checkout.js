@@ -34,7 +34,7 @@ async function handler(req, res) {
   const c = ttc.config();
   if (req.method === 'GET') {
     return res.status(200).json({
-      closed: ttc.salesClosed(c), closeAt: c.closeAt,
+      closed: ttc.salesClosed(c), closeAt: c.closeAt, bonusUntil: c.bonusUntil,
       turnstileSiteKey: c.turnstileSiteKey, instalments: c.instalmentsEnabled, cardNotice: c.cardNotice,
       monthlyConsent: c.instalmentsEnabled ? ttc.instalmentConsent(c) : null,
     });

@@ -1204,3 +1204,62 @@ test('FIRSTNAME end to end: sent in the welcome email, stored on the TTC custome
   }
   assert.ok(Object.keys(ttc.notificationPayload('needs_attention', c, {})).includes('first_name'), 'every payload has the field (blank when unknown)');
 });
+
+// ---------- BONUS: fast-action bonus pack until 23:59:59 UK on Fri 8 Jan 2027 ----------
+
+test('BONUS deadline: default is 23:59:59 UK on 8 Jan 2027; TTC_BONUS_UNTIL can only move it earlier', () => {
+  const DEFAULT = 1799452799;
+  assert.equal(new Date(DEFAULT * 1000).toISOString(), '2027-01-08T23:59:59.000Z', 'GMT in January, so UK time = UTC');
+  assert.equal(ttc.config({}).bonusUntil, DEFAULT);
+  assert.equal(ttc.config({ TTC_BONUS_UNTIL: '1799000000' }).bonusUntil, 1799000000, 'earlier is allowed');
+  assert.equal(ttc.config({ TTC_BONUS_UNTIL: String(DEFAULT) }).bonusUntil, DEFAULT);
+  for (const later of [String(DEFAULT + 1), '1800403200', '1799452799000', '9999999999']) assert.equal(ttc.config({ TTC_BONUS_UNTIL: later }).bonusUntil, DEFAULT, `later ${later} is ignored`);
+  for (const junk of ['', 'abc', '-5', '0', '1.5', '1799000000.5', ' ', 'Infinity', '1e9', '20270108', '2027010823', '179945279', '0179945279']) assert.equal(ttc.config({ TTC_BONUS_UNTIL: junk }).bonusUntil, DEFAULT, `junk ${JSON.stringify(junk)} is ignored`);
+  assert.equal(ttc.config({ TTC_BONUS_UNTIL: '1797552000' }).bonusUntil, 1797552000, 'a valid past time (18 Dec 2026) ends the bonus at once');
+  assert.equal(ttc.config({ TTC_BONUS_UNTIL: ' 1799000000 ' }).bonusUntil, 1799000000, 'surrounding spaces are fine');
+});
+
+test('BONUS GET config returns bonusUntil next to closeAt (so the page can hide its bonus box by itself)', async () => {
+  const handler = require('../www/api/ttc-checkout');
+  for (const [env, want] of [[{ TTC_BONUS_UNTIL: undefined }, 1799452799], [{ TTC_BONUS_UNTIL: '1799100000' }, 1799100000], [{ TTC_BONUS_UNTIL: '1800000000' }, 1799452799]]) {
+    await withEnv(env, async () => {
+      const res = fakeRes();
+      await handler({ method: 'GET', headers: {} }, res);
+      assert.equal(res.body.bonusUntil, want);
+      assert.equal(res.body.closeAt, 1799798400);
+    });
+  }
+});
+
+test('BONUS payload: bonus_eligible is on purchase_confirmed only; yes when Stripe created the checkout at or before the deadline, by Stripe time not arrival time', async () => {
+  const { fake, c, buy, fulfil, sent } = await world();
+  const welcome = async (email, created, plan = 'full') => {
+    const r = await buy(email, { plan });
+    fake.complete(r.sessionId);
+    fake.db.sessions[r.sessionId].created = created;
+    sent.length = 0;
+    await fulfil(r.sessionId);
+    return sent.find((n) => n.event === 'purchase_confirmed');
+  };
+  assert.equal((await welcome('ontime@example.com', c.bonusUntil)).bonus_eligible, 'yes', 'created exactly at the deadline');
+  assert.equal((await welcome('late@example.com', c.bonusUntil + 1)).bonus_eligible, 'no', 'one second later');
+  assert.equal((await welcome('early3@example.com', c.bonusUntil - 86400, 'monthly')).bonus_eligible, 'yes', '3-payment plan too');
+  fake.advance(c.bonusUntil + 3 * 86400 - fake.now()); // the webhook (or the daily check) arrives days late
+  assert.ok(fake.now() > c.bonusUntil);
+  assert.equal((await welcome('retry@example.com', c.bonusUntil - 60)).bonus_eligible, 'yes', 'a late delivery keeps the bonus');
+  assert.equal(ttc.notificationPayload('purchase_confirmed', c, {}).bonus_eligible, 'no', 'unknown means no');
+  for (const bad of [0, -1, null, undefined, '1799000000', 1799000000.5]) {
+    assert.equal((await welcome(`bad${String(bad).replace(/\W/g, '')}@example.com`, bad)).bonus_eligible, 'no', `malformed created ${String(bad)} fails closed`);
+  }
+  for (const ev of ['instalment_payment_failed', 'needs_attention']) assert.ok(!('bonus_eligible' in ttc.notificationPayload(ev, c, { bonusEligible: true })), `${ev} has no bonus field`);
+});
+
+test('BONUS GET config: exactly these keys, so no internal field can leak later', async () => {
+  const handler = require('../www/api/ttc-checkout');
+  await withEnv({ TTC_TURNSTILE_SITE_KEY: '1x00000000000000000000AA' }, async () => {
+    const res = fakeRes();
+    await handler({ method: 'GET', headers: {} }, res);
+    assert.equal(res.code, 200);
+    assert.deepEqual(Object.keys(res.body).sort(), ['bonusUntil', 'cardNotice', 'closeAt', 'closed', 'instalments', 'monthlyConsent', 'turnstileSiteKey']);
+  });
+});

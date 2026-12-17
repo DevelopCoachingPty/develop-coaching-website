@@ -25,6 +25,8 @@ const DEFAULTS = {
   // Public checkout closes at 00:00 UK on Wed 13 Jan 2027 (the end of Tue 12 Jan; UK is on GMT then).
   // TTC_CLOSE_AT (Unix seconds) can move it, but never past the internal cut-off (end of Tue 19 Jan).
   closeAt: 1799798400,
+  // Fast-action bonus pack: joins until 23:59:59 UK on Fri 8 Jan 2027 (GMT, so UTC) get 3 bonuses.
+  bonusUntil: 1799452799,
   latestCloseAt: 1800403200,
   holdMinutes: 31, // checkout link lifetime; Stripe's minimum is 30 and expires_at is stamped just before the create call
   reuseHoldSeconds: 15 * 60, // a retry from the same browser (hold token) reuses its checkout if 15+ minutes are left
@@ -69,6 +71,8 @@ function config(env = process.env) {
     soldOut: env.TTC_SOLD_OUT === 'on',
     // A value past the internal cut-off (e.g. milliseconds typed by mistake) is ignored, not capped.
     closeAt: num(env.TTC_CLOSE_AT, DEFAULTS.closeAt) <= DEFAULTS.latestCloseAt ? num(env.TTC_CLOSE_AT, DEFAULTS.closeAt) : DEFAULTS.closeAt,
+    // The bonus deadline can only move EARLIER (never a better deal later); anything else is ignored.
+    bonusUntil: bonusUntilFrom(env.TTC_BONUS_UNTIL),
     openAt: num(env.TTC_OPEN_AT, DEFAULTS.openAt),
     workshopPriceId: env.TTC_WORKSHOP_PRICE_ID || null,
     termsUrl: env.TTC_TERMS_URL || DEFAULTS.termsUrl,
@@ -358,6 +362,15 @@ async function resolvePrices(stripe, c, { instalmentAmounts = null } = {}) {
     out.instalments = { amounts, byAmount };
   }
   return out;
+}
+
+/**
+ * TTC_BONUS_UNTIL: exactly 10 digits of Unix seconds, no later than the default; otherwise the default.
+ * A date typo like 20270108 is ignored (not read as 1970); a valid past time ends the bonus at once.
+ */
+function bonusUntilFrom(value) {
+  const t = /^[1-9]\d{9}$/.test(String(value || '').trim()) ? Number(String(value).trim()) : NaN; // 10 digits, no leading 0
+  return Number.isInteger(t) && t > 0 && t <= DEFAULTS.bonusUntil ? t : DEFAULTS.bonusUntil;
 }
 
 // ---------- places ----------
@@ -787,6 +800,8 @@ async function fulfil(stripe, sessionId, c = config(), opts = {}) {
     const pm = pmId ? await stripe.getOrNull(`/payment_methods/${pmId}`) : null;
     await notify(notificationPayload('purchase_confirmed', c, {
       email, businessName, firstName: firstName || firstNameFrom(m.ttc_first_name), sessionId: s.id, plan: s.metadata.ttc_plan, amountPaidPence: s.amount_total,
+      // Stripe's own creation time of the checkout, never the webhook's arrival, so a late retry keeps the bonus.
+      bonusEligible: Number.isInteger(s.created) && s.created > 0 && s.created <= c.bonusUntil, // malformed: no
       cardLast4: (pm && pm.card && pm.card.last4) || '', instalments: amounts,
     }), c, opts);
     if (!opts.dryRun) await stripe.post(`/customers/${customerId}`, { metadata: { ttc_confirmation_sent: s.id } });
@@ -807,6 +822,8 @@ function notificationPayload(event, c, x) {
     event,
     idempotency_key: `${event}:${x.keyId || x.sessionId}${x.reason ? `:${x.reason}` : ''}`,
     cohort: c.cohort, email: x.email || '', first_name: x.firstName || '', business_name: x.businessName || '',
+    // Welcome email only: "yes" when Stripe created the checkout at or before the bonus deadline.
+    ...(event === 'purchase_confirmed' ? { bonus_eligible: x.bonusEligible === true ? 'yes' : 'no' } : {}),
     seller: c.sellerName, terms_url: c.termsUrl, terms_version: c.termsVersion,
     plan: x.plan || '', reason: x.reason || '',
     amount_paid_gbp: x.amountPaidPence != null ? (x.amountPaidPence / 100).toFixed(2) : '',
