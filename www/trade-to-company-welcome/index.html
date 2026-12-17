@@ -877,6 +877,7 @@ if (window.TTC_PURCHASE) {
         <div class="step-card">
             <div class="step-head"><span class="step-num">5</span><h2>Your tools after the 12 weeks</h2></div>
             <p>CostTracker Pro and Architect Attractor Lite are included for all 12 weeks. We've saved your card so you can keep the tools later with one tap if you want to. You won't be charged for the software unless you choose it.</p>
+            <p id="renewalNote"><span data-renewal-prefix>If you chose 3 payments: </span>Before payments 2 and 3, Stripe sends an automatic reminder that says your subscription will renew. That is just your next £900 payment. It stops by itself after payment 3.</p>
         </div>
 
     </div>
@@ -912,6 +913,13 @@ if (window.TTC_PURCHASE) {
     el.textContent = PROGRAMME_NAME;
   });
   document.title = "You're in | " + PROGRAMME_NAME + ' | Develop Coaching';
+
+  // Stripe's renewal reminder before payments 2 and 3 only reaches 3-payment buyers: show the note to
+  // them, hide it for pay in full, and keep the "If you chose 3 payments" prefix when the plan is unknown.
+  var plan = new URLSearchParams(window.location.search).get('plan');
+  var note = document.getElementById('renewalNote');
+  if (note && plan === 'full') note.hidden = true;
+  if (note && plan === 'monthly') note.querySelector('[data-renewal-prefix]').remove();
 
 })();
 </script>
