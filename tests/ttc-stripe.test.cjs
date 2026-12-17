@@ -19,6 +19,9 @@ const at = (f) => f === 'site/trade-to-company-checkout-demo.html' ? COURSE_PAGE
 const { createFake } = require('./fixtures/ttc-fake-stripe.cjs');
 const ttc = require('../www/api/_lib/ttc');
 const { runSetup } = require('./fixtures/ttc-stripe-setup.cjs');
+// Endpoint tests run on a preview host with a test key (the production host needs live mode and a live key).
+const PREVIEW = 'ttc-preview.vercel.app';
+process.env.TTC_ALLOWED_HOSTS = PREVIEW;
 const SECRET = 's'.repeat(40);
 const attempt = () => crypto.randomUUID();
 const CARD_NOTICE = 'We save your card so you can add the software later with one tap if you want it. You will not be charged for software unless you choose it.';
@@ -80,7 +83,7 @@ test('A pay in full: £2,495, card saved, card notice near Pay, no tick, no soft
   assert.equal(p.consent_collection.terms_of_service, 'required');
   assert.deepEqual([session.metadata.ttc_card_notice_id, session.metadata.ttc_card_notice_text, session.metadata.ttc_card_notice_sha256], ['N1-card-2026-12-17', CARD_NOTICE, sha(CARD_NOTICE)]);
   assert.equal(session.metadata.ttc_consent_id, undefined, 'no tick for pay in full');
-  assert.equal(p.success_url, 'https://develop-coaching.com/trade-to-company-welcome/?plan=full&session_id={CHECKOUT_SESSION_ID}');
+  assert.equal(p.success_url, 'https://develop-coaching.com/trade-to-company-welcome/?plan=full&value=2495.00&session_id={CHECKOUT_SESSION_ID}');
   assert.equal(Object.keys(fake.db.subscriptions).length, 0, 'no subscription at all');
   const cus = fake.db.customers[session.customer];
   assert.equal(cus.invoice_settings.default_payment_method, fake.db.payment_intents[session.payment_intent].payment_method, 'saved card is the default');
@@ -186,7 +189,7 @@ test('CAP emergency stop: TTC_SOLD_OUT=on closes sales with the contact message;
   const { fake, buy } = await world({ TTC_SOLD_OUT: 'on' });
   const r = await buy('late@example.com');
   assert.equal(r.status, 'closed');
-  assert.equal(r.message, 'Bookings for Trade to Company are closed. Email hello@develop-coaching.com and we will let you know about the next one.');
+  assert.equal(r.message, 'Bookings for Trade to Company are now closed. If you have any questions, email hello@develop-coaching.com.');
   assert.equal(Object.keys(fake.db.sessions).length, 0);
 });
 
@@ -307,7 +310,7 @@ test('EP per-IP and per-email limits (through the endpoint), Turnstile required 
     const codes = [];
     for (let i = 0; i < 6; i += 1) {
       const res = fakeRes();
-      await handler({ method: 'POST', headers: { host: 'develop-coaching.com', 'x-real-ip': `198.51.100.${10 + i}` }, body: { email: 'Hoarder@Example.com ', plan: 'monthly', attemptId: attempt() } }, res);
+      await handler({ method: 'POST', headers: { host: PREVIEW, 'x-real-ip': `198.51.100.${10 + i}` }, body: { email: 'Hoarder@Example.com ', plan: 'monthly', attemptId: attempt() } }, res);
       codes.push(res.code);
     }
     assert.deepEqual(codes, [400, 400, 400, 400, 400, 429]);
@@ -315,7 +318,7 @@ test('EP per-IP and per-email limits (through the endpoint), Turnstile required 
   handler._reset();
   await withEnv({ STRIPE_TTC_SECRET_KEY: 'sk_test_fake', TTC_SIGNING_SECRET: SECRET, TTC_TURNSTILE_SECRET: ttc.TURNSTILE_TEST_PASS }, async () => {
     const res = fakeRes();
-    await handler({ method: 'POST', headers: { host: 'develop-coaching.com', 'x-real-ip': '192.0.2.70' }, body: { email: 'tt@example.com', plan: 'full', attemptId: attempt() } }, res);
+    await handler({ method: 'POST', headers: { host: PREVIEW, 'x-real-ip': '192.0.2.70' }, body: { email: 'tt@example.com', plan: 'full', attemptId: attempt() } }, res);
     assert.equal(res.code, 400);
     assert.match(res.body.message, /quick check/);
   });
@@ -333,7 +336,7 @@ test('EP Turnstile rules: offline test secrets, own hostname only, test secret r
   assert.equal(await ttc.verifyTurnstile('t', '', 's', cf('develop-coaching.com'), ['develop-coaching.com']), true);
   await captureErrors(() => withEnv({ STRIPE_TTC_SECRET_KEY: 'sk_live_notreal', TTC_LIVE_MODE: 'on', TTC_SIGNING_SECRET: SECRET, TTC_TURNSTILE_SECRET: ttc.TURNSTILE_TEST_PASS }, async () => {
     const res = fakeRes();
-    await handler({ method: 'POST', headers: { host: 'develop-coaching.com' }, body: {} }, res);
+    await handler({ method: 'POST', headers: { host: PREVIEW }, body: {} }, res);
     assert.equal(res.code, 503);
   }));
 });
@@ -360,10 +363,10 @@ test('EP confirm_consent goes back to the page with the wording; ok includes the
   try {
     await withEnv({ STRIPE_TTC_SECRET_KEY: 'sk_test_fake', TTC_SIGNING_SECRET: SECRET, TTC_OPEN_AT: String(c.openAt) }, async () => {
       const res = fakeRes();
-      await handler({ method: 'POST', headers: { host: 'develop-coaching.com', 'x-real-ip': '192.0.2.80' }, body: { email: 'epws@example.com', businessName: 'EP Build', plan: 'monthly', attemptId: attempt(), paymentConsent: true, consentId: 'C1-monthly-2026-12-17' } }, res);
+      await handler({ method: 'POST', headers: { host: PREVIEW, 'x-real-ip': '192.0.2.80' }, body: { email: 'epws@example.com', businessName: 'EP Build', plan: 'monthly', attemptId: attempt(), paymentConsent: true, consentId: 'C1-monthly-2026-12-17' } }, res);
       assert.deepEqual(res.body, { status: 'confirm_consent', consentId: 'C2-monthly-2026-12-17', consentText: TICK, message: ttc.MESSAGES.confirmConsent(c) });
       const ok = fakeRes();
-      await handler({ method: 'POST', headers: { host: 'develop-coaching.com', 'x-real-ip': '192.0.2.81' }, body: { email: 'new@example.com', businessName: 'New Build Ltd', plan: 'full', attemptId: attempt() } }, ok);
+      await handler({ method: 'POST', headers: { host: PREVIEW, 'x-real-ip': '192.0.2.81' }, body: { email: 'new@example.com', businessName: 'New Build Ltd', plan: 'full', attemptId: attempt() } }, ok);
       assert.equal(ok.body.status, 'ok');
       assert.ok(ok.body.holdToken && ok.body.url);
     });
@@ -376,17 +379,17 @@ test('EP checkout guards: POST/GET only, hosts, origin, null body, signing secre
   const del = fakeRes(); await handler({ method: 'DELETE', headers: {} }, del); assert.equal(del.code, 405);
   for (const secret of [undefined, 'short']) {
     await captureErrors(() => withEnv({ STRIPE_TTC_SECRET_KEY: 'sk_test_fake', TTC_SIGNING_SECRET: secret }, async () => {
-      const res = fakeRes(); await handler({ method: 'POST', headers: { host: 'develop-coaching.com' }, body: {} }, res); assert.equal(res.code, 503);
+      const res = fakeRes(); await handler({ method: 'POST', headers: { host: PREVIEW }, body: {} }, res); assert.equal(res.code, 503);
     }));
   }
-  await withEnv({ STRIPE_TTC_SECRET_KEY: 'sk_test_fake', TTC_SIGNING_SECRET: SECRET, TTC_ALLOWED_HOSTS: undefined }, async () => {
+  await withEnv({ STRIPE_TTC_SECRET_KEY: 'sk_test_fake', TTC_SIGNING_SECRET: SECRET, TTC_ALLOWED_HOSTS: PREVIEW }, async () => {
     for (const host of ['evil.vercel.app', 'localhost:3000']) { const res = fakeRes(); await handler({ method: 'POST', headers: { host }, body: {} }, res); assert.equal(res.code, 400, host); }
     const fwd = fakeRes(); await handler({ method: 'POST', headers: { host: 'evil.example', 'x-forwarded-host': 'develop-coaching.com' }, body: {} }, fwd); assert.equal(fwd.code, 400);
-    const o = fakeRes(); await handler({ method: 'POST', headers: { host: 'develop-coaching.com', origin: 'https://evil.example' }, body: {} }, o); assert.equal(o.code, 403);
-    for (const body of ['null', '[]', '7']) { const res = fakeRes(); await handler({ method: 'POST', headers: { host: 'develop-coaching.com', 'x-real-ip': `192.0.2.${body.length + 100}` }, body }, res); assert.equal(res.code, 400, body); }
+    const o = fakeRes(); await handler({ method: 'POST', headers: { host: PREVIEW, origin: 'https://evil.example' }, body: {} }, o); assert.equal(o.code, 403);
+    for (const body of ['null', '[]', '7']) { const res = fakeRes(); await handler({ method: 'POST', headers: { host: PREVIEW, 'x-real-ip': `192.0.2.${body.length + 100}` }, body }, res); assert.equal(res.code, 400, body); }
   });
   const lines = await captureErrors(() => withEnv({ STRIPE_TTC_SECRET_KEY: 'sk_live_notreal', TTC_LIVE_MODE: undefined, TTC_SIGNING_SECRET: SECRET }, async () => {
-    const res = fakeRes(); await handler({ method: 'POST', headers: { host: 'develop-coaching.com' }, body: {} }, res); assert.equal(res.code, 503);
+    const res = fakeRes(); await handler({ method: 'POST', headers: { host: PREVIEW }, body: {} }, res); assert.equal(res.code, 503);
   }));
   assert.ok(lines.every((l) => !/sk_live_notreal/.test(l)));
   handler._reset();
@@ -397,7 +400,7 @@ test('EP checkout guards: POST/GET only, hosts, origin, null body, signing secre
 const webhookModule = () => import('../www/api/ttc-stripe-webhook.mjs');
 const core = require('../www/api/_lib/webhook-core');
 const signWith = (secret, body) => { const t = Math.floor(Date.now() / 1000); return `t=${t},v1=${crypto.createHmac('sha256', secret).update(`${t}.${body}`).digest('hex')}`; };
-const stripeRequest = (body, sig) => new Request('https://develop-coaching.com/api/ttc-stripe-webhook/', { method: 'POST', headers: { 'content-type': 'application/json', 'stripe-signature': sig }, body });
+const stripeRequest = (body, sig) => new Request(`https://${PREVIEW}/api/ttc-stripe-webhook/`, { method: 'POST', headers: { 'content-type': 'application/json', 'stripe-signature': sig }, body });
 
 test('WH size limit, missing config is loud, signed event fulfilled once, raw bytes verified', async () => {
   assert.equal(await core.readCappedText(new Request('https://x', { method: 'POST', body: 'x'.repeat(1024 * 1024 + 1) })), null);
@@ -447,7 +450,9 @@ test('WH workshop sales grant the credit (cheap pre-filter), refunds revoke it',
       const other = JSON.stringify({ type: 'checkout.session.completed', data: { object: { id: 'cs_other', status: 'complete', payment_status: 'paid', amount_total: 150000, currency: 'gbp', metadata: {} } } });
       assert.deepEqual(await (await POST(stripeRequest(other, signWith(secret, other)))).json(), { ignored: true });
       assert.equal(fake.calls.length, 0, 'another product\'s checkout costs no Stripe calls');
-      const refund = JSON.stringify({ type: 'charge.refunded', data: { object: { refunded: true, payment_intent: fake.db.sessions[ws.id].payment_intent } } });
+      const ch = Object.values(fake.db.charges).find((x) => x.payment_intent === fake.db.sessions[ws.id].payment_intent);
+      fake.refund(ch.id);
+      const refund = JSON.stringify({ type: 'charge.refunded', data: { object: { id: ch.id, refunded: true } } });
       assert.equal((await (await POST(stripeRequest(refund, signWith(secret, refund)))).json()).outcome, 'credit_revoked');
     });
   } finally { globalThis.fetch = realFetch; }
@@ -677,4 +682,234 @@ test('BIZNAME someone typing a booked buyer\'s email cannot change their busines
   fake.complete(fakeTry.sessionId);
   assert.equal((await fulfil(fakeTry.sessionId)).outcome, 'duplicate_held');
   assert.equal(cus.metadata.business_name, 'Real Build Ltd', 'unchanged by a held duplicate payment');
+});
+
+// ---------------- Opus review of PR #246 ----------------
+
+test('OPUS-1 checkout closes automatically: none starts in the last 31 minutes before 00:00 UK on 13 Jan 2027', async () => {
+  const close = 1799798400;
+  assert.equal(new Date(close * 1000).toISOString(), '2027-01-13T00:00:00.000Z', 'midnight UK (GMT in January)');
+  assert.equal(ttc.config({}).closeAt, close);
+  const c = ttc.config({});
+  assert.equal(ttc.salesClosed(c, close - 32 * 60), false, '23:28 on Tue 12 Jan: open');
+  assert.equal(ttc.salesClosed(c, close - 31 * 60 + 1), true, 'a 31-minute checkout would run past midnight: closed');
+  assert.equal(ttc.salesClosed(c, close + 1), true);
+  for (const [now, want] of [[close - 3600, 'ok'], [close - 20 * 60, 'closed'], [close + 60, 'closed']]) {
+    const { fake, stripe, c: wc } = await world({}, { start: now - 100 });
+    const r = await ttc.startCheckout(stripe, { email: 'late@example.com', businessName: 'Late Ltd', plan: 'full', attemptId: attempt(), clock: () => now }, wc);
+    assert.equal(r.status, want, new Date(now * 1000).toISOString());
+    if (want === 'closed') {
+      assert.equal(r.message, 'Bookings for Trade to Company are now closed. If you have any questions, email hello@develop-coaching.com.');
+      assert.ok(!/next one/.test(r.message));
+      assert.equal(Object.keys(fake.db.sessions).length, 0);
+    } else assert.ok(fake.db.sessions[r.sessionId].expires_at <= close, 'the checkout link ends before the close');
+  }
+  // Greg can let a latecomer in up to the internal cut-off (end of Tue 19 Jan), never later.
+  assert.equal(ttc.config({ TTC_CLOSE_AT: '1800100000' }).closeAt, 1800100000);
+  assert.equal(ttc.config({ TTC_CLOSE_AT: '1900000000' }).closeAt, 1800403200, 'clamped to 20 Jan 00:00 UK');
+});
+
+test('OPUS-1 GET /api/ttc-checkout/ tells the page when sales are closed', async () => {
+  const handler = require('../www/api/ttc-checkout');
+  const now = Math.floor(Date.now() / 1000);
+  for (const [closeAt, want] of [[now + 10 * 60, true], [now + 3 * 3600, false]]) {
+    await withEnv({ TTC_CLOSE_AT: String(closeAt), TTC_SOLD_OUT: undefined }, async () => {
+      const res = fakeRes();
+      await handler({ method: 'GET', headers: {} }, res);
+      assert.equal(res.body.closed, want);
+      assert.equal(res.body.closeAt, closeAt);
+    });
+  }
+  await withEnv({ TTC_SOLD_OUT: 'on', TTC_CLOSE_AT: String(now + 3 * 3600) }, async () => {
+    const res = fakeRes(); await handler({ method: 'GET', headers: {} }, res); assert.equal(res.body.closed, true, 'emergency stop too');
+  });
+});
+
+test('OPUS-4 product name is "Trade to Company (January 2027)"; "founding" appears nowhere', async () => {
+  const fake = createFake();
+  await runSetup(ttc.makeStripe({ key: 'sk_test_fake', fetch: fake.fetch }), ttc.config({}));
+  assert.equal(fake.db.products.ttc_2027_01.name, 'Trade to Company (January 2027)');
+  for (const dir of ['www/api', 'www/trade-to-company', 'www/trade-to-company-welcome', 'www/trade-to-company-terms', 'www/trade-to-company-call-booked', 'tests']) {
+    // The live name checker and this test file search for the word, so they are the two exceptions.
+    for (const f of fs.readdirSync(path.join(REPO, dir), { recursive: true }).filter((x) => /\.(js|mjs|cjs|html|py)$/.test(x) && !/ttc-stripe\.test\.cjs$/.test(x))) {
+      const text = fs.readFileSync(path.join(REPO, dir, f), 'utf8');
+      assert.ok(!/founding/i.test(text), `${dir}/${f}`);
+    }
+  }
+});
+
+test('OPUS-5 a failed instalment: ops alert and one buyer email (with Stripe\'s pay page) per failed invoice', async () => {
+  const { fake, stripe, c, buy, fulfil, sent, notifier } = await world();
+  const r = await buy('fails@example.com', { plan: 'monthly', businessName: 'Fail Build' });
+  fake.complete(r.sessionId);
+  await fulfil(r.sessionId);
+  sent.length = 0;
+  const subIdNow = fake.db.sessions[r.sessionId].subscription;
+  const inv = fake.failInvoice(subIdNow);
+  assert.equal(await ttc.onInvoicePaymentFailed(stripe, { id: inv.id }, c, { notifier }), 'payment_failed_notified');
+  assert.deepEqual(sent.map((n) => [n.event, n.reason]), [['needs_attention', 'instalment_payment_failed'], ['instalment_payment_failed', '']]);
+  const buyer = sent[1];
+  assert.deepEqual([buyer.email, buyer.business_name, buyer.amount_due_gbp, buyer.pay_link], ['fails@example.com', 'Fail Build', '900.00', inv.hosted_invoice_url]);
+  assert.ok(buyer.next_retry);
+  assert.equal(buyer.idempotency_key, `instalment_payment_failed:${inv.id}`, 'Stripe retries reuse the key, so one email per invoice');
+  // Another product's failed invoice is ignored.
+  const otherCus = await stripe.post('/customers', { email: 'other@example.com', metadata: {} });
+  const otherSub = await stripe.post('/subscriptions', { customer: otherCus.id, items: [{ price: (await ttc.priceByLookup(stripe, c.fullLookupKey)).id, quantity: 1 }], metadata: { app: 'ctp' } });
+  assert.equal(await ttc.onInvoicePaymentFailed(stripe, { id: fake.failInvoice(otherSub.id).id }, c, { notifier }), 'ignored');
+});
+
+test('OPUS-5 a 3-payment plan ending early tells ops; ending after payment 3 or by our own stop does not', async () => {
+  const { fake, stripe, c, buy, purchase, fulfil, sent, notifier } = await world();
+  const r = await buy('early@example.com', { plan: 'monthly' });
+  fake.complete(r.sessionId);
+  await fulfil(r.sessionId);
+  const sid = fake.db.sessions[r.sessionId].subscription;
+  sent.length = 0;
+  fake.endSubscription(sid); // e.g. Stripe gave up after failed retries
+  assert.equal(await ttc.onInstalmentsEnded(stripe, { id: sid }, c, { notifier }), 'stopped_early_notified');
+  assert.deepEqual([sent[0].reason, sent[0].paid_instalments], ['instalments_stopped_early', '1']);
+  const done = await buy('done@example.com', { plan: 'monthly' });
+  fake.complete(done.sessionId);
+  await fulfil(done.sessionId);
+  const dsid = fake.db.sessions[done.sessionId].subscription;
+  fake.payInvoice(dsid, 90000); fake.payInvoice(dsid, 90000); fake.endSubscription(dsid);
+  assert.equal(await ttc.onInstalmentsEnded(stripe, { id: dsid }, c, { notifier }), 'completed');
+  await purchase('dup@example.com');
+  const dup = await buy('dup@example.com', { plan: 'monthly' });
+  fake.complete(dup.sessionId);
+  assert.equal((await fulfil(dup.sessionId)).outcome, 'duplicate_held');
+  assert.equal(await ttc.onInstalmentsEnded(stripe, { id: fake.db.sessions[dup.sessionId].subscription }, c, { notifier }), 'stopped_by_us');
+});
+
+test('OPUS-5 the webhook routes invoice.payment_failed and customer.subscription.deleted', async () => {
+  const { fake, buy, fulfil, c } = await world();
+  const r = await buy('route@example.com', { plan: 'monthly' });
+  fake.complete(r.sessionId);
+  await fulfil(r.sessionId);
+  const sid = fake.db.sessions[r.sessionId].subscription;
+  const inv = fake.failInvoice(sid);
+  const { POST } = await webhookModule();
+  const secret = 'whsec_route';
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = fake.fetch;
+  try {
+    await withEnv({ STRIPE_TTC_SECRET_KEY: 'sk_test_fake', STRIPE_TTC_WEBHOOK_SECRET: secret, TTC_OPEN_AT: String(c.openAt), TTC_NOTIFY_WEBHOOK_URL: 'https://h.example/x' }, async () => {
+      const failed = JSON.stringify({ type: 'invoice.payment_failed', data: { object: { id: inv.id } } });
+      assert.equal((await (await POST(stripeRequest(failed, signWith(secret, failed)))).json()).outcome, 'payment_failed_notified');
+      fake.endSubscription(sid);
+      const ended = JSON.stringify({ type: 'customer.subscription.deleted', data: { object: { id: sid } } });
+      assert.equal((await (await POST(stripeRequest(ended, signWith(secret, ended)))).json()).outcome, 'stopped_early_notified');
+    });
+  } finally { globalThis.fetch = realFetch; }
+  assert.deepEqual(fake.notifications.map((n) => n.reason || n.event), ['instalment_payment_failed', 'instalment_payment_failed', 'instalments_stopped_early']);
+});
+
+test('OPUS-6 a missing email URL never stops the 3-payment limit being attached', async () => {
+  const { fake, buy, c } = await world();
+  const r = await buy('nourl@example.com', { plan: 'monthly' });
+  fake.complete(r.sessionId);
+  const { POST } = await webhookModule();
+  const secret = 'whsec_nourl';
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = fake.fetch;
+  try {
+    await captureErrors(() => withEnv({ STRIPE_TTC_SECRET_KEY: 'sk_test_fake', STRIPE_TTC_WEBHOOK_SECRET: secret, TTC_OPEN_AT: String(c.openAt), TTC_NOTIFY_WEBHOOK_URL: undefined }, async () => {
+      const payload = JSON.stringify({ type: 'checkout.session.completed', data: { object: { id: r.sessionId, metadata: { ttc_cohort: c.cohort } } } });
+      const res = await POST(stripeRequest(payload, signWith(secret, payload)));
+      assert.equal(res.status, 500, 'the email step fails, so Stripe retries');
+    }));
+  } finally { globalThis.fetch = realFetch; }
+  const sub = fake.db.subscriptions[fake.db.sessions[r.sessionId].subscription];
+  assert.ok(sub.schedule, 'but the schedule is already attached');
+  assert.equal(fake.db.schedules[sub.schedule].end_behavior, 'cancel');
+});
+
+test('OPUS-6 the daily check attaches a missing 3-payment limit and alerts ops; the cron endpoint needs its secret', async () => {
+  const { fake, stripe, c, buy, purchase, sent, notifier } = await world();
+  await purchase('fine@example.com');
+  const r = await buy('missed@example.com', { plan: 'monthly' });
+  fake.complete(r.sessionId); // the webhook never ran
+  const res = await ttc.dailyCheck(stripe, c, { notifier });
+  assert.deepEqual(res.unscheduledFixed, [r.sessionId]);
+  assert.equal(res.errors.length, 0);
+  const sub = fake.db.subscriptions[fake.db.sessions[r.sessionId].subscription];
+  assert.equal(fake.db.schedules[sub.schedule].end_behavior, 'cancel', 'limit attached');
+  assert.ok(sent.some((n) => n.reason === 'daily_check'));
+  sent.length = 0;
+  assert.deepEqual((await ttc.dailyCheck(stripe, c, { notifier })).unscheduledFixed, [], 'quiet once fixed');
+  assert.ok(!sent.some((n) => n.reason === 'daily_check'));
+  const cron = require('../www/api/ttc-cron');
+  const cronSecret = 'c'.repeat(40);
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = fake.fetch;
+  try {
+    await withEnv({ CRON_SECRET: cronSecret, STRIPE_TTC_SECRET_KEY: 'sk_test_fake', TTC_OPEN_AT: String(c.openAt), TTC_NOTIFY_WEBHOOK_URL: 'https://h.example/x' }, async () => {
+      for (const auth of [undefined, 'Bearer wrong', `Bearer ${cronSecret}x`]) {
+        const bad = fakeRes(); await cron({ method: 'GET', headers: { host: PREVIEW, authorization: auth } }, bad); assert.equal(bad.code, 401);
+      }
+      const ok = fakeRes(); await cron({ method: 'GET', headers: { host: PREVIEW, authorization: `Bearer ${cronSecret}` } }, ok);
+      assert.equal(ok.code, 200);
+      assert.deepEqual(Object.keys(ok.body).sort(), ['checked', 'errors', 'unscheduledFixed'], 'counts only, no buyer details');
+    });
+  } finally { globalThis.fetch = realFetch; }
+});
+
+test('OPUS-7 a full refund of an instalment charge stops the remaining payments; partial refunds do not', async () => {
+  const { fake, stripe, c, buy, fulfil, sent, notifier } = await world();
+  const r = await buy('buyback@example.com', { plan: 'monthly' });
+  fake.complete(r.sessionId);
+  await fulfil(r.sessionId);
+  const sid = fake.db.sessions[r.sessionId].subscription;
+  const charge = Object.values(fake.db.charges).find((x) => x.invoice && fake.db.invoices[x.invoice].subscription === sid);
+  assert.equal(await ttc.onChargeRefunded(stripe, { id: charge.id }, c, null, { notifier }), 'ignored', 'not refunded (or only partly): nothing changes');
+  sent.length = 0;
+  fake.refund(charge.id);
+  assert.equal(await ttc.onChargeRefunded(stripe, { id: charge.id }, c, null, { notifier }), 'instalments_stopped');
+  const sub = fake.db.subscriptions[sid];
+  assert.deepEqual([sub.status, sub.metadata.ttc_stopped], ['canceled', 'refund'], 'no payment 2 or 3');
+  assert.deepEqual(sent.map((n) => n.reason), ['buyback_refund']);
+  assert.equal(await ttc.onChargeRefunded(stripe, { id: charge.id }, c, null, { notifier }), 'already_stopped', 'repeat delivery is harmless');
+  assert.equal(await ttc.onInstalmentsEnded(stripe, { id: sid }, c, { notifier }), 'stopped_by_us', 'no second alert when Stripe reports the end');
+});
+
+test('OPUS-10/11 live mode needs Turnstile; the production host needs live mode and a live key; previews need a test key', async () => {
+  const handler = require('../www/api/ttc-checkout');
+  handler._reset();
+  const call = async (vars, host) => {
+    let res;
+    await captureErrors(() => withEnv({ TTC_SIGNING_SECRET: SECRET, TTC_ALLOWED_HOSTS: PREVIEW, ...vars }, async () => {
+      res = fakeRes();
+      await handler({ method: 'POST', headers: { host, 'x-real-ip': `192.0.2.${Math.floor(Math.random() * 200)}` }, body: { email: 'x@example.com', businessName: 'X Ltd', plan: 'full', attemptId: attempt() } }, res);
+    }));
+    return res.code;
+  };
+  assert.equal(await call({ STRIPE_TTC_SECRET_KEY: 'sk_live_x', TTC_LIVE_MODE: 'on', TTC_TURNSTILE_SECRET: undefined }, 'develop-coaching.com'), 503, 'live without Turnstile');
+  assert.equal(await call({ STRIPE_TTC_SECRET_KEY: 'sk_test_x', TTC_LIVE_MODE: undefined, TTC_TURNSTILE_SECRET: undefined }, 'develop-coaching.com'), 503, 'production with a test key');
+  assert.equal(await call({ STRIPE_TTC_SECRET_KEY: 'sk_live_x', TTC_LIVE_MODE: 'on', TTC_TURNSTILE_SECRET: 'real-secret' }, PREVIEW), 503, 'preview with a live key');
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async () => ({ ok: true, json: async () => ({ success: false }) });
+  try {
+    assert.equal(await call({ STRIPE_TTC_SECRET_KEY: 'sk_live_x', TTC_LIVE_MODE: 'on', TTC_TURNSTILE_SECRET: 'real-secret' }, 'develop-coaching.com'), 400, 'production, live mode, live key, Turnstile: gets as far as the bot check');
+  } finally { globalThis.fetch = realFetch; }
+  assert.equal(ttc.hostKeyProblem('develop-coaching.com', 'sk_live_x', ttc.config({ TTC_LIVE_MODE: 'on' })), '');
+  assert.equal(ttc.hostKeyProblem(PREVIEW, 'sk_test_x', ttc.config({})), '');
+  await withEnv({ STRIPE_TTC_SECRET_KEY: 'sk_test_fake', STRIPE_TTC_WEBHOOK_SECRET: 'whsec_x' }, async () => {
+    const lines = await captureErrors(async () => {
+      const r = await core.handleStripeWebhook({ payload: '{}', signature: 'x', host: 'develop-coaching.com' });
+      assert.equal(r.status, 503, 'webhook on the production host with a test key');
+    });
+    assert.ok(lines.some((l) => /production host/.test(l)));
+  });
+  handler._reset();
+});
+
+test('OPUS-16 purchase tracking gets the real amount paid today (after any £45 credit)', async () => {
+  const { fake, stripe, c, buy } = await world();
+  await ttc.grantWorkshopCredit(stripe, 'trk1@example.com', c);
+  await ttc.grantWorkshopCredit(stripe, 'trk2@example.com', c);
+  const cases = [['trk0@example.com', 'full', '2495.00'], ['trk1@example.com', 'full', '2450.00'], ['trk3@example.com', 'monthly', '900.00'], ['trk2@example.com', 'monthly', '855.00']];
+  for (const [email, plan, value] of cases) {
+    await buy(email, { plan });
+    assert.match(sessionPosts(fake).pop().params.success_url, new RegExp(`\\?plan=${plan}&value=${value.replace('.', '\\.')}&session_id=\\{CHECKOUT_SESSION_ID\\}$`), email);
+  }
 });

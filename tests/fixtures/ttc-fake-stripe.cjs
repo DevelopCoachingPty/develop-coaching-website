@@ -29,10 +29,10 @@ function parseForm(str) {
   return arrays(root);
 }
 
-function createFake({ start = 1_800_000_000 } = {}) {
+function createFake({ start = 1_799_000_000 } = {}) { // 3 Jan 2027, before the 13 Jan close
   let clock = start;
   let seq = 0;
-  const db = { products: {}, prices: {}, coupons: {}, customers: {}, promotion_codes: {}, sessions: {}, payment_intents: {}, payment_methods: {}, subscriptions: {}, schedules: {}, portal_configs: {}, portal_sessions: {} };
+  const db = { products: {}, prices: {}, coupons: {}, customers: {}, promotion_codes: {}, sessions: {}, payment_intents: {}, payment_methods: {}, subscriptions: {}, schedules: {}, portal_configs: {}, portal_sessions: {}, charges: {}, invoices: {} };
   const idem = {};
   const calls = [];
   const hooks = {};
@@ -160,6 +160,9 @@ function createFake({ start = 1_800_000_000 } = {}) {
       if (hooks.onSubscriptionUpdate) hooks.onSubscriptionUpdate(x, prev);
       return x;
     }],
+    ['GET', /^\/charges\/([^/]+)$/, (m) => db.charges[m[1]] || err(404, 'No such charge')],
+    ['GET', /^\/invoices\/([^/]+)$/, (m) => db.invoices[m[1]] || err(404, 'No such invoice')],
+    ['GET', /^\/invoices$/, (m, q) => list(Object.values(db.invoices).filter((x) => (!q.subscription || x.subscription === q.subscription) && (!q.status || x.status === q.status)), q)],
     ['GET', /^\/payment_methods\/([^/]+)$/, (m) => db.payment_methods[m[1]] || err(404, 'No such payment method')],
     ['DELETE', /^\/subscriptions\/([^/]+)$/, (m) => {
       const x = db.subscriptions[m[1]];
@@ -275,20 +278,42 @@ function createFake({ start = 1_800_000_000 } = {}) {
       const pi = { id: id('pi'), object: 'payment_intent', amount: s.amount_total, payment_method: pm.id, setup_future_usage: s.payment_intent_data && s.payment_intent_data.setup_future_usage, metadata: meta(s.payment_intent_data && s.payment_intent_data.metadata) };
       db.payment_intents[pi.id] = pi;
       s.payment_intent = pi.id;
+      const ch = { id: id('ch'), object: 'charge', amount: s.amount_total, payment_intent: pi.id, invoice: null, refunded: false, customer: s.customer };
+      db.charges[ch.id] = ch;
     } else {
       const sub = { id: id('sub'), object: 'subscription', created: tick(), customer: s.customer, status: 'active', items: { data: s._line_items.map((li) => ({ price: priceOf(li.price), quantity: 1 })) }, default_payment_method: pm.id, schedule: null, cancel_at_period_end: false, metadata: meta(s.subscription_data && s.subscription_data.metadata) };
       db.subscriptions[sub.id] = sub;
       s.subscription = sub.id;
+      payInvoice(sub.id, s.amount_total);
     }
     if (s._promo) db.promotion_codes[s._promo].times_redeemed += 1;
     return s;
   }
 
+  /** An instalment invoice paid by card: invoice + charge, like Stripe. */
+  function payInvoice(subId, amount) {
+    const sub = db.subscriptions[subId];
+    const inv = { id: id('in'), object: 'invoice', created: tick(), subscription: subId, customer: sub.customer, status: 'paid', amount_due: amount, amount_paid: amount, attempt_count: 1, hosted_invoice_url: null, next_payment_attempt: null };
+    const ch = { id: id('ch'), object: 'charge', amount, payment_intent: null, invoice: inv.id, refunded: false, customer: sub.customer };
+    inv.charge = ch.id;
+    db.invoices[inv.id] = inv;
+    db.charges[ch.id] = ch;
+    return inv;
+  }
+  /** A later instalment that the card declines (Stripe will retry). */
+  function failInvoice(subId, amount = 90000) {
+    const sub = db.subscriptions[subId];
+    const inv = { id: id('in'), object: 'invoice', created: tick(), subscription: subId, customer: sub.customer, status: 'open', amount_due: amount, amount_paid: 0, attempt_count: 1, hosted_invoice_url: `https://invoice.stripe.com/i/test_${seq}`, next_payment_attempt: clock + 3 * 86400 };
+    db.invoices[inv.id] = inv;
+    return inv;
+  }
+  /** Full refund of a charge (Dashboard or API). */
+  function refund(chargeId) { db.charges[chargeId].refunded = true; return db.charges[chargeId]; }
   /** Stripe ending a subscription (trial end after cancel, or immediate cancel). */
   function endSubscription(subId) { db.subscriptions[subId].status = 'canceled'; }
   /** Stripe forgets idempotency keys after 24 hours. */
   function clearIdempotency() { for (const k of Object.keys(idem)) delete idem[k]; }
-  return { fetch, db, calls, hooks, notifications, endSubscription, clearIdempotency, complete, advance: (sec) => { clock += sec; }, now: () => clock, parseForm };
+  return { fetch, db, calls, hooks, notifications, endSubscription, clearIdempotency, payInvoice, failInvoice, refund, complete, advance: (sec) => { clock += sec; }, now: () => clock, parseForm };
 }
 
 module.exports = { createFake, parseForm };

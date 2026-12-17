@@ -3198,11 +3198,8 @@
         instalments: true,                // the 3-payment option; the server can only switch it off
         value: { full: 2495, monthly: 900 } // first charge in GBP, sent to Meta when the buyer heads to Stripe
       };
-      // CLOSED: true stops bookings on the page (there is no place limit; this is an emergency stop).
-      // The page also closes by itself when the server's settings say closed (on load) or a booking
-      // answer says "closed" (its close date or TTC_SOLD_OUT switch).
-      // ?preview=closed or ?preview=open checks each state.
-      var CLOSED = false;
+      // Open or closed comes only from the server: its settings say closed on load (the close date has
+      // passed or the TTC_SOLD_OUT stop is on), or a booking answer says "closed". No page switch.
 
       var form = document.getElementById('join');
       if (!form) return;
@@ -3267,8 +3264,6 @@
         if (on) { authWrap.hidden = true; say(MESSAGES.closed); } // the page's own wording (the only live run)
       }
       selectPlan(currentPlan());
-      var forced = qs.get('preview');
-      setClosed(forced === 'closed' ? true : (forced === 'open' ? false : CLOSED));
 
       // Hold token: lets THIS browser get its own open checkout back (back button, second click) and
       // see "your payment has gone through". Kept for this tab only, never shared.

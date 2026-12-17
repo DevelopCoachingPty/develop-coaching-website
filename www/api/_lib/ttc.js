@@ -22,6 +22,10 @@ const DEFAULTS = {
   cohort: '2027-01', // tags customers and checkouts
   // No place limit (Greg, 17 Dec: "Let's just get rid of the cap"). TTC_SOLD_OUT=on is an off-by-default emergency stop.
   openAt: Math.floor(Date.UTC(2026, 11, 1) / 1000), // set TTC_OPEN_AT to the real launch time
+  // Public checkout closes at 00:00 UK on Wed 13 Jan 2027 (the end of Tue 12 Jan; UK is on GMT then).
+  // TTC_CLOSE_AT (Unix seconds) can move it, but never past the internal cut-off (end of Tue 19 Jan).
+  closeAt: 1799798400,
+  latestCloseAt: 1800403200,
   holdMinutes: 31, // checkout link lifetime; Stripe's minimum is 30 and expires_at is stamped just before the create call
   reuseHoldSeconds: 15 * 60, // a retry from the same browser (hold token) reuses its checkout if 15+ minutes are left
   sellerName: 'Develop Coaching Pty Ltd',
@@ -59,6 +63,7 @@ function config(env = process.env) {
     couponId: `ttc_${offer}_workshop45`,
     cohort: env.TTC_COHORT || DEFAULTS.cohort,
     soldOut: env.TTC_SOLD_OUT === 'on',
+    closeAt: Math.min(num(env.TTC_CLOSE_AT, DEFAULTS.closeAt), DEFAULTS.latestCloseAt),
     openAt: num(env.TTC_OPEN_AT, DEFAULTS.openAt),
     workshopPriceId: env.TTC_WORKSHOP_PRICE_ID || null,
     termsUrl: env.TTC_TERMS_URL || DEFAULTS.termsUrl,
@@ -79,6 +84,26 @@ function config(env = process.env) {
   return c;
 }
 
+/**
+ * Sales are closed by the emergency stop, or from the moment a new checkout (31-minute link) would
+ * still be open at the close, so no checkout runs past it.
+ */
+function salesClosed(c, now = Math.floor(Date.now() / 1000)) {
+  return Boolean(c.soldOut || now + c.holdMinutes * 60 > c.closeAt);
+}
+
+/**
+ * Which key this host may use: the production site needs live mode and a live key; previews and
+ * localhost need a test key. Returns a reason string, or '' when fine.
+ */
+function hostKeyProblem(host, key, c) {
+  const live = /^(sk|rk)_live_/.test(key || '');
+  if (c.productionHosts.includes(String(host || '').toLowerCase())) {
+    return c.liveMode && live ? '' : 'production host needs TTC_LIVE_MODE=on and a live key';
+  }
+  return /^(sk|rk)_test_/.test(key || '') ? '' : 'preview or local host needs a test key';
+}
+
 /** Test keys always; live keys only with TTC_LIVE_MODE=on (an explicit go-live switch). */
 function keyAllowed(key, c) {
   if (/^(sk|rk)_test_/.test(key || '')) return true;
@@ -86,7 +111,7 @@ function keyAllowed(key, c) {
 }
 
 const MESSAGES = {
-  closed: (c) => `Bookings for Trade to Company are closed. Email ${c.waitlistEmail} and we will let you know about the next one.`,
+  closed: (c) => `Bookings for Trade to Company are now closed. If you have any questions, email ${c.waitlistEmail}.`,
   // Only ever shown to the browser holding the signed hold token for that checkout (never by email alone).
   paid: (c) => `Your payment has gone through. Check your inbox for your confirmation, or email ${c.waitlistEmail}.`,
   unavailable: (c) => `Booking is temporarily unavailable. Please try again shortly or email ${c.waitlistEmail}.`,
@@ -485,7 +510,7 @@ async function startCheckout(stripe, input, c = config()) {
   if (consent && input.consentId !== consent.id) {
     return { status: 'confirm_consent', consentId: consent.id, consentText: consent.text, message: MESSAGES.confirmConsent(c) };
   }
-  if (c.soldOut) return { status: 'closed', message: MESSAGES.closed(c) };
+  if (salesClosed(c, clock())) return { status: 'closed', message: MESSAGES.closed(c) };
   const prices = await resolvePrices(stripe, c);
   const t0 = clock();
 
@@ -519,7 +544,8 @@ async function startCheckout(stripe, input, c = config()) {
     client_reference_id: `ttc-${c.cohort}`,
     line_items: [{ price: firstPrice.id, quantity: 1 }],
     payment_method_types: ['card'],
-    success_url: `${c.siteOrigin}/trade-to-company-welcome/?plan=${plan}&session_id={CHECKOUT_SESSION_ID}`,
+    // value = what this buyer pays today in pounds (after any £45 credit), for purchase tracking only.
+    success_url: `${c.siteOrigin}/trade-to-company-welcome/?plan=${plan}&value=${((firstPrice.unit_amount - (credit ? c.creditPence : 0)) / 100).toFixed(2)}&session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${c.siteOrigin}/trade-to-company/`,
     metadata: meta,
     custom_text: {
@@ -536,7 +562,7 @@ async function startCheckout(stripe, input, c = config()) {
   } else {
     params.mode = 'subscription';
     params.metadata = { ...meta, ttc_instalments: prices.instalments.amounts.join(',') };
-    params.subscription_data = { metadata: { ...meta, ttc_role: 'course_instalments' } };
+    params.subscription_data = { metadata: { ...meta, ttc_role: 'course_instalments', ttc_instalments: prices.instalments.amounts.join(',') } };
   }
   params.expires_at = clock() + c.holdMinutes * 60; // fresh, just before the create call
 
@@ -611,12 +637,7 @@ async function fulfil(stripe, sessionId, c = config(), opts = {}) {
 
   // A held (duplicate) payment: later instalments stopped (repeated on every retry until it works), ops refunds.
   const hold = async (outcome, event, reason) => {
-    if (subLive && !opts.dryRun) {
-      try {
-        if (result.scheduleId) await stripe.post(`/subscription_schedules/${result.scheduleId}/cancel`, { invoice_now: false, prorate: false });
-        else await stripe.del(`/subscriptions/${sub.id}`);
-      } catch (e) { if (e.status !== 400 && e.status !== 404) throw e; }
-    }
+    if (subLive) await stopInstalments(stripe, sub.id, result.scheduleId, reason, opts);
     await notify(notificationPayload(event, c, { email, sessionId: s.id, reason, amountPaidPence: s.amount_total, plan: s.metadata.ttc_plan }), c, opts);
     return { ...result, outcome };
   };
@@ -691,14 +712,17 @@ async function fulfil(stripe, sessionId, c = config(), opts = {}) {
 function notificationPayload(event, c, x) {
   return {
     event,
-    idempotency_key: `${event}:${x.sessionId}${x.reason ? `:${x.reason}` : ''}`,
+    idempotency_key: `${event}:${x.keyId || x.sessionId}${x.reason ? `:${x.reason}` : ''}`,
     cohort: c.cohort, email: x.email || '', business_name: x.businessName || '',
     seller: c.sellerName, terms_url: c.termsUrl, terms_version: c.termsVersion,
     plan: x.plan || '', reason: x.reason || '',
     amount_paid_gbp: x.amountPaidPence != null ? (x.amountPaidPence / 100).toFixed(2) : '',
     instalments_gbp: x.instalments ? x.instalments.map((a) => (a / 100).toFixed(2)).join(',') : '',
     card_last4: x.cardLast4 || '',
-    contact_email: c.waitlistEmail, stripe_session: x.sessionId || '',
+    amount_due_gbp: x.amountDuePence != null ? (x.amountDuePence / 100).toFixed(2) : '',
+    pay_link: x.payLink || '', next_retry: x.nextRetry ? new Date(x.nextRetry * 1000).toISOString() : '',
+    paid_instalments: x.paidCount != null ? String(x.paidCount) : '', details: x.details || '',
+    contact_email: c.waitlistEmail, stripe_session: x.sessionId || '', stripe_ref: x.keyId || '',
   };
 }
 
@@ -719,15 +743,128 @@ async function notify(payload, c, opts = {}) {
   return true;
 }
 
-/** Webhook: a fully refunded workshop ticket loses its unused £45 code. */
-async function onChargeRefunded(stripe, charge, c, workshopPriceId) {
-  if (!charge || !charge.refunded || !charge.payment_intent || !workshopPriceId) return 'ignored';
-  const pi = typeof charge.payment_intent === 'string' ? charge.payment_intent : charge.payment_intent.id;
+const isTtcInstalments = (sub, c) => Boolean(sub && sub.metadata && sub.metadata.ttc_role === 'course_instalments' && sub.metadata.ttc_cohort === c.cohort);
+const subId = (x) => (x && typeof x === 'object' ? x.id : x) || null;
+
+/** The buyer behind a 3-payment plan: email and business name from their TTC customer record. */
+async function buyerOf(stripe, sub) {
+  const cus = await stripe.getOrNull(`/customers/${subId(sub.customer)}`);
+  return {
+    email: (cus && cus.email) || '',
+    businessName: (cus && cus.metadata && cus.metadata.business_name) || sub.metadata.ttc_business_name || '',
+  };
+}
+
+/**
+ * Stops a 3-payment plan for good (held duplicate, buy-back refund): marks why, then cancels its
+ * schedule (or the subscription if no schedule is attached yet). Safe to repeat.
+ */
+async function stopInstalments(stripe, id, scheduleId, reason, opts = {}) {
+  if (opts.dryRun) { (opts.log || console.log)(`WOULD STOP instalments ${id} (${reason})`); return 'dry_run'; }
+  const quiet = (e) => { if (e.status !== 400 && e.status !== 404) throw e; };
+  await stripe.post(`/subscriptions/${id}`, { metadata: { ttc_stopped: reason } }).catch(quiet);
+  try {
+    if (scheduleId) await stripe.post(`/subscription_schedules/${scheduleId}/cancel`, { invoice_now: false, prorate: false });
+    else await stripe.del(`/subscriptions/${id}`);
+  } catch (e) { quiet(e); }
+  return 'stopped';
+}
+
+/**
+ * Webhook charge.refunded (fully refunded only). A TTC instalment charge (14-day buy-back): the
+ * remaining instalments are stopped and ops told. A workshop ticket: its unused £45 code is revoked.
+ * The charge is re-read at our pinned API version (event payloads follow the endpoint's version).
+ */
+async function onChargeRefunded(stripe, chargeSnap, c, workshopPriceId, opts = {}) {
+  if (!chargeSnap || !chargeSnap.id) return 'ignored';
+  const charge = await stripe.get(`/charges/${chargeSnap.id}`);
+  if (!charge.refunded) return 'ignored'; // partial refunds change nothing
+  if (charge.invoice) {
+    const inv = await stripe.get(`/invoices/${subId(charge.invoice)}`);
+    const sub = inv.subscription ? await stripe.getOrNull(`/subscriptions/${subId(inv.subscription)}`) : null;
+    if (isTtcInstalments(sub, c)) {
+      if (sub.status === 'canceled') return 'already_stopped';
+      await stopInstalments(stripe, sub.id, subId(sub.schedule), 'refund', opts);
+      await notify(notificationPayload('needs_attention', c, { ...(await buyerOf(stripe, sub)), keyId: charge.id, reason: 'buyback_refund', amountPaidPence: charge.amount, plan: 'monthly' }), c, opts);
+      return 'instalments_stopped';
+    }
+  }
+  const pi = subId(charge.payment_intent);
+  if (!pi || !workshopPriceId) return 'ignored';
   const res = await stripe.get('/checkout/sessions', { payment_intent: pi, expand: ['data.line_items'], limit: 1 });
   const s = res.data[0];
   if (!s || !hasPrice(s, workshopPriceId) || !sessionEmail(s)) return 'ignored';
   const r = await revokeWorkshopCredit(stripe, sessionEmail(s), c);
   return r.revoked ? 'credit_revoked' : 'no_unused_credit';
+}
+
+/**
+ * Webhook invoice.payment_failed on a TTC 3-payment plan: ops is told, and the buyer gets an email
+ * (event instalment_payment_failed) with Stripe's page to pay with another card. One of each per
+ * failed invoice (the idempotency key is the invoice), however many times Stripe retries.
+ */
+async function onInvoicePaymentFailed(stripe, invoiceSnap, c, opts = {}) {
+  if (!invoiceSnap || !invoiceSnap.id) return 'ignored';
+  const inv = await stripe.get(`/invoices/${invoiceSnap.id}`);
+  const sub = inv.subscription ? await stripe.getOrNull(`/subscriptions/${subId(inv.subscription)}`) : null;
+  if (!isTtcInstalments(sub, c)) return 'ignored';
+  const buyer = await buyerOf(stripe, sub);
+  const x = {
+    keyId: inv.id, email: buyer.email || inv.customer_email || '', businessName: buyer.businessName,
+    amountDuePence: inv.amount_due, payLink: inv.hosted_invoice_url || '', nextRetry: inv.next_payment_attempt || null, plan: 'monthly',
+  };
+  await notify(notificationPayload('needs_attention', c, { ...x, reason: 'instalment_payment_failed' }), c, opts);
+  await notify(notificationPayload('instalment_payment_failed', c, x), c, opts);
+  return 'payment_failed_notified';
+}
+
+/**
+ * Webhook customer.subscription.deleted on a TTC 3-payment plan. Ending after all payments, or because
+ * we stopped it (duplicate, refund), is normal. Ending earlier (Stripe gave up after failed retries,
+ * or someone cancelled it in the Dashboard) tells ops, with how many payments were made.
+ */
+async function onInstalmentsEnded(stripe, subSnap, c, opts = {}) {
+  if (!subSnap || !subSnap.id) return 'ignored';
+  const sub = await stripe.getOrNull(`/subscriptions/${subSnap.id}`);
+  if (!isTtcInstalments(sub, c)) return 'ignored';
+  if (sub.metadata.ttc_stopped) return 'stopped_by_us';
+  const expected = String(sub.metadata.ttc_instalments || '').split(',').filter(Boolean).length || c.instalmentCount;
+  const paid = (await stripe.listAll('/invoices', { subscription: sub.id, status: 'paid' }, { maxPages: 2 })).length;
+  if (paid >= expected) return 'completed';
+  await notify(notificationPayload('needs_attention', c, { ...(await buyerOf(stripe, sub)), keyId: sub.id, reason: 'instalments_stopped_early', paidCount: paid, plan: 'monthly' }), c, opts);
+  return 'stopped_early_notified';
+}
+
+/**
+ * Daily check (Vercel cron and ops.js daily). Runs fulfilment for every paid TTC checkout (it is
+ * idempotent: attaches any missing 3-payment schedule, sends any missing confirmation), and alerts ops
+ * if any live 3-payment plan had no schedule or anything failed. This is the backstop for a webhook
+ * that was down or misconfigured: payment 2 is a month away, so a missing limit is fixed long before.
+ */
+async function dailyCheck(stripe, c, opts = {}) {
+  const paid = (await ttcSessions(stripe, c)).filter(isPaid);
+  const unscheduled = [];
+  const errors = [];
+  for (const s of paid) {
+    try {
+      if (s.mode === 'subscription' && s.subscription) {
+        const sub = await stripe.get(`/subscriptions/${subId(s.subscription)}`);
+        const live = !['canceled', 'incomplete_expired'].includes(sub.status);
+        const sched = live && sub.schedule ? await stripe.get(`/subscription_schedules/${subId(sub.schedule)}`) : null;
+        if (live && !(sched && sched.metadata && sched.metadata.ttc_role === 'course_instalments')) unscheduled.push(s.id);
+      }
+      await fulfil(stripe, s.id, c, opts);
+    } catch (e) {
+      errors.push({ sessionId: s.id, error: String(e.message).slice(0, 120) });
+    }
+  }
+  if (unscheduled.length || errors.length) {
+    const day = new Date().toISOString().slice(0, 10);
+    try {
+      await notify(notificationPayload('needs_attention', c, { keyId: day, reason: 'daily_check', email: '', paidCount: unscheduled.length, details: JSON.stringify({ unscheduled, errors }).slice(0, 1500) }), c, opts);
+    } catch (e) { errors.push({ sessionId: '', error: `alert not sent: ${String(e.message).slice(0, 80)}` }); }
+  }
+  return { checked: paid.length, unscheduledFixed: unscheduled, errors };
 }
 
 // ---------- webhook signature ----------
@@ -749,5 +886,6 @@ module.exports = {
   resolvePrices, placeState, ttcSessions, isPaid, isTtcCustomer, expireQuietly,
   ensureCustomer, findTtcCustomers, creditCode, workshopCredit, grantWorkshopCredit, revokeWorkshopCredit, grantCreditsFromWorkshopSales,
   verifyTurnstile, TURNSTILE_TEST_PASS, TURNSTILE_TEST_FAIL, holdToken, checkHoldToken, startCheckout,
-  fulfil, verifySignature, normEmail, validEmail, cleanBusinessName, notificationPayload, notify, onChargeRefunded,
+  fulfil, verifySignature, normEmail, validEmail, cleanBusinessName,
+  salesClosed, hostKeyProblem, stopInstalments, onInvoicePaymentFailed, onInstalmentsEnded, dailyCheck, notificationPayload, notify, onChargeRefunded,
 };

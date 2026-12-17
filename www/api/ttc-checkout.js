@@ -34,20 +34,28 @@ async function handler(req, res) {
   const c = ttc.config();
   if (req.method === 'GET') {
     return res.status(200).json({
+      closed: ttc.salesClosed(c), closeAt: c.closeAt,
       turnstileSiteKey: c.turnstileSiteKey, instalments: c.instalmentsEnabled, cardNotice: c.cardNotice,
       monthlyConsent: c.instalmentsEnabled ? ttc.instalmentConsent(c) : null,
     });
   }
   if (req.method !== 'POST') { res.setHeader('Allow', 'GET, POST'); return res.status(405).json({ error: 'Method not allowed' }); }
   const key = process.env.STRIPE_TTC_SECRET_KEY;
-  const testTurnstileWithLive = /^(sk|rk)_live_/.test(key || '') && [ttc.TURNSTILE_TEST_PASS, ttc.TURNSTILE_TEST_FAIL].includes(c.turnstileSecret);
-  if (!key || !ttc.keyAllowed(key, c) || !c.signingSecret || c.signingSecret.length < 32 || testTurnstileWithLive) {
+  const live = /^(sk|rk)_live_/.test(key || '');
+  const testTurnstileWithLive = live && [ttc.TURNSTILE_TEST_PASS, ttc.TURNSTILE_TEST_FAIL].includes(c.turnstileSecret);
+  const liveWithoutTurnstile = (live || c.liveMode) && !c.turnstileSecret; // no bot check in live: refuse
+  if (!key || !ttc.keyAllowed(key, c) || !c.signingSecret || c.signingSecret.length < 32 || testTurnstileWithLive || liveWithoutTurnstile) {
     // Without the signing secret, hold tokens cannot be signed or checked.
-    console.error('[ttc] checkout misconfigured: Stripe key missing, live key without TTC_LIVE_MODE=on, TTC_SIGNING_SECRET missing/short, or a Turnstile test secret with a live key');
+    console.error('[ttc] checkout misconfigured: Stripe key missing, live key without TTC_LIVE_MODE=on, TTC_SIGNING_SECRET missing/short, live mode without a Turnstile secret, or a Turnstile test secret with a live key');
     return res.status(503).json({ status: 'unavailable', message: ttc.MESSAGES.unavailable(c) });
   }
   const host = String(req.headers.host || '').toLowerCase();
   if (!c.allowedHosts.includes(host)) return res.status(400).json({ error: 'Invalid origin' });
+  const keyProblem = ttc.hostKeyProblem(host, key, c);
+  if (keyProblem) {
+    console.error('[ttc] checkout misconfigured:', keyProblem);
+    return res.status(503).json({ status: 'unavailable', message: ttc.MESSAGES.unavailable(c) });
+  }
   const allowedOrigins = c.allowedHosts.map((h) => `${/^(localhost|127\.)/.test(h) ? 'http' : 'https'}://${h}`);
   if (req.headers.origin && !allowedOrigins.includes(req.headers.origin)) return res.status(403).json({ error: 'Invalid origin' });
   const ip = clientIp(req);

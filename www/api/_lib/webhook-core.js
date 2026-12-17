@@ -1,6 +1,7 @@
 'use strict';
 // Stripe webhook logic, independent of the HTTP wrapper (ttc-stripe-webhook.mjs).
-// Events to subscribe: checkout.session.completed, checkout.session.async_payment_succeeded, charge.refunded.
+// Events to subscribe: checkout.session.completed, checkout.session.async_payment_succeeded, charge.refunded,
+// invoice.payment_failed, customer.subscription.deleted.
 // Everything not TTC or the workshop is ignored. Every step decides on current Stripe state,
 // so Stripe's retries are safe.
 const ttc = require('./ttc');
@@ -33,15 +34,19 @@ async function workshopPriceId(stripe, c) {
 }
 
 /** Returns { status, body } for the wrapper to send. */
-async function handleStripeWebhook({ payload, signature, env = process.env, fetch: fetchImpl }) {
+async function handleStripeWebhook({ payload, signature, host, env = process.env, fetch: fetchImpl }) {
   const c = ttc.config(env);
   const key = env.STRIPE_TTC_SECRET_KEY;
   const secret = env.STRIPE_TTC_WEBHOOK_SECRET;
-  const missing = [!key && 'STRIPE_TTC_SECRET_KEY', !secret && 'STRIPE_TTC_WEBHOOK_SECRET', !c.notifyUrl && 'TTC_NOTIFY_WEBHOOK_URL'].filter(Boolean);
-  if (missing.length || !ttc.keyAllowed(key, c)) {
-    console.error('[ttc] webhook misconfigured, Stripe will retry:', missing.join(', ') || 'live key without TTC_LIVE_MODE=on');
+  const missing = [!key && 'STRIPE_TTC_SECRET_KEY', !secret && 'STRIPE_TTC_WEBHOOK_SECRET'].filter(Boolean);
+  const keyProblem = missing.length ? '' : (!ttc.keyAllowed(key, c) ? 'live key without TTC_LIVE_MODE=on' : ttc.hostKeyProblem(host, key, c));
+  if (missing.length || keyProblem) {
+    console.error('[ttc] webhook misconfigured, Stripe will retry:', missing.join(', ') || keyProblem);
     return { status: 503, body: { error: 'unavailable' } };
   }
+  // A missing email URL must not stop the 3-payment limit being attached: fulfilment runs, and only the
+  // email step fails (500, so Stripe retries until the URL is set).
+  if (!c.notifyUrl) console.error('[ttc] TTC_NOTIFY_WEBHOOK_URL not set: emails and ops alerts will fail until it is');
   if (payload === null) return { status: 413, body: { error: 'too large' } };
   if (!ttc.verifySignature(payload, signature, secret)) return { status: 400, body: { error: 'bad signature' } };
   let event;
@@ -52,8 +57,10 @@ async function handleStripeWebhook({ payload, signature, env = process.env, fetc
   const ok = (body) => ({ status: 200, body });
   try {
     if (event.type === 'charge.refunded') {
-      return ok({ outcome: await ttc.onChargeRefunded(stripe, obj, c, await workshopPriceId(stripe, c)) });
+      return ok({ outcome: await ttc.onChargeRefunded(stripe, obj, c, await workshopPriceId(stripe, c), { fetch: fetchImpl }) });
     }
+    if (event.type === 'invoice.payment_failed') return ok({ outcome: await ttc.onInvoicePaymentFailed(stripe, obj, c, { fetch: fetchImpl }) });
+    if (event.type === 'customer.subscription.deleted') return ok({ outcome: await ttc.onInstalmentsEnded(stripe, obj, c, { fetch: fetchImpl }) });
     if (event.type !== 'checkout.session.completed' && event.type !== 'checkout.session.async_payment_succeeded') return ok({ ignored: true });
     if (obj.metadata && obj.metadata.ttc_cohort === c.cohort) {
       const result = await ttc.fulfil(stripe, obj.id, c, { fetch: fetchImpl });

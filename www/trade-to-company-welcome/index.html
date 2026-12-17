@@ -775,13 +775,18 @@ fbq('track', 'PageView');
 window.TTC_PURCHASE = (function () {
   var p = new URLSearchParams(window.location.search);
   var plans = { full: 2495.00, monthly: 900.00 };
+  // What the buyer paid today, after any £45 workshop credit, passed by the checkout as ?value=.
+  var paid = { full: [2495, 2450], monthly: [900, 855] };
   var plan = p.get('plan');
   var sid = p.get('session_id');
   if (!sid) return null;
+  var raw = p.get('value');
+  var v = /^[0-9]{1,5}(\.[0-9]{1,2})?$/.test(raw || '') ? Number(raw) : NaN;
+  var value = (paid[plan] && paid[plan].indexOf(v) !== -1) ? v : plans[plan];
   // Count each purchase once: a reload or a return visit in the same tab doesn't fire it again.
   var seen = false;
   try { seen = sessionStorage.getItem('ttc_purchase_' + sid) === '1'; sessionStorage.setItem('ttc_purchase_' + sid, '1'); } catch (e) {}
-  return seen ? null : { sid: sid, plan: plans[plan] ? plan : 'unknown', value: plans[plan] };
+  return seen ? null : { sid: sid, plan: plans[plan] ? plan : 'unknown', value: value };
 })();
 if (window.TTC_PURCHASE) {
   var ttcp = { currency: 'GBP', content_name: 'Trade to Company (' + window.TTC_PURCHASE.plan + ')' };

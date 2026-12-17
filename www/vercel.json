@@ -1,5 +1,11 @@
 {
  "trailingSlash": true,
+ "crons": [
+  {
+   "path": "/api/ttc-cron/",
+   "schedule": "0 7 * * *"
+  }
+ ],
  "bulkRedirectsPath": "priority-redirects.json",
  "redirects": [
   {

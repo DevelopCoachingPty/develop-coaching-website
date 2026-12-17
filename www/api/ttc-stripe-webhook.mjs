@@ -9,6 +9,7 @@ import core from './_lib/webhook-core.js';
 
 export async function POST(request) {
   const payload = await core.readCappedText(request);
-  const { status, body } = await core.handleStripeWebhook({ payload, signature: request.headers.get('stripe-signature') });
+  const host = request.headers.get('host') || new URL(request.url).host;
+  const { status, body } = await core.handleStripeWebhook({ payload, signature: request.headers.get('stripe-signature'), host });
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 }

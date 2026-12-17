@@ -27,7 +27,7 @@ async function ensurePrice(lookupKey, params) {
 
   const o = report.objects;
   o.product = await ensureProduct(c.productId, {
-    name: 'Trade to Company (founding cohort, January 2027)',
+    name: 'Trade to Company (January 2027)',
     description: '12 live weekly sessions with Greg Wilkes from Wednesday 13 January 2027, 12 months of recordings, and 12 weeks of CostTracker Pro and Architect Attractor Lite included.',
     metadata: { app: 'ttc', ttc_offer: c.offer },
   });
