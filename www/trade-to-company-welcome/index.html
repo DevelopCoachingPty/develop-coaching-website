@@ -751,6 +751,7 @@
         .bring-list li { margin-bottom: 6px; padding-left: 4px; }
         .step-card a { color: var(--blue); font-weight: 600; }
         .step-card a.cta-button { color: var(--grey); font-weight: 700; }
+        .steps .bonus-note { margin: 0 0 24px; } /* the after-deadline bonus line, spaced like the cards */
         .gap { background: #fff27a; color: #1a1a1a; padding: 1px 6px; border-radius: 4px; font-weight: 700; font-size: 0.95em; } /* placeholder still to fill: never live */
         .about-section .about-grid h2 { margin: 6px 0 10px; line-height: 1.25; }
         @media (max-width: 700px) {
@@ -854,19 +855,21 @@ if (window.TTC_PURCHASE) {
             </div>
         </div>
 
-        <!-- Fast-action bonus pack, below the confirmation and the diary dates. Hidden here; the script below
-             shows it only when this page is viewed by the bonus deadline (buyers land here straight after
-             paying). [BONUS FORM LINK] is the one placeholder left: a test fails until the form URL is in. -->
+        <!-- Fast-action bonus pack, below the confirmation and the diary dates. Both parts are hidden here; the
+             script below shows the bonus card when this page is viewed by the bonus deadline (buyers land here
+             straight after paying) and the one neutral line after it. [BONUS FORM LINK] is the one placeholder
+             left: a test fails until the form URL is in. -->
         <div class="step-card" id="ttcBonus" hidden>
             <div class="step-head"><h2>Your three early bonuses are included</h2></div>
             <p>Because you joined by 11.59pm UK on Friday 8 January, I am including all three of these alongside your 12 weeks:</p>
             <ul class="bring-list">
-                <li><strong>My personal video review of your website and social pages:</strong> I will look through your website and social pages and send you a recorded video with the fixes to make first, delivered in the week of 18 January 2027 in time for Week 2 (Trust-First Brand Upgrade).</li>
+                <li><strong>My personal video review of your website and social pages:</strong> I will look through your website and social pages and send you a recorded video with the fixes to make first, delivered in the week of 18 January 2027 in time for Week 2 (Trust-First Brand Upgrade) once you send your links by Friday 15 January.</li>
                 <li><strong>A free seat for your business partner or office person:</strong> Bring one extra person from your same business into every live session and the WhatsApp group free, with their own access to the recordings and a user seat on your CostTracker Pro.</li>
-                <li><strong>A guest seat at three private Develop Mastermind sessions:</strong> Listen in at three of my private Develop Mastermind sessions to see how £1m to £5m building firms run things now (for the buyer only). The Mastermind itself is for bigger builders, so this is a guest seat to listen in and see what's ahead. I will email you five dates once confirmed and you pick any three (a missed session is not replaced).</li>
+                <li><strong>A guest seat at three private Develop Mastermind sessions:</strong> Listen in at three of my private Develop Mastermind sessions to see how £1m to £5m building firms run things now (for the buyer only). The Mastermind itself is for bigger builders, so this is a guest seat to listen in and see what's ahead. I will email you five dates once confirmed and you pick any three. A missed session is not replaced.</li>
             </ul>
             <p><strong>One thing to do next:</strong> Fill in this short form by Friday 15 January 2027 with your website and social links, plus your business partner or office person's name and email: <span class="gap">[BONUS FORM LINK]</span></p>
         </div>
+        <p class="bonus-note" id="ttcBonusAfter" hidden>If you joined by 11.59pm UK on Friday 8 January, your bonus details and form link are in your welcome email.</p>
 
         <div class="step-card">
             <div class="step-head"><span class="step-num">2</span><h2>Join the WhatsApp group</h2></div>
@@ -941,10 +944,10 @@ if (window.TTC_PURCHASE) {
   // created <= bonusUntil. bonusUntil comes from the checkout settings, else the fixed deadline. "Now" is
   // the server's clock (the settings reply's Date header); hidden until that is known, and the device clock
   // is used only if the request fails, has no usable Date, or takes more than 3 seconds.
-  // Shown only when this page is viewed by then. The confirmation email decides from the Stripe purchase
-  // time separately; this is only the on-page welcome.
+  // The bonus card shows when this page is viewed by then; after it, one neutral line points to the welcome
+  // email instead (the email decides from the Stripe purchase time). Both stay hidden until the time is known.
   (function () {
-    var el = document.getElementById('ttcBonus');
+    var el = document.getElementById('ttcBonus'), after = document.getElementById('ttcBonusAfter');
     if (!el) return;
     var BONUS_UNTIL = 1799452799; // 23:59:59 UK, Friday 8 January 2027
     var SHOW_WHILE_OPEN = true;
@@ -952,6 +955,7 @@ if (window.TTC_PURCHASE) {
     function apply() {
       var left = (until + 1) * 1000 - (Date.now() + (skew || 0)); // open through 23:59:59 inclusive
       el.hidden = SHOW_WHILE_OPEN ? left <= 0 : left > 0;
+      if (after) after.hidden = !el.hidden;
       clearTimeout(timer); // a page left open across the deadline switches by itself
       if (left > 0 && left < 2147483647) timer = setTimeout(apply, left);
     }

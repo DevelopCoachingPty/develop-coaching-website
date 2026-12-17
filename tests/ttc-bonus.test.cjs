@@ -22,6 +22,7 @@ for (const [f, id] of Object.entries(PAGES)) {
   test(`BONUS ${f}: hidden in the HTML, same fixed deadline and cut-off rule, config can move it, no page switch`, () => {
     const html = read(f);
     assert.match(html, new RegExp(`<[a-z]+ [^>]*id="${id}"[^>]*\\bhidden\\b[^>]*>`), 'hidden by default, so no-JS visitors never see it');
+    if (/id="ttcBonusAfter"/.test(html)) assert.match(html, /<p [^>]*id="ttcBonusAfter"[^>]*\bhidden\b/, 'the after-deadline line is hidden by default too');
     assert.match(html, /\(until \+ 1\) \* 1000/, 'one cut-off rule: open through bonusUntil inclusive, like the server created <= bonusUntil');
     assert.ok(!/[^(]until \* 1000/.test(html), 'no page uses the old exclusive rule');
     assert.match(html, /3000\)/, 'device clock only after 3 seconds without the server');
