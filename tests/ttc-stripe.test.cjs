@@ -35,7 +35,7 @@ async function world(env = {}, fakeOpts = {}) {
   const fulfil = (id) => ttc.fulfil(stripe, id, c, { notifier });
   /** Like the join form: 3-payment buyers tick the plain wording, and re-tick if the server swaps it. */
   const buy = async (email, extra = {}) => {
-    const input = { email, plan: 'full', attemptId: attempt(), clock: fake.now, ...extra };
+    const input = { email, businessName: 'Test Builders Ltd', plan: 'full', attemptId: attempt(), clock: fake.now, ...extra };
     if (input.plan === 'monthly' && extra.paymentConsent === undefined) { input.paymentConsent = true; input.consentId = input.consentId || ttc.instalmentConsent(c).id; }
     let r = await ttc.startCheckout(stripe, input, c);
     return r;
@@ -70,7 +70,7 @@ const sessionPosts = (fake) => fake.calls.filter((x) => x.method === 'POST' && x
 
 test('A pay in full: £2,495, card saved, card notice near Pay, no tick, no software anything', async () => {
   const { fake, purchase, fulfil, sent } = await world();
-  const { session } = await purchase('full@example.com', { last4: '1881', businessName: 'One Build Ltd' });
+  const { session } = await purchase('full@example.com', { last4: '1881' }, { businessName: '  One  Build Ltd ' });
   const p = sessionPosts(fake).pop().params;
   assert.equal(session.amount_total, 249500);
   assert.equal(session.mode, 'payment');
@@ -275,7 +275,7 @@ test('SEC only the same browser (hold token) gets its checkout back; others neve
 
 test('SEC a repeated attempt id never returns another person\'s open checkout', async () => {
   const { fake, stripe, c } = await world();
-  const base = { email: 'v2@example.com', plan: 'full', clock: fake.now };
+  const base = { email: 'v2@example.com', businessName: 'V2 Build', plan: 'full', clock: fake.now };
   const victim = await ttc.startCheckout(stripe, { ...base, attemptId: attempt() }, c);
   const id = attempt();
   const mine = await ttc.startCheckout(stripe, { ...base, attemptId: id }, c);
@@ -360,10 +360,10 @@ test('EP confirm_consent goes back to the page with the wording; ok includes the
   try {
     await withEnv({ STRIPE_TTC_SECRET_KEY: 'sk_test_fake', TTC_SIGNING_SECRET: SECRET, TTC_OPEN_AT: String(c.openAt) }, async () => {
       const res = fakeRes();
-      await handler({ method: 'POST', headers: { host: 'develop-coaching.com', 'x-real-ip': '192.0.2.80' }, body: { email: 'epws@example.com', plan: 'monthly', attemptId: attempt(), paymentConsent: true, consentId: 'C1-monthly-2026-12-17' } }, res);
+      await handler({ method: 'POST', headers: { host: 'develop-coaching.com', 'x-real-ip': '192.0.2.80' }, body: { email: 'epws@example.com', businessName: 'EP Build', plan: 'monthly', attemptId: attempt(), paymentConsent: true, consentId: 'C1-monthly-2026-12-17' } }, res);
       assert.deepEqual(res.body, { status: 'confirm_consent', consentId: 'C2-monthly-2026-12-17', consentText: TICK, message: ttc.MESSAGES.confirmConsent(c) });
       const ok = fakeRes();
-      await handler({ method: 'POST', headers: { host: 'develop-coaching.com', 'x-real-ip': '192.0.2.81' }, body: { email: 'new@example.com', plan: 'full', attemptId: attempt() } }, ok);
+      await handler({ method: 'POST', headers: { host: 'develop-coaching.com', 'x-real-ip': '192.0.2.81' }, body: { email: 'new@example.com', businessName: 'New Build Ltd', plan: 'full', attemptId: attempt() } }, ok);
       assert.equal(ok.body.status, 'ok');
       assert.ok(ok.body.holdToken && ok.body.url);
     });
@@ -480,7 +480,7 @@ test('CR another product\'s customer with the same email is never reused or chan
   const { session } = await purchase('shared@example.com');
   assert.notEqual(session.customer, other.id);
   assert.equal(JSON.stringify(fake.db.customers[other.id]), before);
-  assert.deepEqual(fake.db.customers[session.customer].invoice_settings.custom_fields, [{ name: 'Seller', value: 'Develop Coaching Pty Ltd' }]);
+  assert.deepEqual(fake.db.customers[session.customer].invoice_settings.custom_fields, [{ name: 'Seller', value: 'Develop Coaching Pty Ltd' }, { name: 'Business', value: 'Test Builders Ltd' }]);
   await ttc.grantWorkshopCredit(stripe, 'shared@example.com', c);
   assert.equal(Object.values(fake.db.promotion_codes)[0].customer, session.customer);
 });
@@ -625,4 +625,56 @@ test('R4-6 Turnstile fails closed without a hostname or with the wrong action; a
   const f = await fulfil(r.sessionId);
   assert.deepEqual([f.outcome, f.warning], ['fulfilled', 'no_saved_card']);
   assert.deepEqual(sent.map((n) => [n.event, n.reason]), [['needs_attention', 'no_saved_card'], ['purchase_confirmed', '']]);
+});
+
+// ---------------- BIZNAME: asked once, on the join form ----------------
+
+test('BIZNAME validated server-side: required, trimmed, 2 to 100 characters, plain text; refused before any Stripe call', async () => {
+  const { fake, buy } = await world();
+  const before = fake.calls.length;
+  for (const bad of [undefined, '', '   ', 'B', 'a'.repeat(101), '<b>Builders</b>', 'https://evil.example', 'Build\u0000ers', 42]) {
+    const r = await buy('biz@example.com', { businessName: bad });
+    assert.equal(r.status, 'invalid', JSON.stringify(bad));
+    assert.match(r.message, /business name/);
+  }
+  assert.equal(fake.calls.length, before, 'nothing sent to Stripe');
+  for (const [given, stored] of [['  Smith &  Sons Ltd ', 'Smith & Sons Ltd'], ['O’Brien Builders', "O'Brien Builders"], ['Builders (UK) Ltd', 'Builders (UK) Ltd'], ['Café Build', 'Café Build'], ['Line\nBreak Ltd', 'Line Break Ltd']]) {
+    const r = await buy(`ok${stored.length}@example.com`, { businessName: given });
+    assert.equal(fake.db.sessions[r.sessionId].metadata.ttc_business_name, stored);
+  }
+});
+
+test('BIZNAME Stripe does not ask again; the name is on the checkout, the receipt invoice and (after payment) the customer and later invoices', async () => {
+  const { fake, buy, fulfil, sent } = await world();
+  const full = await buy('bizfull@example.com', { businessName: 'One Build Ltd' });
+  const p = sessionPosts(fake).pop().params;
+  assert.equal(p.custom_fields, undefined, 'no Stripe custom field asking for it');
+  assert.equal(p.metadata.ttc_business_name, 'One Build Ltd');
+  assert.equal(p.payment_intent_data.metadata.ttc_business_name, 'One Build Ltd');
+  assert.deepEqual(p.invoice_creation.invoice_data.custom_fields, [{ name: 'Seller', value: 'Develop Coaching Pty Ltd' }, { name: 'Business', value: 'One Build Ltd' }]);
+  const cusId = fake.db.sessions[full.sessionId].customer;
+  assert.equal(fake.db.customers[cusId].metadata.business_name, undefined, 'nothing written to the customer at checkout start');
+  fake.complete(full.sessionId);
+  await fulfil(full.sessionId);
+  assert.equal(fake.db.customers[cusId].metadata.business_name, 'One Build Ltd');
+  assert.equal(sent[0].business_name, 'One Build Ltd');
+  const m = await buy('bizm@example.com', { businessName: 'Monthly Build Co', plan: 'monthly' });
+  assert.equal(fake.db.sessions[m.sessionId].subscription_data.metadata.ttc_business_name, 'Monthly Build Co');
+  fake.complete(m.sessionId);
+  await fulfil(m.sessionId);
+  assert.deepEqual(fake.db.customers[fake.db.sessions[m.sessionId].customer].invoice_settings.custom_fields, [{ name: 'Seller', value: 'Develop Coaching Pty Ltd' }, { name: 'Business', value: 'Monthly Build Co' }], 'payments 2 and 3 show the business');
+  const demo = fs.readFileSync(at('site/trade-to-company-checkout-demo.html'), 'utf8');
+  assert.match(demo, /id="joinBusinessName"[^>]*required/);
+  assert.match(demo, /businessName: business\.value\.trim\(\)/);
+});
+
+test('BIZNAME someone typing a booked buyer\'s email cannot change their business name', async () => {
+  const { fake, buy, purchase, fulfil } = await world();
+  const real = await purchase('booked@example.com', undefined, { businessName: 'Real Build Ltd' });
+  const fakeTry = await buy('booked@example.com', { businessName: 'Impostor Ltd' });
+  const cus = fake.db.customers[real.session.customer];
+  assert.equal(cus.metadata.business_name, 'Real Build Ltd', 'unchanged by an unpaid checkout');
+  fake.complete(fakeTry.sessionId);
+  assert.equal((await fulfil(fakeTry.sessionId)).outcome, 'duplicate_held');
+  assert.equal(cus.metadata.business_name, 'Real Build Ltd', 'unchanged by a held duplicate payment');
 });

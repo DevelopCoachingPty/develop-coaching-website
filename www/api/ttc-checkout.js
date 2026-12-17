@@ -1,5 +1,5 @@
 'use strict';
-// POST /api/ttc-checkout/  { email, plan: 'full' | 'monthly', attemptId,
+// POST /api/ttc-checkout/  { email, businessName, plan: 'full' | 'monthly', attemptId,
 //                            paymentConsent + consentId (3-payment plan only), holdToken?, turnstileToken?, attribution? }
 // -> { status: 'ok', url, holdToken } to redirect to Stripe Checkout,
 //    { status: 'confirm_consent', consentId, consentText, message } (show this tick wording, ask again), or { status, message }.
@@ -67,7 +67,7 @@ async function handler(req, res) {
   }
   try {
     const result = await ttc.startCheckout(ttc.makeStripe({ key }), {
-      email: body.email, plan: body.plan, attemptId: body.attemptId, paymentConsent: body.paymentConsent === true, consentId: body.consentId,
+      email: body.email, businessName: body.businessName, plan: body.plan, attemptId: body.attemptId, paymentConsent: body.paymentConsent === true, consentId: body.consentId,
       holdToken: body.holdToken, ip, attribution: body.attribution,
     }, c);
     if (result.status === 'ok') return res.status(200).json({ status: 'ok', url: result.url, holdToken: result.holdToken });

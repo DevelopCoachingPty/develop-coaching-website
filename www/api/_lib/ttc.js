@@ -91,6 +91,7 @@ const MESSAGES = {
   paid: (c) => `Your payment has gone through. Check your inbox for your confirmation, or email ${c.waitlistEmail}.`,
   unavailable: (c) => `Booking is temporarily unavailable. Please try again shortly or email ${c.waitlistEmail}.`,
   consent: () => 'Please tick to authorise the 3 monthly course payments from your card.',
+  businessName: () => 'Please enter your business name (2 to 100 letters, numbers and simple punctuation).',
   confirmConsent: () => 'The payment wording has changed. Please tick it to continue.',
 };
 
@@ -107,6 +108,16 @@ function safeEqual(a, b) {
 
 const hmac = (secret, text) => crypto.createHmac('sha256', secret).update(text).digest('base64url');
 const normEmail = (e) => String(e || '').trim().toLowerCase();
+
+/**
+ * Business name from the join form: trimmed, inner spaces collapsed, 2 to 100 characters of plain text
+ * (letters and digits in any language plus & ' . , - ( ) / + and spaces). Returns '' if not acceptable.
+ */
+function cleanBusinessName(v) {
+  if (typeof v !== 'string') return '';
+  const t = v.normalize('NFC').replace(/\s+/g, ' ').trim().replace(/\u2019/g, "'");
+  return /^[\p{L}\p{N}][\p{L}\p{N}\p{M} &'.,\-()\/+]{1,99}$/u.test(t) ? t : '';
+}
 const validEmail = (e) => typeof e === 'string' && e.length <= 254 && /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/i.test(e);
 
 /** Split a total into n whole-pence payments: earlier payments carry the odd pence. */
@@ -463,6 +474,9 @@ async function startCheckout(stripe, input, c = config()) {
   if (!validEmail(email) || !plans.includes(plan) || !/^[a-zA-Z0-9-]{16,80}$/.test(input.attemptId || '')) {
     return { status: 'invalid', message: 'Please check your email address and try again.' };
   }
+  // Collected once, on the join form (Stripe's page does not ask again).
+  const businessName = cleanBusinessName(input.businessName);
+  if (!businessName) return { status: 'invalid', message: MESSAGES.businessName(c) };
   // Pay in full: no tick (Stripe's terms box only). 3 payments: the card-authorisation tick is required,
   // and must be the current wording. Checked before the email is even looked up, so the answer is the
   // same for everyone.
@@ -496,6 +510,7 @@ async function startCheckout(stripe, input, c = config()) {
   const meta = {
     ttc_cohort: c.cohort, ttc_plan: plan, ttc_terms_version: c.termsVersion,
     ...textMetadata('ttc_card_notice', c.cardNotice), ...(consent ? consentMetadata(consent) : {}),
+    ttc_business_name: businessName,
     ttc_attempt: attemptTag(input.attemptId, c), ttc_credit: credit ? credit.id : '', ...cleanAttribution(input.attribution),
   };
   const firstPrice = plan === 'full' ? prices.full : prices.instalments.byAmount[prices.instalments.amounts[0]];
@@ -512,13 +527,12 @@ async function startCheckout(stripe, input, c = config()) {
       ...(c.consent ? { terms_of_service_acceptance: { message: c.consentText.replace('{TERMS_URL}', c.termsUrl) } } : {}),
     },
     ...(c.consent ? { consent_collection: { terms_of_service: 'required' } } : {}),
-    custom_fields: [{ key: 'business_name', label: { type: 'custom', custom: 'Business name' }, type: 'text', optional: false, text: { minimum_length: 2, maximum_length: 100 } }],
     ...(credit ? { discounts: [{ promotion_code: credit.id }] } : {}),
   };
   if (plan === 'full') {
     params.mode = 'payment';
     params.payment_intent_data = { setup_future_usage: 'off_session', metadata: meta }; // card saved for a later one-tap opt-in
-    params.invoice_creation = { enabled: true, invoice_data: { metadata: meta, custom_fields: [{ name: 'Seller', value: c.sellerName }], footer: `Seller: ${c.sellerName}. Questions: ${c.waitlistEmail}` } };
+    params.invoice_creation = { enabled: true, invoice_data: { metadata: meta, custom_fields: [{ name: 'Seller', value: c.sellerName }, { name: 'Business', value: businessName }], footer: `Seller: ${c.sellerName}. Questions: ${c.waitlistEmail}` } };
   } else {
     params.mode = 'subscription';
     params.metadata = { ...meta, ttc_instalments: prices.instalments.amounts.join(',') };
@@ -633,9 +647,17 @@ async function fulfil(stripe, sessionId, c = config(), opts = {}) {
   //    and the business name for the course team.
   let pmId = s.mode === 'payment' ? s.payment_intent && s.payment_intent.payment_method : s.subscription && s.subscription.default_payment_method;
   if (pmId && typeof pmId === 'object') pmId = pmId.id;
-  const businessName = ((s.custom_fields || []).find((f) => f.key === 'business_name') || { text: {} }).text.value || '';
+  // Written only from a paid checkout (never at checkout start, where the email is unverified), so nobody
+  // can change a booked buyer's details by typing their email.
+  const businessName = cleanBusinessName(s.metadata.ttc_business_name);
+  const invoiceFields = [{ name: 'Seller', value: c.sellerName }, ...(businessName ? [{ name: 'Business', value: businessName }] : [])];
+  const inv = cus.invoice_settings || {};
+  const fieldsChanged = JSON.stringify(inv.custom_fields || []) !== JSON.stringify(invoiceFields);
   const update = {
-    ...(pmId && !(cus.invoice_settings && cus.invoice_settings.default_payment_method === pmId) ? { invoice_settings: { default_payment_method: pmId } } : {}),
+    ...((pmId && inv.default_payment_method !== pmId) || fieldsChanged ? { invoice_settings: {
+      ...(pmId ? { default_payment_method: pmId } : {}),
+      custom_fields: invoiceFields, // later instalment invoices show the business too
+    } } : {}),
     ...(businessName && m.business_name !== businessName ? { metadata: { business_name: businessName } } : {}),
   };
   if (Object.keys(update).length && !opts.dryRun) await stripe.post(`/customers/${customerId}`, update);
@@ -727,5 +749,5 @@ module.exports = {
   resolvePrices, placeState, ttcSessions, isPaid, isTtcCustomer, expireQuietly,
   ensureCustomer, findTtcCustomers, creditCode, workshopCredit, grantWorkshopCredit, revokeWorkshopCredit, grantCreditsFromWorkshopSales,
   verifyTurnstile, TURNSTILE_TEST_PASS, TURNSTILE_TEST_FAIL, holdToken, checkHoldToken, startCheckout,
-  fulfil, verifySignature, normEmail, validEmail, notificationPayload, notify, onChargeRefunded,
+  fulfil, verifySignature, normEmail, validEmail, cleanBusinessName, notificationPayload, notify, onChargeRefunded,
 };
