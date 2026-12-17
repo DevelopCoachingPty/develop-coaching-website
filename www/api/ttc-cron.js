@@ -13,7 +13,9 @@ module.exports = async function handler(req, res) {
   const secret = process.env.CRON_SECRET;
   const key = process.env.STRIPE_TTC_SECRET_KEY;
   if (!secret || secret.length < 32 || !ttc.safeEqual(String(req.headers.authorization || ''), `Bearer ${secret}`)) return res.status(401).end();
-  const problem = !key ? 'STRIPE_TTC_SECRET_KEY missing' : (!ttc.keyAllowed(key, c) ? 'live key without TTC_LIVE_MODE=on' : ttc.hostKeyProblem(req.headers.host, key, c));
+  // No host check: Vercel calls crons on the project's *.vercel.app production URL, not the custom domain.
+  // The CRON_SECRET gate plus the live-key rule (live key only with TTC_LIVE_MODE=on) is the guard.
+  const problem = !key ? 'STRIPE_TTC_SECRET_KEY missing' : (!ttc.keyAllowed(key, c) ? 'live key without TTC_LIVE_MODE=on' : '');
   if (problem) { console.error('[ttc] cron misconfigured:', problem); return res.status(503).end(); }
   try {
     const r = await ttc.dailyCheck(ttc.makeStripe({ key }), c);

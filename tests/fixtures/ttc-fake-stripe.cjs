@@ -153,7 +153,8 @@ function createFake({ start = 1_799_000_000 } = {}) { // 3 Jan 2027, before the 
     ['POST', /^\/subscriptions\/([^/]+)$/, (m, b) => {
       const x = db.subscriptions[m[1]];
       if (!x) return err(404, 'No such subscription');
-      if (x.status === 'canceled') return err(400, 'A canceled subscription can only update its cancellation_details and metadata.', 'resource_missing');
+      // Like Stripe: a canceled subscription accepts metadata (and cancellation_details) only.
+      if (x.status === 'canceled' && Object.keys(b).some((k) => !['metadata', 'cancellation_details'].includes(k))) return err(400, 'A canceled subscription can only update its cancellation_details and metadata.', 'resource_missing');
       const prev = { cancel_at_period_end: x.cancel_at_period_end };
       if (b.metadata) x.metadata = mergeMeta(x.metadata, b.metadata);
       if (b.cancel_at_period_end !== undefined) x.cancel_at_period_end = b.cancel_at_period_end;
@@ -162,6 +163,8 @@ function createFake({ start = 1_799_000_000 } = {}) { // 3 Jan 2027, before the 
     }],
     ['GET', /^\/charges\/([^/]+)$/, (m) => db.charges[m[1]] || err(404, 'No such charge')],
     ['GET', /^\/invoices\/([^/]+)$/, (m) => db.invoices[m[1]] || err(404, 'No such invoice')],
+    ['POST', /^\/invoices\/([^/]+)$/, (m, b) => { const x = db.invoices[m[1]]; if (!x) return err(404, 'No such invoice'); if (b.metadata) x.metadata = mergeMeta(x.metadata, b.metadata); return x; }],
+    ['POST', /^\/payment_intents\/([^/]+)$/, (m, b) => { const x = db.payment_intents[m[1]]; if (!x) return err(404, 'No such payment intent'); if (b.metadata) x.metadata = mergeMeta(x.metadata, b.metadata); return x; }],
     ['GET', /^\/invoices$/, (m, q) => list(Object.values(db.invoices).filter((x) => (!q.subscription || x.subscription === q.subscription) && (!q.status || x.status === q.status)), q)],
     ['GET', /^\/payment_methods\/([^/]+)$/, (m) => db.payment_methods[m[1]] || err(404, 'No such payment method')],
     ['DELETE', /^\/subscriptions\/([^/]+)$/, (m) => {
@@ -308,7 +311,12 @@ function createFake({ start = 1_799_000_000 } = {}) { // 3 Jan 2027, before the 
     return inv;
   }
   /** Full refund of a charge (Dashboard or API). */
-  function refund(chargeId) { db.charges[chargeId].refunded = true; return db.charges[chargeId]; }
+  function refund(chargeId, amount) {
+    const ch = db.charges[chargeId];
+    ch.amount_refunded = amount == null ? ch.amount : amount;
+    ch.refunded = ch.amount_refunded >= ch.amount;
+    return ch;
+  }
   /** Stripe ending a subscription (trial end after cancel, or immediate cancel). */
   function endSubscription(subId) { db.subscriptions[subId].status = 'canceled'; }
   /** Stripe forgets idempotency keys after 24 hours. */

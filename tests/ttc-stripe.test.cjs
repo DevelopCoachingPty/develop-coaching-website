@@ -706,7 +706,8 @@ test('OPUS-1 checkout closes automatically: none starts in the last 31 minutes b
   }
   // Greg can let a latecomer in up to the internal cut-off (end of Tue 19 Jan), never later.
   assert.equal(ttc.config({ TTC_CLOSE_AT: '1800100000' }).closeAt, 1800100000);
-  assert.equal(ttc.config({ TTC_CLOSE_AT: '1900000000' }).closeAt, 1800403200, 'clamped to 20 Jan 00:00 UK');
+  assert.equal(ttc.config({ TTC_CLOSE_AT: '1900000000' }).closeAt, 1799798400, 'past the 19 Jan cut-off: ignored, back to the default');
+  assert.equal(ttc.config({ TTC_CLOSE_AT: '1800403200' }).closeAt, 1800403200, 'exactly the cut-off is allowed');
 });
 
 test('OPUS-1 GET /api/ttc-checkout/ tells the page when sales are closed', async () => {
@@ -912,4 +913,93 @@ test('OPUS-16 purchase tracking gets the real amount paid today (after any £45 
     await buy(email, { plan });
     assert.match(sessionPosts(fake).pop().params.success_url, new RegExp(`\\?plan=${plan}&value=${value.replace('.', '\\.')}&session_id=\\{CHECKOUT_SESSION_ID\\}$`), email);
   }
+});
+
+// ---------------- Re-review of PR #246 ----------------
+
+test('N1 the daily job runs on the *.vercel.app production URL Vercel calls crons on (live key, live mode)', async () => {
+  const { fake, c, purchase } = await world();
+  await purchase('cronlive@example.com');
+  const cron = require('../www/api/ttc-cron');
+  const cronSecret = 'c'.repeat(40);
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = fake.fetch;
+  try {
+    for (const [key, live] of [['sk_live_notreal', 'on'], ['sk_test_fake', undefined]]) {
+      await withEnv({ CRON_SECRET: cronSecret, STRIPE_TTC_SECRET_KEY: key, TTC_LIVE_MODE: live, TTC_OPEN_AT: String(c.openAt), TTC_NOTIFY_WEBHOOK_URL: 'https://h.example/x' }, async () => {
+        const res = fakeRes();
+        await cron({ method: 'GET', headers: { host: 'develop-coaching-website-abc123.vercel.app', authorization: `Bearer ${cronSecret}` } }, res);
+        assert.equal(res.code, 200, key);
+        assert.ok(res.body.checked >= 1);
+      });
+    }
+    await captureErrors(() => withEnv({ CRON_SECRET: cronSecret, STRIPE_TTC_SECRET_KEY: 'sk_live_notreal', TTC_LIVE_MODE: undefined }, async () => {
+      const res = fakeRes();
+      await cron({ method: 'GET', headers: { host: 'x.vercel.app', authorization: `Bearer ${cronSecret}` } }, res);
+      assert.equal(res.code, 503, 'a live key still needs TTC_LIVE_MODE=on');
+    }));
+  } finally { globalThis.fetch = realFetch; }
+});
+
+test('N2 one failed-payment email per invoice: Stripe retries and redeliveries send nothing more; a failed send is retried', async () => {
+  const { fake, stripe, c, buy, fulfil, sent, notifier } = await world();
+  const r = await buy('retry@example.com', { plan: 'monthly' });
+  fake.complete(r.sessionId);
+  await fulfil(r.sessionId);
+  const inv = fake.failInvoice(fake.db.sessions[r.sessionId].subscription);
+  // The email tool is down for the first delivery: nothing is stamped, so the next delivery sends.
+  await assert.rejects(ttc.onInvoicePaymentFailed(stripe, { id: inv.id }, c, { notifier: () => { throw new Error('email tool down'); } }));
+  assert.equal(fake.db.invoices[inv.id].metadata, undefined);
+  sent.length = 0;
+  assert.equal(await ttc.onInvoicePaymentFailed(stripe, { id: inv.id }, c, { notifier }), 'payment_failed_notified');
+  inv.attempt_count = 2; inv.next_payment_attempt += 3 * 86400; // Stripe retries the same invoice
+  assert.equal(await ttc.onInvoicePaymentFailed(stripe, { id: inv.id }, c, { notifier }), 'already_notified');
+  assert.equal(await ttc.onInvoicePaymentFailed(stripe, { id: inv.id }, c, { notifier }), 'already_notified', 'redelivery');
+  assert.deepEqual(sent.map((n) => n.event), ['needs_attention', 'instalment_payment_failed'], 'one ops alert and one buyer email in total');
+  assert.ok(fake.db.invoices[inv.id].metadata.ttc_fail_notified);
+});
+
+test('N2 the daily check does not re-alert ops every morning about a held duplicate or a missing card', async () => {
+  const { fake, stripe, c, buy, purchase, sent, notifier } = await world();
+  await purchase('daily@example.com');
+  const dup = await buy('daily@example.com', { plan: 'monthly' });
+  fake.complete(dup.sessionId);
+  const full = await buy('nocard2@example.com');
+  fake.complete(full.sessionId);
+  fake.db.payment_intents[fake.db.sessions[full.sessionId].payment_intent].payment_method = null;
+  sent.length = 0;
+  await ttc.dailyCheck(stripe, c, { notifier });
+  const day1 = sent.filter((n) => n.event === 'needs_attention').map((n) => n.reason).sort();
+  assert.deepEqual(day1.filter((x) => x !== 'daily_check'), ['duplicate_booking', 'no_saved_card']);
+  sent.length = 0;
+  await ttc.dailyCheck(stripe, c, { notifier });
+  await ttc.dailyCheck(stripe, c, { notifier });
+  assert.deepEqual(sent.filter((n) => n.event === 'needs_attention' && n.reason !== 'daily_check').map((n) => n.reason), [], 'days 2 and 3: quiet');
+  assert.equal(fake.db.subscriptions[fake.db.sessions[dup.sessionId].subscription].metadata.ttc_alerted, 'duplicate_booking');
+  assert.equal(fake.db.payment_intents[fake.db.sessions[full.sessionId].payment_intent].metadata.ttc_alerted, 'no_saved_card');
+});
+
+test('N6 a partial refund of an instalment changes nothing but tells ops; a full refund of payment 2 stops payment 3', async () => {
+  const { fake, stripe, c, buy, fulfil, sent, notifier } = await world();
+  const r = await buy('partial@example.com', { plan: 'monthly' });
+  fake.complete(r.sessionId);
+  await fulfil(r.sessionId);
+  const sid = fake.db.sessions[r.sessionId].subscription;
+  const ch1 = Object.values(fake.db.charges).find((x) => x.invoice && fake.db.invoices[x.invoice].subscription === sid);
+  sent.length = 0;
+  fake.refund(ch1.id, 10000);
+  assert.equal(await ttc.onChargeRefunded(stripe, { id: ch1.id }, c, null, { notifier }), 'partial_refund_alerted');
+  assert.deepEqual([sent[0].reason, sent[0].amount_paid_gbp], ['partial_refund_no_change', '100.00']);
+  assert.equal(fake.db.subscriptions[sid].status, 'active', 'plan carries on');
+  const inv2 = fake.payInvoice(sid, 90000); // payment 2 taken
+  fake.refund(inv2.charge);
+  assert.equal(await ttc.onChargeRefunded(stripe, { id: inv2.charge }, c, null, { notifier }), 'instalments_stopped');
+  assert.equal(fake.db.subscriptions[sid].status, 'canceled', 'payment 3 will not be taken');
+  // A pay-in-full refund has no plan to stop.
+  const { purchase } = { purchase: null };
+  void purchase;
+});
+
+test('N3/N5 final terms version (go-live list is in the PR body)', () => {
+  assert.equal(ttc.config({}).termsVersion, '2026-12-17', 'final terms version, no draft marker');
 });

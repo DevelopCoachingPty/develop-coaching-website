@@ -29,7 +29,7 @@ const DEFAULTS = {
   holdMinutes: 31, // checkout link lifetime; Stripe's minimum is 30 and expires_at is stamped just before the create call
   reuseHoldSeconds: 15 * 60, // a retry from the same browser (hold token) reuses its checkout if 15+ minutes are left
   sellerName: 'Develop Coaching Pty Ltd',
-  termsVersion: 'draft-2026-12-17',
+  termsVersion: '2026-12-17',
   fullPence: 249500,
   creditPence: 4500,
   // Instalments (Greg, 17 Dec): 3 monthly payments of £900 (£2,700), on the join date then one and two
@@ -63,7 +63,8 @@ function config(env = process.env) {
     couponId: `ttc_${offer}_workshop45`,
     cohort: env.TTC_COHORT || DEFAULTS.cohort,
     soldOut: env.TTC_SOLD_OUT === 'on',
-    closeAt: Math.min(num(env.TTC_CLOSE_AT, DEFAULTS.closeAt), DEFAULTS.latestCloseAt),
+    // A value past the internal cut-off (e.g. milliseconds typed by mistake) is ignored, not capped.
+    closeAt: num(env.TTC_CLOSE_AT, DEFAULTS.closeAt) <= DEFAULTS.latestCloseAt ? num(env.TTC_CLOSE_AT, DEFAULTS.closeAt) : DEFAULTS.closeAt,
     openAt: num(env.TTC_OPEN_AT, DEFAULTS.openAt),
     workshopPriceId: env.TTC_WORKSHOP_PRICE_ID || null,
     termsUrl: env.TTC_TERMS_URL || DEFAULTS.termsUrl,
@@ -636,9 +637,23 @@ async function fulfil(stripe, sessionId, c = config(), opts = {}) {
   }
 
   // A held (duplicate) payment: later instalments stopped (repeated on every retry until it works), ops refunds.
+  // Ops alerts from fulfilment are sent once: stamped on the payment (pay in full) or the instalment
+  // subscription, so the daily check re-running fulfilment does not re-alert every morning.
+  const pi = s.mode === 'payment' && s.payment_intent && typeof s.payment_intent === 'object' ? s.payment_intent : null;
+  const stampTarget = pi ? { path: `/payment_intents/${pi.id}`, meta: { ...(pi.metadata || {}) } } : (sub ? { path: `/subscriptions/${sub.id}`, meta: { ...(sub.metadata || {}) } } : null);
+  const alertOnce = async (reason, payload) => {
+    const done = String((stampTarget && stampTarget.meta.ttc_alerted) || '').split(',').filter(Boolean);
+    if (done.includes(reason)) return false;
+    await notify(payload, c, opts);
+    if (stampTarget && !opts.dryRun) {
+      stampTarget.meta.ttc_alerted = [...done, reason].join(',');
+      await stripe.post(stampTarget.path, { metadata: { ttc_alerted: stampTarget.meta.ttc_alerted } }).catch((e) => { if (e.status !== 400 && e.status !== 404) throw e; });
+    }
+    return true;
+  };
   const hold = async (outcome, event, reason) => {
     if (subLive) await stopInstalments(stripe, sub.id, result.scheduleId, reason, opts);
-    await notify(notificationPayload(event, c, { email, sessionId: s.id, reason, amountPaidPence: s.amount_total, plan: s.metadata.ttc_plan }), c, opts);
+    await alertOnce(reason, notificationPayload(event, c, { email, sessionId: s.id, reason, amountPaidPence: s.amount_total, plan: s.metadata.ttc_plan }));
     return { ...result, outcome };
   };
 
@@ -684,7 +699,7 @@ async function fulfil(stripe, sessionId, c = config(), opts = {}) {
   if (Object.keys(update).length && !opts.dryRun) await stripe.post(`/customers/${customerId}`, update);
   if (!pmId) {
     // Booking stands, but there is no saved card for the later opt-in (or for payments 2 and 3).
-    await notify(notificationPayload('needs_attention', c, { email, sessionId: s.id, reason: 'no_saved_card', plan: s.metadata.ttc_plan }), c, opts);
+    await alertOnce('no_saved_card', notificationPayload('needs_attention', c, { email, sessionId: s.id, reason: 'no_saved_card', plan: s.metadata.ttc_plan }));
     result.warning = 'no_saved_card';
   }
 
@@ -778,7 +793,18 @@ async function stopInstalments(stripe, id, scheduleId, reason, opts = {}) {
 async function onChargeRefunded(stripe, chargeSnap, c, workshopPriceId, opts = {}) {
   if (!chargeSnap || !chargeSnap.id) return 'ignored';
   const charge = await stripe.get(`/charges/${chargeSnap.id}`);
-  if (!charge.refunded) return 'ignored'; // partial refunds change nothing
+  if (!charge.refunded) {
+    // A partial refund never stops a plan; on a TTC instalment, ops is told so nobody assumes it did.
+    if (charge.amount_refunded > 0 && charge.invoice) {
+      const pinv = await stripe.get(`/invoices/${subId(charge.invoice)}`);
+      const psub = pinv.subscription ? await stripe.getOrNull(`/subscriptions/${subId(pinv.subscription)}`) : null;
+      if (isTtcInstalments(psub, c)) {
+        await notify(notificationPayload('needs_attention', c, { ...(await buyerOf(stripe, psub)), keyId: `${charge.id}-${charge.amount_refunded}`, reason: 'partial_refund_no_change', amountPaidPence: charge.amount_refunded, plan: 'monthly' }), c, opts);
+        return 'partial_refund_alerted';
+      }
+    }
+    return 'ignored';
+  }
   if (charge.invoice) {
     const inv = await stripe.get(`/invoices/${subId(charge.invoice)}`);
     const sub = inv.subscription ? await stripe.getOrNull(`/subscriptions/${subId(inv.subscription)}`) : null;
@@ -808,6 +834,9 @@ async function onInvoicePaymentFailed(stripe, invoiceSnap, c, opts = {}) {
   const inv = await stripe.get(`/invoices/${invoiceSnap.id}`);
   const sub = inv.subscription ? await stripe.getOrNull(`/subscriptions/${subId(inv.subscription)}`) : null;
   if (!isTtcInstalments(sub, c)) return 'ignored';
+  // Once per failed invoice, however many times Stripe retries it or redelivers the event: the
+  // invoice is stamped after the emails go out (a failed send is not stamped, so it is retried).
+  if (inv.metadata && inv.metadata.ttc_fail_notified) return 'already_notified';
   const buyer = await buyerOf(stripe, sub);
   const x = {
     keyId: inv.id, email: buyer.email || inv.customer_email || '', businessName: buyer.businessName,
@@ -815,6 +844,7 @@ async function onInvoicePaymentFailed(stripe, invoiceSnap, c, opts = {}) {
   };
   await notify(notificationPayload('needs_attention', c, { ...x, reason: 'instalment_payment_failed' }), c, opts);
   await notify(notificationPayload('instalment_payment_failed', c, x), c, opts);
+  if (!opts.dryRun) await stripe.post(`/invoices/${inv.id}`, { metadata: { ttc_fail_notified: String(Math.floor(Date.now() / 1000)) } });
   return 'payment_failed_notified';
 }
 
