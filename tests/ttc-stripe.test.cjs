@@ -1155,3 +1155,52 @@ test('LIVE redaction: Stripe errors never show a key or webhook secret', async (
   const stripe = ttc.makeStripe({ key: FAKE_RK_LIVE, fetch: leaky });
   await assert.rejects(stripe.get('/prices/x'), (e) => !/rk_live_n|sk_test_a|whsec_a/.test(e.message) && /rk_live_\[redacted\]/.test(e.message) && /whsec_\[redacted\]/.test(e.message));
 });
+
+
+// ---------- FIRSTNAME: "Hi Sam" in emails, from the Checkout billing name ----------
+
+test('FIRSTNAME parsing: first word, plain letters only, blank for missing, company or odd values; title-cased only when all caps or all lower', () => {
+  const cases = [
+    ['Sam Smith', 'Sam'], ['  sam   smith ', 'Sam'], ['SAM SMITH', 'Sam'], ['McDonald Bob', 'McDonald'], ['jean-luc picard', 'Jean-Luc'],
+    ['o’neil murphy', "O'Neil"], ['ÉMILE ZOLA', 'Émile'], ['Dr Sam Lee', 'Sam'], ['Mrs. jo bloggs', 'Jo'], ['Cher', 'Cher'],
+    ['', ''], [null, ''], [undefined, ''], ['   ', ''],
+    ['Acme Builders Ltd', ''], ['ACME LIMITED', ''], ['Smith & Sons', ''], ['Bob Smith Co.', ''], ['Brick Pty', ''], ['Sam Smith Construction', ''],
+    ['<script>alert(1)</script>', ''], ['<b>Sam</b> Smith', ''], ['Sam<img src=x onerror=alert(1)>', ''], ['javascript:alert(1)', ''],
+    ['=HYPERLINK("http://x")', ''], ['Sam" onmouseover="x', ''], ['{{first_name}}', ''], ['Sam1 Smith', ''], ['sam@example.com', ''],
+    ['A'.repeat(31) + ' Smith', ''], ['Sam\nBcc: evil@example.com', ''], ['Sam\tSmith', 'Sam'],
+  ];
+  for (const [input, want] of cases) assert.equal(ttc.firstNameFrom(input), want, JSON.stringify(input));
+  for (const [input] of cases) assert.ok(!/[<>"&=:{}/\\]/.test(ttc.firstNameFrom(input)), 'plain text only');
+});
+
+test('FIRSTNAME end to end: sent in the welcome email, stored on the TTC customer, reused in a later failed-payment email; blank and hostile names send ""', async () => {
+  const { fake, stripe, c, buy, fulfil, sent, notifier } = await world();
+  const r = await buy('named@example.com', { plan: 'monthly' });
+  fake.complete(r.sessionId, { billingName: 'SAM SMITH' });
+  sent.length = 0;
+  await fulfil(r.sessionId);
+  const welcome = sent.find((n) => n.event === 'purchase_confirmed');
+  assert.equal(welcome.first_name, 'Sam');
+  const cus = fake.db.customers[fake.db.sessions[r.sessionId].customer];
+  assert.equal(cus.metadata.ttc_first_name, 'Sam');
+  const inv = fake.failInvoice(fake.db.sessions[r.sessionId].subscription);
+  sent.length = 0;
+  await ttc.onInvoicePaymentFailed(stripe, { id: inv.id }, c, { notifier });
+  assert.equal(sent.find((n) => n.event === 'instalment_payment_failed').first_name, 'Sam', 'the later email uses the stored name');
+  cus.metadata.ttc_first_name = '<b>Sam</b>'; // edited by hand in the Dashboard
+  const inv2 = fake.failInvoice(fake.db.sessions[r.sessionId].subscription);
+  sent.length = 0;
+  await ttc.onInvoicePaymentFailed(stripe, { id: inv2.id }, c, { notifier });
+  assert.equal(sent.find((n) => n.event === 'instalment_payment_failed').first_name, '', 'a stored value is re-checked, never trusted');
+  for (const [email, billingName] of [['blank@example.com', ''], ['firm@example.com', 'Acme Builders Ltd'], ['evil@example.com', '<script>alert(1)</script>']]) {
+    const b = await buy(email);
+    fake.complete(b.sessionId, { billingName });
+    sent.length = 0;
+    await fulfil(b.sessionId);
+    const w = sent.find((n) => n.event === 'purchase_confirmed');
+    assert.equal(w.first_name, '', billingName);
+    assert.ok(!JSON.stringify(sent).includes('<script'), 'nothing hostile reaches the email tool');
+    assert.equal(fake.db.customers[fake.db.sessions[b.sessionId].customer].metadata.ttc_first_name, undefined, 'nothing stored');
+  }
+  assert.ok(Object.keys(ttc.notificationPayload('needs_attention', c, {})).includes('first_name'), 'every payload has the field (blank when unknown)');
+});

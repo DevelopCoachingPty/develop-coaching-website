@@ -201,6 +201,25 @@ function textMetadata(prefix, item) {
   if (!item || item.text.length > 500) throw new Error(`${prefix} wording missing or too long`);
   return { [`${prefix}_id`]: item.id, [`${prefix}_sha256`]: crypto.createHash('sha256').update(item.text, 'utf8').digest('hex').slice(0, 32), [`${prefix}_text`]: item.text };
 }
+// Words that mean the billing name is a business, not a person (then no first name is used).
+const COMPANY_WORDS = /(^|[\s.,&(])(ltd|limited|llp|lp|plc|inc|incorporated|llc|pty|gmbh|co|corp|company|group|holdings|services|solutions|builders|building|construction|contractors|developments|trading|enterprises|partners|associates)\.?($|[\s.,)])/i;
+
+/**
+ * A first name for "Hi Sam" in emails, from the Stripe Checkout billing name. Plain letters only
+ * (with ' or - inside), at most 30 characters, so it can never carry HTML or a link. Blank when the
+ * name is missing, looks like a company, or is not a plain name. ALL CAPS or all lower case is
+ * title-cased; anything else is kept as typed (McDonald, DeShawn).
+ */
+function firstNameFrom(billingName) {
+  const full = String(billingName || '').normalize('NFC').replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ').trim();
+  if (!full || COMPANY_WORDS.test(full) || /[&\d@]/.test(full)) return '';
+  const words = full.split(' ');
+  const first = words.length > 1 && /^(mr|mrs|ms|miss|mx|dr)\.?$/i.test(words[0]) ? words[1] : words[0]; // "Dr Sam Lee" -> Sam
+  if (first.length > 30 || !/^\p{L}[\p{L}\p{M}]*(?:['-]\p{L}[\p{L}\p{M}]*)*$/u.test(first)) return '';
+  if (first !== first.toUpperCase() && first !== first.toLowerCase()) return first;
+  return first.toLowerCase().replace(/(^|['-])(\p{L})/gu, (m, sep, ch) => sep + ch.toUpperCase());
+}
+
 /** What the buyer ticked (3-payment plan). */
 const consentMetadata = (consent) => textMetadata('ttc_consent', consent);
 
@@ -739,6 +758,7 @@ async function fulfil(stripe, sessionId, c = config(), opts = {}) {
   // Written only from a paid checkout (never at checkout start, where the email is unverified), so nobody
   // can change a booked buyer's details by typing their email.
   const businessName = cleanBusinessName(s.metadata.ttc_business_name);
+  const firstName = firstNameFrom(s.customer_details && s.customer_details.name);
   const invoiceFields = [{ name: 'Seller', value: c.sellerName }, ...(businessName ? [{ name: 'Business', value: businessName }] : [])];
   const inv = cus.invoice_settings || {};
   const fieldsChanged = JSON.stringify(inv.custom_fields || []) !== JSON.stringify(invoiceFields);
@@ -747,8 +767,13 @@ async function fulfil(stripe, sessionId, c = config(), opts = {}) {
       ...(pmId ? { default_payment_method: pmId } : {}),
       custom_fields: invoiceFields, // later instalment invoices show the business too
     } } : {}),
-    ...(businessName && m.business_name !== businessName ? { metadata: { business_name: businessName } } : {}),
   };
+  const meta = {
+    ...(businessName && m.business_name !== businessName ? { business_name: businessName } : {}),
+    // Kept for later emails (failed payments); a blank result never wipes a name stored earlier.
+    ...(firstName && m.ttc_first_name !== firstName ? { ttc_first_name: firstName } : {}),
+  };
+  if (Object.keys(meta).length) update.metadata = meta;
   if (Object.keys(update).length && !opts.dryRun) await stripe.post(`/customers/${customerId}`, update);
   if (!pmId) {
     // Booking stands, but there is no saved card for the later opt-in (or for payments 2 and 3).
@@ -761,7 +786,7 @@ async function fulfil(stripe, sessionId, c = config(), opts = {}) {
   if (m.ttc_confirmation_sent !== s.id) {
     const pm = pmId ? await stripe.getOrNull(`/payment_methods/${pmId}`) : null;
     await notify(notificationPayload('purchase_confirmed', c, {
-      email, businessName, sessionId: s.id, plan: s.metadata.ttc_plan, amountPaidPence: s.amount_total,
+      email, businessName, firstName: firstName || firstNameFrom(m.ttc_first_name), sessionId: s.id, plan: s.metadata.ttc_plan, amountPaidPence: s.amount_total,
       cardLast4: (pm && pm.card && pm.card.last4) || '', instalments: amounts,
     }), c, opts);
     if (!opts.dryRun) await stripe.post(`/customers/${customerId}`, { metadata: { ttc_confirmation_sent: s.id } });
@@ -781,7 +806,7 @@ function notificationPayload(event, c, x) {
   return {
     event,
     idempotency_key: `${event}:${x.keyId || x.sessionId}${x.reason ? `:${x.reason}` : ''}`,
-    cohort: c.cohort, email: x.email || '', business_name: x.businessName || '',
+    cohort: c.cohort, email: x.email || '', first_name: x.firstName || '', business_name: x.businessName || '',
     seller: c.sellerName, terms_url: c.termsUrl, terms_version: c.termsVersion,
     plan: x.plan || '', reason: x.reason || '',
     amount_paid_gbp: x.amountPaidPence != null ? (x.amountPaidPence / 100).toFixed(2) : '',
@@ -820,6 +845,7 @@ async function buyerOf(stripe, sub) {
   return {
     email: (cus && cus.email) || '',
     businessName: (cus && cus.metadata && cus.metadata.business_name) || sub.metadata.ttc_business_name || '',
+    firstName: firstNameFrom(cus && cus.metadata && cus.metadata.ttc_first_name), // re-checked, never trusted as stored
   };
 }
 
@@ -901,7 +927,7 @@ async function onInvoicePaymentFailed(stripe, invoiceSnap, c, opts = {}) {
   if (firstDone && (!noMoreRetries || finalDone)) return 'already_notified';
   const buyer = await buyerOf(stripe, sub);
   const x = {
-    keyId: inv.id, email: buyer.email || inv.customer_email || '', businessName: buyer.businessName,
+    keyId: inv.id, email: buyer.email || inv.customer_email || '', firstName: buyer.firstName, businessName: buyer.businessName,
     amountDuePence: inv.amount_due, payLink: inv.hosted_invoice_url || '', nextRetry: inv.next_payment_attempt || null, plan: 'monthly',
   };
   const stamp = async (field) => { if (!opts.dryRun) await stripe.post(`/invoices/${inv.id}`, { metadata: { [field]: String(Math.floor(Date.now() / 1000)) } }); };
@@ -992,7 +1018,7 @@ function verifySignature(payload, header, secret, toleranceSec = 300, now = Math
 module.exports = {
   DEFAULTS, MESSAGES, STRIPE_VERSION, config, keyAllowed, form, makeStripe, StripeError, safeEqual,
   splitPence, instalmentPlan, instalmentLookupKey, schedulePhases, priceByLookup, cleanAttribution,
-  instalmentLine, instalmentLimit, instalmentConsent, consentMetadata, textMetadata,
+  instalmentLine, instalmentLimit, instalmentConsent, consentMetadata, textMetadata, firstNameFrom,
   resolvePrices, placeState, ttcSessions, isPaid, isTtcCustomer, expireQuietly,
   ensureCustomer, findTtcCustomers, creditCode, workshopCredit, grantWorkshopCredit, revokeWorkshopCredit, grantCreditsFromWorkshopSales, workshopBuyers, redactSecrets,
   verifyTurnstile, TURNSTILE_TEST_PASS, TURNSTILE_TEST_FAIL, holdToken, checkHoldToken, startCheckout,

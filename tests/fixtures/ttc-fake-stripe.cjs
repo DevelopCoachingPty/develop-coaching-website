@@ -270,8 +270,9 @@ function createFake({ start = 1_799_000_000 } = {}) { // 3 Jan 2027, before the 
   }
 
   /** Simulate the buyer finishing Stripe Checkout with a test card. */
-  function complete(sessionId, { last4 = '4242', businessName = 'Test Builders Ltd' } = {}) {
+  function complete(sessionId, { last4 = '4242', businessName = 'Test Builders Ltd', billingName } = {}) {
     const s = db.sessions[sessionId];
+    if (billingName !== undefined) s.customer_details = { ...(s.customer_details || {}), name: billingName };
     if (s.status !== 'open') throw new Error(`session ${sessionId} is ${s.status}`);
     for (const f of s.custom_fields || []) {
       if (f.key === 'business_name') f.text = { ...(f.text || {}), value: businessName };

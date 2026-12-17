@@ -16,6 +16,7 @@ if (live) {
 
 async function ensureProduct(id, params) {
   const found = await stripe.getOrNull(`/products/${id}`);
+  if (found && found.active === false) throw new Error(`product ${id} exists but is archived; unarchive it in the Dashboard, not overwriting`);
   if (found) return { id, existed: true };
   const made = await stripe.post('/products', { id, ...params }, `ttc-setup-product-${id}`);
   return { id: made.id, existed: false };
@@ -27,6 +28,7 @@ async function ensurePrice(lookupKey, params) {
     const same = found.unit_amount === params.unit_amount && found.currency === params.currency
       && (params.recurring
         ? found.type === 'recurring' && Boolean(found.recurring) && found.recurring.interval === params.recurring.interval
+          && (found.recurring.interval_count || 1) === (params.recurring.interval_count || 1)
         : found.type === 'one_time' && !found.recurring);
     if (!same) throw new Error(`price ${lookupKey} exists with different terms; fix by hand, not overwriting`);
     const onProduct = (found.product && found.product.id) || found.product;
@@ -70,6 +72,7 @@ async function ensurePrice(lookupKey, params) {
   const coupon = await stripe.getOrNull(`/coupons/${c.couponId}`, { expand: ['applies_to'] });
   const wantProducts = [c.productId, c.instalmentProductId].sort().join(',');
   const hasProducts = coupon && coupon.applies_to && Array.isArray(coupon.applies_to.products) ? [...coupon.applies_to.products].sort().join(',') : '';
+  if (coupon && coupon.valid === false) throw new Error(`coupon ${c.couponId} exists but is no longer valid; fix by hand`);
   if (coupon && (coupon.amount_off !== 4500 || coupon.currency !== 'gbp' || coupon.duration !== 'once' || hasProducts !== wantProducts)) {
     throw new Error(`coupon ${c.couponId} exists with different terms (amount, duration or products ${hasProducts || 'none'}); fix by hand`);
   }
