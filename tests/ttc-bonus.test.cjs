@@ -34,11 +34,8 @@ for (const [f, id] of Object.entries(PAGES)) {
   });
 }
 
-// Open questions and placeholders are marked in the copy as <span class="gap">...</span>. Greg has answered
-// every [GREG: ...] question, so none may come back. The one placeholder still allowed is
-// [BONUS FORM LINK] (the form is built later), and it is a blocker: the second test fails until the real
-// form URL replaces it, so it can never go live.
-const ALLOWED_PLACEHOLDER = '[BONUS FORM LINK]';
+// Copy questions and placeholders were marked <span class="gap">...</span> while the copy was drafted.
+// All are resolved: none may come back, anywhere on the site.
 function scanWww(re) {
   const found = [];
   const walk = (dir) => {
@@ -54,14 +51,25 @@ function scanWww(re) {
   return found;
 }
 
-test('GAPS no [GREG: ...] question or other placeholder is left; only [BONUS FORM LINK] may remain', () => {
-  const greg = scanWww(/\[GREG\b[^\]]*\]?|\[PLACEHOLDER\]/g);
-  assert.deepEqual(greg.map((g) => `${g.file}: ${g.text.slice(0, 90)}`), [], 'every question for Greg is answered');
-  const marks = scanWww(/<span class="gap">([\s\S]*?)<\/span>/g).filter((g) => g.text !== `<span class="gap">${ALLOWED_PLACEHOLDER}</span>`);
-  assert.deepEqual(marks.map((g) => `${g.file}: ${g.text.slice(0, 90)}`), [], `the only marked placeholder allowed is ${ALLOWED_PLACEHOLDER}`);
+test('GAPS no [GREG: ...] question, placeholder or gap marker is left anywhere on the site', () => {
+  const left = scanWww(/\[GREG\b[^\]]*\]?|\[PLACEHOLDER\]|\[BONUS FORM LINK\]|<span class="gap">/g);
+  assert.deepEqual(left.map((g) => `${g.file}: ${g.text.slice(0, 90)}`), []);
 });
 
-test('BLOCKER [BONUS FORM LINK] has been swapped for the live bonus form URL (fails until the form exists)', () => {
-  const left = scanWww(/\[BONUS FORM LINK\]/g).filter((g) => !/^www\/api\//.test(g.file));
-  assert.deepEqual(left.map((g) => g.file), [], `${ALLOWED_PLACEHOLDER} is still on: ${[...new Set(left.map((g) => g.file))].join(', ')}`);
+// The welcome bonus card's one next step is the live bonus form; the after-deadline line points to the
+// welcome email instead and carries no link.
+const BONUS_FORM_URL = 'https://link.flow-build.com/widget/form/kdGZA1WmSdpZlp2xQKas';
+test('BONUS FORM the welcome bonus card links to the live bonus form (same tab); the after-deadline line has no link', () => {
+  const html = read('www/trade-to-company-welcome/index.html');
+  const card = html.match(/<div class="step-card" id="ttcBonus" hidden>([\s\S]*?)\n        <\/div>\n/);
+  assert.ok(card, 'the bonus card is found');
+  const links = [...card[1].matchAll(/<a\b[^>]*>/g)].map((m) => m[0]);
+  assert.equal(links.length, 1, 'one link in the card');
+  assert.ok(links[0].includes(`href="${BONUS_FORM_URL}"`), 'it is the live bonus form');
+  assert.ok(!/target=/.test(links[0]), 'opens normally, in the same tab');
+  assert.ok(links[0].includes('class="cta-button"'), "in the page's button style");
+  const after = html.match(/<p class="bonus-note" id="ttcBonusAfter" hidden>([\s\S]*?)<\/p>/);
+  assert.ok(after, 'the after-deadline line is found');
+  assert.ok(!/<a\b/.test(after[1]), 'the after-deadline line has no link');
+  assert.match(after[1], /are in your welcome email\.$/);
 });
