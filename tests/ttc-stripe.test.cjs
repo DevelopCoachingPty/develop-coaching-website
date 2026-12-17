@@ -1263,3 +1263,344 @@ test('BONUS GET config: exactly these keys, so no internal field can leak later'
     assert.deepEqual(Object.keys(res.body).sort(), ['bonusUntil', 'cardNotice', 'closeAt', 'closed', 'instalments', 'monthlyConsent', 'turnstileSiteKey']);
   });
 });
+
+// ---------- BUYBACK: until the end of Wed 27 Jan 2027, refund every paid payment in full ----------
+
+async function twoPaid(email) {
+  const w = await world();
+  const r = await w.buy(email, { plan: 'monthly' });
+  w.fake.complete(r.sessionId);
+  await w.fulfil(r.sessionId);
+  const sid = w.fake.db.sessions[r.sessionId].subscription;
+  const inv1 = Object.values(w.fake.db.invoices).find((i) => i.subscription === sid && i.status === 'paid');
+  const inv2 = w.fake.payInvoice(sid, 90000); // payment 2, taken on 18 Jan
+  return { ...w, sid, ch1: inv1.charge, ch2: inv2.charge };
+}
+
+test('BUYBACK terms version: TTC_TERMS_VERSION sets the new terms date; invalid or older values keep the default', () => {
+  assert.equal(ttc.config({}).termsVersion, '2026-12-17');
+  assert.equal(ttc.config({ TTC_TERMS_VERSION: '2026-12-19' }).termsVersion, '2026-12-19');
+  assert.equal(ttc.config({ TTC_TERMS_VERSION: ' 2027-01-05 ' }).termsVersion, '2027-01-05');
+  for (const bad of ['', '2027-02-30', '19-12-2026', '2026-12-1', '2026-12-16', 'latest', '2026-12-19T00:00']) assert.equal(ttc.config({ TTC_TERMS_VERSION: bad }).termsVersion, '2026-12-17', JSON.stringify(bad));
+});
+
+test('BUYBACK 18 Dec joiner, 2 paid, both refunded: plan stops on the first, payment 3 never runs, ops sees "paid 2, refunded 1" then "paid 2, refunded 2"', async () => {
+  const { fake, stripe, c, sent, notifier, sid, ch1, ch2 } = await twoPaid('dec18@example.com');
+  sent.length = 0;
+  fake.refund(ch1);
+  assert.equal(await ttc.onChargeRefunded(stripe, { id: ch1 }, c, null, { notifier }), 'instalments_stopped');
+  assert.deepEqual([fake.db.subscriptions[sid].status, fake.db.subscriptions[sid].metadata.ttc_stopped], ['canceled', 'refund'], 'no payment 3');
+  fake.refund(ch2);
+  assert.equal(await ttc.onChargeRefunded(stripe, { id: ch2 }, c, null, { notifier }), 'already_stopped');
+  const alerts = sent.filter((n) => n.reason === 'buyback_refund');
+  assert.equal(alerts.length, 2, 'one alert per refunded payment');
+  assert.match(alerts[0].details, /^paid 2, refunded 1, voided 0\. STILL NOT REFUNDED: £900 paid \d{4}-\d\d-\d\d \(in_[^)]+\)\. Refund it in full too\.$/);
+  assert.equal(alerts[0].paid_instalments, '2');
+  assert.equal(alerts[1].details, 'paid 2, refunded 2, voided 0. Every paid instalment is refunded.');
+  assert.equal(Object.values(fake.db.invoices).filter((i) => i.subscription === sid).length, 2, 'never a third invoice');
+});
+
+test('BUYBACK only one of two paid payments refunded: the plan stops and the alert flags the one still to refund', async () => {
+  const { fake, stripe, c, sent, notifier, ch1, ch2 } = await twoPaid('onlyone@example.com');
+  sent.length = 0;
+  fake.refund(ch2); // ops refunded payment 2 only
+  assert.equal(await ttc.onChargeRefunded(stripe, { id: ch2 }, c, null, { notifier }), 'instalments_stopped');
+  const a = sent.find((n) => n.reason === 'buyback_refund');
+  assert.match(a.details, /paid 2, refunded 1, voided 0\. STILL NOT REFUNDED: /);
+  const inv1 = fake.db.charges[ch1].invoice;
+  assert.ok(a.details.includes(inv1), 'names the unrefunded invoice');
+});
+
+test('BUYBACK an open failed invoice is voided, so its old pay link cannot take money', async () => {
+  const { fake, stripe, c, sent, notifier, sid, ch1, ch2 } = await twoPaid('pastdue-bb@example.com');
+  const open = fake.failInvoice(sid); // payment 3 failed and is still retrying
+  fake.db.invoices[open.id].status = 'open';
+  const unc = fake.failInvoice(sid);
+  fake.db.invoices[unc.id].status = 'uncollectible';
+  sent.length = 0;
+  fake.refund(ch1); fake.refund(ch2);
+  await ttc.onChargeRefunded(stripe, { id: ch1 }, c, null, { notifier });
+  assert.deepEqual([fake.db.invoices[open.id].status, fake.db.invoices[unc.id].status], ['void', 'void']);
+  assert.match(sent.find((n) => n.reason === 'buyback_refund').details, /^paid 2, refunded 2, voided 2\. Every paid instalment is refunded\.$/);
+  const lines = [];
+  const { fake: f2, stripe: s2, c: c2, sid: sid2, ch1: d1 } = await twoPaid('dry-bb@example.com');
+  const open2 = f2.failInvoice(sid2); f2.db.invoices[open2.id].status = 'open';
+  f2.refund(d1);
+  const n = f2.calls.length;
+  await ttc.onChargeRefunded(s2, { id: d1 }, c2, null, { notifier: () => true, dryRun: true, log: (l) => lines.push(l) });
+  assert.deepEqual(f2.calls.slice(n).filter((x) => x.method !== 'GET'), [], 'dry run: nothing voided or stopped');
+  assert.ok(lines.some((l) => l.includes(`WOULD POST /v1/invoices/${open2.id}/void`)));
+});
+
+test('BUYBACK partial refund: plan NOT stopped and the alert says so plainly', async () => {
+  const { fake, stripe, c, sent, notifier, sid, ch1 } = await twoPaid('partial-bb@example.com');
+  sent.length = 0;
+  fake.refund(ch1, 10000);
+  assert.equal(await ttc.onChargeRefunded(stripe, { id: ch1 }, c, null, { notifier }), 'partial_refund_alerted');
+  assert.equal(fake.db.subscriptions[sid].status, 'active');
+  const a = sent.find((n) => n.reason === 'partial_refund_no_change');
+  assert.ok(a.details.startsWith('partial refund: plan NOT stopped, remaining payments may still run'));
+  sent.length = 0;
+  assert.equal(await ttc.onChargeRefunded(stripe, { id: ch1 }, c, null, { notifier }), 'partial_refund_alerted', 'retry');
+  assert.deepEqual(sent, [], 'a retried partial-refund event sends nothing more');
+  fake.refund(ch1, 20000); // a second, bigger partial refund is a new event
+  await ttc.onChargeRefunded(stripe, { id: ch1 }, c, null, { notifier });
+  assert.equal(sent.length, 1);
+  fake.endSubscription(sid);
+  fake.refund(ch1, 30000);
+  sent.length = 0;
+  assert.equal(await ttc.onChargeRefunded(stripe, { id: ch1 }, c, null, { notifier }), 'partial_refund_ended_plan');
+  assert.deepEqual(sent, [], 'no "plan NOT stopped" warning on a plan that has ended');
+});
+
+test('BUYBACK webhook retries: the same refund delivered again sends nothing more and writes nothing more; a failed alert is retried', async () => {
+  const { fake, stripe, c, sent, notifier, sid, ch1 } = await twoPaid('retry-bb@example.com');
+  fake.refund(ch1);
+  await assert.rejects(ttc.onChargeRefunded(stripe, { id: ch1 }, c, null, { notifier: () => { throw new Error('email tool down'); } }));
+  assert.equal(fake.db.subscriptions[sid].status, 'canceled', 'the plan is stopped even though the alert failed');
+  sent.length = 0;
+  assert.equal(await ttc.onChargeRefunded(stripe, { id: ch1 }, c, null, { notifier }), 'already_stopped');
+  assert.equal(sent.filter((n) => n.reason === 'buyback_refund').length, 1, 'the retry sends the missed alert once');
+  const n = fake.calls.length;
+  for (let i = 0; i < 3; i += 1) assert.equal(await ttc.onChargeRefunded(stripe, { id: ch1 }, c, null, { notifier }), 'already_stopped');
+  assert.equal(sent.filter((x) => x.reason === 'buyback_refund').length, 1, 'redeliveries: no second alert');
+  assert.deepEqual(fake.calls.slice(n).filter((x) => x.method !== 'GET'), [], 'redeliveries: no writes');
+  assert.equal(await ttc.onInstalmentsEnded(stripe, { id: sid }, c, { notifier }), 'stopped_by_us', 'no "stopped early" alert either');
+});
+
+test('BUYBACK a plan that ended another way (held duplicate) is left alone when its payment is refunded: no buy-back alert', async () => {
+  const { fake, stripe, c, buy, purchase, sent, notifier, fulfil } = await world();
+  await purchase('twice-bb@example.com', undefined, { plan: 'monthly' });
+  const dup = await buy('twice-bb@example.com', { plan: 'monthly' });
+  fake.complete(dup.sessionId);
+  assert.equal((await fulfil(dup.sessionId)).outcome, 'duplicate_held');
+  const sid = fake.db.sessions[dup.sessionId].subscription;
+  assert.equal(fake.db.subscriptions[sid].metadata.ttc_stopped, 'duplicate_booking');
+  const ch = Object.values(fake.db.charges).find((x) => x.invoice && fake.db.invoices[x.invoice].subscription === sid);
+  fake.refund(ch.id); // ops refunds the held duplicate, as the runbook says
+  sent.length = 0;
+  const n = fake.calls.length;
+  assert.equal(await ttc.onChargeRefunded(stripe, { id: ch.id }, c, null, { notifier }), 'already_stopped');
+  assert.deepEqual(sent, [], 'no buy-back alert for a held duplicate');
+  assert.deepEqual(fake.calls.slice(n).filter((x) => x.method !== 'GET'), []);
+});
+
+test('BUYBACK-R2 voidOpenInvoices and buybackTally refuse anything but a subscription id, before any Stripe call', async () => {
+  const calls = [];
+  const spy = { listAll: async (...a) => { calls.push(a); return []; }, post: async (...a) => { calls.push(a); }, get: async (...a) => { calls.push(a); }, getOrNull: async () => null };
+  for (const bad of [undefined, null, '', 'cus_123', 'in_123', 'sub_', 'sub_x&status=open', 'sub_x/../in_1', 42]) {
+    await assert.rejects(ttc.voidOpenInvoices(spy, bad), /not a subscription id/, String(bad));
+    await assert.rejects(ttc.buybackTally(spy, bad), /not a subscription id/, String(bad));
+  }
+  assert.deepEqual(calls, [], 'no list and no void was ever sent');
+});
+
+test('BUYBACK-R2 an invoice that is not this plan\'s (or no longer open) is never voided, even if a list returns it', async () => {
+  const voids = [];
+  const listed = { open: [{ id: 'in_other', subscription: 'sub_OTHER', status: 'open' }, { id: 'in_paid', subscription: 'sub_MINE', status: 'paid' }, { id: 'in_mine', subscription: { id: 'sub_MINE' }, status: 'open' }], uncollectible: [], draft: [{ id: 'in_draft_other', subscription: 'sub_OTHER', status: 'draft', auto_advance: true }] };
+  const stub = { listAll: async (p, q) => listed[q.status] || [], post: async (p, b) => { voids.push([p, b]); return {}; }, get: async () => ({}) };
+  const r = await ttc.voidOpenInvoices(stub, 'sub_MINE');
+  assert.deepEqual(voids.map((v) => v[0]), ['/invoices/in_mine/void']);
+  assert.deepEqual(r, { voided: 1, paused: 0 });
+});
+
+test('BUYBACK-R2 a CostTracker (non-TTC) refund does nothing; another customer\'s open invoice is untouched by a TTC buy-back', async () => {
+  const { fake, stripe, c, sent, notifier, buy, fulfil } = await world();
+  const otherCus = await stripe.post('/customers', { email: 'ctp@example.com', metadata: { app: 'costtracker' } });
+  const fullPrice = await ttc.priceByLookup(stripe, c.fullLookupKey);
+  const otherSub = await stripe.post('/subscriptions', { customer: otherCus.id, items: [{ price: fullPrice.id }] });
+  const paidOther = fake.payInvoice(otherSub.id, 24700);
+  const openOther = fake.failInvoice(otherSub.id, 24700);
+  fake.db.invoices[openOther.id].status = 'open';
+  sent.length = 0;
+  let n = fake.calls.length;
+  fake.refund(paidOther.charge);
+  assert.equal(await ttc.onChargeRefunded(stripe, { id: paidOther.charge }, c, null, { notifier }), 'ignored');
+  fake.db.charges[paidOther.charge].refunded = false; fake.db.charges[paidOther.charge].amount_refunded = 1000;
+  assert.equal(await ttc.onChargeRefunded(stripe, { id: paidOther.charge }, c, null, { notifier }), 'ignored', 'partial too');
+  assert.deepEqual(fake.calls.slice(n).filter((x) => x.method !== 'GET'), []);
+  assert.deepEqual(sent, []);
+  // Now a TTC buy-back on the same account.
+  const r = await buy('ttc-bb-iso@example.com', { plan: 'monthly' });
+  fake.complete(r.sessionId);
+  await fulfil(r.sessionId);
+  const sid = fake.db.sessions[r.sessionId].subscription;
+  const ch = Object.values(fake.db.charges).find((x) => x.invoice && fake.db.invoices[x.invoice].subscription === sid);
+  fake.refund(ch.id);
+  await ttc.onChargeRefunded(stripe, { id: ch.id }, c, null, { notifier });
+  assert.equal(fake.db.invoices[openOther.id].status, 'open', 'CostTracker invoice untouched');
+  assert.notEqual(fake.db.subscriptions[otherSub.id].status, 'canceled', 'CostTracker plan untouched');
+  assert.equal(fake.db.subscriptions[otherSub.id].metadata.ttc_stopped, undefined);
+});
+
+test('BUYBACK-R2 a void racing a payment: still-open means retry (webhook 500); paid or void since is fine and later flagged; no idempotency key on /void', async () => {
+  const { fake, stripe, c, sent, notifier, sid, ch1, ch2 } = await twoPaid('race-bb@example.com');
+  const open = fake.failInvoice(sid); fake.db.invoices[open.id].status = 'open';
+  const busy = { ...stripe, post: async (p, b, k) => (p === `/invoices/${open.id}/void` ? Promise.reject(new ttc.StripeError(400, { error: { message: 'payment in progress' } })) : stripe.post(p, b, k)) };
+  fake.refund(ch1);
+  await assert.rejects(ttc.onChargeRefunded(busy, { id: ch1 }, c, null, { notifier }), /payment in progress/, 'still open: the webhook fails so Stripe retries');
+  assert.equal(fake.db.subscriptions[sid].status, 'canceled', 'the plan is stopped anyway');
+  // The payment wins the race: on the retry the 400 is re-checked and the invoice is paid.
+  const LATE = Date.UTC(2027, 1, 3, 12) / 1000; // paid on 3 Feb, long after the invoice was created
+  const won = { ...stripe, post: async (p, b, k) => { if (p === `/invoices/${open.id}/void`) { const iv = fake.db.invoices[open.id]; Object.assign(iv, { status: 'paid', amount_paid: iv.amount_due, next_payment_attempt: null, charge: ch2, status_transitions: { paid_at: LATE } }); throw new ttc.StripeError(400, { error: { message: 'invoice is paid' } }); } return stripe.post(p, b, k); } };
+  assert.deepEqual(await ttc.voidOpenInvoices(won, sid), { voided: 0, paused: 0 }, 'a payment that won the race is not counted as voided');
+  sent.length = 0;
+  assert.equal(await ttc.onChargeRefunded(won, { id: ch1 }, c, null, { notifier }), 'already_stopped');
+  const a = sent.find((n) => n.reason === 'buyback_refund');
+  assert.match(a.details, /^paid 3, refunded 1, voided 0\. STILL NOT REFUNDED: /, 'the late payment is flagged for refund');
+  assert.ok(a.details.includes('paid 2027-02-03'), 'shows the day it was actually paid');
+  // And the plain path voids without an idempotency key (a cached 400 would block retries for 24 hours).
+  const w2 = await twoPaid('nokey-bb@example.com');
+  const o2 = w2.fake.failInvoice(w2.sid); w2.fake.db.invoices[o2.id].status = 'open';
+  w2.fake.refund(w2.ch1);
+  await ttc.onChargeRefunded(w2.stripe, { id: w2.ch1 }, w2.c, null, { notifier: w2.notifier });
+  const voidCall = w2.fake.calls.find((x) => x.path === `/invoices/${o2.id}/void`);
+  assert.ok(voidCall && !voidCall.idempotencyKey);
+  assert.equal(w2.fake.db.invoices[o2.id].status, 'void');
+});
+
+test('BUYBACK-R2 concurrent refunds of payments 1 and 2: one alert each, both stamped, and redeliveries send nothing', async () => {
+  const { fake, stripe, c, sent, notifier, sid, ch1, ch2 } = await twoPaid('concurrent-bb@example.com');
+  fake.refund(ch1); fake.refund(ch2);
+  sent.length = 0;
+  const outcomes = await Promise.all([ttc.onChargeRefunded(stripe, { id: ch1 }, c, null, { notifier }), ttc.onChargeRefunded(stripe, { id: ch2 }, c, null, { notifier })]);
+  assert.ok(outcomes.includes('instalments_stopped'));
+  const meta = fake.db.subscriptions[sid].metadata;
+  const keys = Object.keys(meta).filter((k) => k.startsWith('ttc_bb_'));
+  assert.equal(keys.length, 2, 'two independent stamps, none overwritten');
+  assert.ok(keys.every((k) => k.length <= 40));
+  await Promise.all([ttc.onChargeRefunded(stripe, { id: ch1 }, c, null, { notifier }), ttc.onChargeRefunded(stripe, { id: ch2 }, c, null, { notifier }), ttc.onChargeRefunded(stripe, { id: ch1 }, c, null, { notifier })]);
+  assert.equal(sent.filter((n) => n.reason === 'buyback_refund').length, 2, 'exactly one alert per refunded payment');
+});
+
+test('BUYBACK-R2 drafts in the finalisation hour: auto-charge switched off and reported', async () => {
+  const { fake, stripe, c, sent, notifier, sid, ch1 } = await twoPaid('draft-bb@example.com');
+  const d = fake.failInvoice(sid); Object.assign(fake.db.invoices[d.id], { status: 'draft', auto_advance: true, next_payment_attempt: null });
+  fake.refund(ch1);
+  sent.length = 0;
+  await ttc.onChargeRefunded(stripe, { id: ch1 }, c, null, { notifier });
+  assert.equal(fake.db.invoices[d.id].auto_advance, false);
+  assert.match(sent.find((n) => n.reason === 'buyback_refund').details, new RegExp(`INVOICE STILL OPEN OR DRAFT: £900 \\(${d.id}, draft\\)`));
+});
+
+test('BUYBACK-R2 a plan cancelled by hand before the refund still gets its open invoice voided and the tally; a completed plan with nothing open stays quiet', async () => {
+  const { fake, stripe, c, sent, notifier, sid, ch1, ch2 } = await twoPaid('manual-bb@example.com');
+  const open = fake.failInvoice(sid); fake.db.invoices[open.id].status = 'open';
+  fake.endSubscription(sid); // ops cancelled in the Dashboard first (or during webhook downtime)
+  fake.refund(ch1);
+  sent.length = 0;
+  assert.equal(await ttc.onChargeRefunded(stripe, { id: ch1 }, c, null, { notifier }), 'already_stopped');
+  assert.equal(fake.db.invoices[open.id].status, 'void');
+  assert.match(sent.find((n) => n.reason === 'buyback_refund').details, /^paid 2, refunded 1, voided 1\. STILL NOT REFUNDED: /);
+  // A completed 3-payment plan, later given a goodwill refund: quiet.
+  const w = await twoPaid('done-bb@example.com');
+  const inv3 = w.fake.payInvoice(w.sid, 90000);
+  w.fake.endSubscription(w.sid);
+  w.fake.refund(inv3.charge);
+  w.sent.length = 0;
+  assert.equal(await ttc.onChargeRefunded(w.stripe, { id: inv3.charge }, w.c, null, { notifier: w.notifier }), 'already_stopped');
+  assert.deepEqual(w.sent, []);
+});
+
+test('BUYBACK-R2 terms version has an upper bound (a typo like 2076 is ignored)', () => {
+  assert.equal(ttc.config({ TTC_TERMS_VERSION: '2027-12-31' }).termsVersion, '2027-12-31');
+  for (const bad of ['2028-01-01', '2076-12-19']) assert.equal(ttc.config({ TTC_TERMS_VERSION: bad }).termsVersion, '2026-12-17', bad);
+});
+
+// ---------- BUYBACK-R3: draft race, manual-cancel race, stop fallback ----------
+
+test('BUYBACK-R3 a draft that finalises to open during the draft pass is voided in the same call; a 400 on a still-draft invoice fails for a retry', async () => {
+  const { fake, stripe, sid } = await twoPaid('draftflip-bb@example.com');
+  const d = fake.failInvoice(sid);
+  Object.assign(fake.db.invoices[d.id], { status: 'draft', auto_advance: true, next_payment_attempt: null });
+  // Stripe finalises it just as we switch automatic charging off (the update still succeeds on an open invoice).
+  const flipping = { ...stripe, post: async (p, b, k) => { if (p === `/invoices/${d.id}` && b.auto_advance === false) fake.db.invoices[d.id].status = 'open'; return stripe.post(p, b, k); } };
+  const r = await ttc.voidOpenInvoices(flipping, sid);
+  assert.equal(fake.db.invoices[d.id].status, 'void', 'voided in the same call');
+  assert.equal(r.voided, 1);
+  // A 400 because it finalised first: re-read, carry on, and void it.
+  const d2 = fake.failInvoice(sid);
+  Object.assign(fake.db.invoices[d2.id], { status: 'draft', auto_advance: true, next_payment_attempt: null });
+  const raced = { ...stripe, post: async (p, b, k) => { if (p === `/invoices/${d2.id}` && b.auto_advance === false) { fake.db.invoices[d2.id].status = 'open'; throw new ttc.StripeError(400, { error: { message: 'invoice is no longer a draft' } }); } return stripe.post(p, b, k); } };
+  await ttc.voidOpenInvoices(raced, sid);
+  assert.equal(fake.db.invoices[d2.id].status, 'void');
+  // A 400 while it is still a draft: fail so the webhook is retried.
+  const d3 = fake.failInvoice(sid);
+  Object.assign(fake.db.invoices[d3.id], { status: 'draft', auto_advance: true, next_payment_attempt: null });
+  const stuck = { ...stripe, post: async (p, b, k) => (p === `/invoices/${d3.id}` ? Promise.reject(new ttc.StripeError(400, { error: { message: 'try later' } })) : stripe.post(p, b, k)) };
+  await assert.rejects(ttc.voidOpenInvoices(stuck, sid), /try later/);
+});
+
+test('BUYBACK-R3 manual cancel, 2 paid, 1 open, the payment wins the race before the retry: the retry still alerts and flags the new payment', async () => {
+  const { fake, stripe, c, sent, notifier, sid, ch1 } = await twoPaid('manualrace-bb@example.com');
+  const open = fake.failInvoice(sid); fake.db.invoices[open.id].status = 'open';
+  fake.endSubscription(sid); // cancelled in the Dashboard first
+  fake.refund(ch1);
+  const busy = { ...stripe, post: async (p, b, k) => (p === `/invoices/${open.id}/void` ? Promise.reject(new ttc.StripeError(400, { error: { message: 'payment in progress' } })) : stripe.post(p, b, k)) };
+  await assert.rejects(ttc.onChargeRefunded(busy, { id: ch1 }, c, null, { notifier }), /payment in progress/);
+  assert.equal(fake.db.subscriptions[sid].metadata.ttc_stopped, 'refund', 'recorded as a buy-back before voiding');
+  // The buyer's payment goes through before Stripe retries the webhook: 3 paid, nothing open.
+  const ch3 = { id: 'ch_late_payment3', object: 'charge', amount: 90000, payment_intent: null, invoice: open.id, refunded: false, amount_refunded: 0, customer: fake.db.invoices[open.id].customer };
+  fake.db.charges[ch3.id] = ch3;
+  Object.assign(fake.db.invoices[open.id], { status: 'paid', amount_paid: 90000, charge: ch3.id, next_payment_attempt: null });
+  sent.length = 0;
+  assert.equal(await ttc.onChargeRefunded(stripe, { id: ch1 }, c, null, { notifier }), 'already_stopped');
+  const a = sent.find((n) => n.reason === 'buyback_refund');
+  assert.ok(a, 'the alert still fires');
+  assert.match(a.details, /^paid 3, refunded 1, voided 0\. STILL NOT REFUNDED: /);
+  assert.ok(a.details.includes(open.id), 'names the payment that won the race');
+  // A dry run on a manually cancelled plan records nothing.
+  const w = await twoPaid('manualdry-bb@example.com');
+  w.fake.endSubscription(w.sid);
+  w.fake.refund(w.ch1);
+  const n = w.fake.calls.length;
+  await ttc.onChargeRefunded(w.stripe, { id: w.ch1 }, w.c, null, { notifier: () => true, dryRun: true, log: () => {} });
+  assert.deepEqual(w.fake.calls.slice(n).filter((x) => x.method !== 'GET'), []);
+});
+
+test('BUYBACK-R3 stopInstalments: if the schedule cancel is refused (released meanwhile) the subscription is deleted; still active afterwards fails', async () => {
+  const { fake, stripe, sid } = await twoPaid('stopfallback-bb@example.com');
+  const schedId = fake.db.subscriptions[sid].schedule;
+  const refused = { ...stripe, post: async (p, b, k) => (p === `/subscription_schedules/${schedId}/cancel` ? Promise.reject(new ttc.StripeError(400, { error: { message: 'schedule released' } })) : stripe.post(p, b, k)) };
+  assert.equal(await ttc.stopInstalments(refused, sid, schedId, 'refund'), 'stopped');
+  assert.equal(fake.db.subscriptions[sid].status, 'canceled', 'deleted directly instead');
+  const w = await twoPaid('stopfail-bb@example.com');
+  const sched2 = w.fake.db.subscriptions[w.sid].schedule;
+  const both = { ...w.stripe, post: async (p, b, k) => (p === `/subscription_schedules/${sched2}/cancel` ? Promise.reject(new ttc.StripeError(400, { error: { message: 'schedule released' } })) : w.stripe.post(p, b, k)), del: async () => { throw new ttc.StripeError(400, { error: { message: 'cannot delete' } }); } };
+  await assert.rejects(ttc.stopInstalments(both, w.sid, sched2, 'refund'), /schedule released/, 'still active: the webhook fails so Stripe retries');
+  assert.notEqual(w.fake.db.subscriptions[w.sid].status, 'canceled');
+});
+
+// ---------- BUYBACK-R4: stopInstalments fails closed ----------
+
+test('BUYBACK-R4 stopInstalments: if the stop reason cannot be recorded (400) it fails before cancelling, so the webhook retries', async () => {
+  const { fake, stripe, sid } = await twoPaid('stopmeta-bb@example.com');
+  const schedId = fake.db.subscriptions[sid].schedule;
+  const calls = [];
+  const blocked = { ...stripe, post: async (p, b, k) => { calls.push(p); if (p === `/subscriptions/${sid}` && b.metadata && b.metadata.ttc_stopped) throw new ttc.StripeError(400, { error: { message: 'metadata refused' } }); return stripe.post(p, b, k); } };
+  await assert.rejects(ttc.stopInstalments(blocked, sid, schedId, 'refund'), /metadata refused/);
+  assert.ok(!calls.some((p) => p.includes('/cancel')), 'nothing cancelled without the reason recorded');
+  assert.notEqual(fake.db.subscriptions[sid].status, 'canceled');
+  const gone = { ...stripe, post: async (p, b, k) => { if (p === '/subscriptions/sub_missing') throw new ttc.StripeError(404, { error: { message: 'No such subscription' } }); return stripe.post(p, b, k); }, del: async () => { throw new ttc.StripeError(404, { error: { message: 'No such subscription' } }); } };
+  assert.equal(await ttc.stopInstalments(gone, 'sub_missing', null, 'refund'), 'stopped', 'a subscription that no longer exists has nothing left to charge');
+});
+
+test('BUYBACK-R4 stopInstalments: a 404 on the schedule cancel re-reads the subscription; still active is deleted; still active after that fails', async () => {
+  const notFound = () => Promise.reject(new ttc.StripeError(404, { error: { message: 'No such subscription_schedule' } }));
+  const w = await twoPaid('sched404-bb@example.com');
+  const s1 = w.fake.db.subscriptions[w.sid].schedule;
+  const c1 = { ...w.stripe, post: async (p, b, k) => (p === `/subscription_schedules/${s1}/cancel` ? notFound() : w.stripe.post(p, b, k)) };
+  assert.equal(await ttc.stopInstalments(c1, w.sid, s1, 'refund'), 'stopped');
+  assert.equal(w.fake.db.subscriptions[w.sid].status, 'canceled', 'cancelled directly');
+  const w2 = await twoPaid('sched404done-bb@example.com');
+  const s2 = w2.fake.db.subscriptions[w2.sid].schedule;
+  w2.fake.endSubscription(w2.sid);
+  let deleted = false;
+  const c2 = { ...w2.stripe, post: async (p, b, k) => (p === `/subscription_schedules/${s2}/cancel` ? notFound() : w2.stripe.post(p, b, k)), del: async (p) => { deleted = true; return w2.stripe.del(p); } };
+  assert.equal(await ttc.stopInstalments(c2, w2.sid, s2, 'refund'), 'stopped');
+  assert.equal(deleted, false, 'already cancelled: nothing more to do');
+  const w3 = await twoPaid('sched404fail-bb@example.com');
+  const s3 = w3.fake.db.subscriptions[w3.sid].schedule;
+  const c3 = { ...w3.stripe, post: async (p, b, k) => (p === `/subscription_schedules/${s3}/cancel` ? notFound() : w3.stripe.post(p, b, k)), del: async () => { throw new ttc.StripeError(400, { error: { message: 'cannot delete' } }); } };
+  await assert.rejects(ttc.stopInstalments(c3, w3.sid, s3, 'refund'), /No such subscription_schedule/, 'never "stopped" while it can still charge');
+});
