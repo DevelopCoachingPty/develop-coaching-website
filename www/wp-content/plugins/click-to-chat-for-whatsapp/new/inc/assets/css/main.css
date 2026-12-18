@@ -20,6 +20,10 @@
     pointer-events: auto;
     transition: opacity 180ms ease-out;
   }
+  #ht-ctc-chat:focus-visible {
+    outline: 3px solid #fdce36;
+    outline-offset: 3px;
+  }
   #ht-ctc-chat .ht-ctc-cta {
     display: none !important;
   }
