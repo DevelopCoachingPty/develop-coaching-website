@@ -3530,7 +3530,7 @@
       window.addEventListener('pageshow', function(e) {
         if (!e.persisted) return;
         busy(false); say(''); resetCheck();
-        if (clockKnown || bonusFromConfig) applyBonus(bonusCfg); // the deadline may have passed while away (e.g. at Stripe)
+        if (bonusApplied || clockKnown || bonusFromConfig) applyBonus(bonusCfg); // the deadline may have passed while away (e.g. at Stripe)
       });
     })();
 

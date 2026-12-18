@@ -618,6 +618,7 @@ fbq('track', 'PageView');
       clearTimeout(timer); // a page left open across the deadline switches by itself
       if (left > 0 && left < 2147483647) timer = setTimeout(apply, left);
     }
+    window.addEventListener('pageshow', function (e) { if (e.persisted && skew !== null) apply(); }); // back from another page
     var slow = setTimeout(function () { if (skew === null) { skew = 0; apply(); } }, 3000);
     fetch('/api/ttc-checkout/', { headers: { 'Accept': 'application/json' } }).then(function (r) {
       var t = Date.parse(r.headers.get('Date') || '');
