@@ -2,29 +2,29 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const target = require('../scripts/set_help_menu.cjs');
 
 const site = path.join(__dirname, '..', 'www');
 const read = file => fs.readFileSync(path.join(site, file), 'utf8');
 
-test('only the Trade to Company course is discoverable among its related pages', () => {
+test('the course and related pages stay out of search after enrolment closes', () => {
   const maps = fs.readdirSync(site).filter(file => file.endsWith('sitemap.xml')).map(read).join('\n');
+  const search = JSON.parse(read('search-index.json')).map(row => row.u);
   const course = read('trade-to-company/index.html');
   const url = 'https://develop-coaching.com/trade-to-company/';
-  const robots = course.match(/<meta\b[^>]*name=["']robots["'][^>]*>/gi) || [];
-  for (const tag of robots) assert.doesNotMatch(tag, /noindex|nofollow/i);
+  const robots = course.split('</head>')[0].match(/<meta\b[^>]*name=["']robots["'][^>]*>/gi);
+  assert.deepEqual(robots, ['<meta name="robots" content="noindex,nofollow">']);
   assert.ok(course.includes(`<link rel="canonical" href="${url}">`));
-  const entry = `<loc>${url}</loc>`;
-  assert.ok(read('page-sitemap.xml').includes(entry));
-  assert.equal(maps.indexOf(entry), maps.lastIndexOf(entry));
 
-  for (const slug of ['trade-to-company-terms', 'trade-to-company-welcome',
+  for (const slug of ['trade-to-company', 'trade-to-company-terms', 'trade-to-company-welcome',
     'trade-to-company-call-booked', 'live-workshop-jan-replay']) {
     assert.match(read(`${slug}/index.html`), /<meta name="robots" content="noindex,nofollow"/i, slug);
     assert.ok(!maps.includes(`/${slug}/`), slug);
+    assert.ok(!search.includes(`/${slug}/`), slug);
   }
 });
 
-test('every How We Help menu points to Trade to Company', () => {
+test('every How We Help menu has the configured link and correct active state', () => {
   const expectedCounts = new Map([
     ['index.html', 3],
     ['about-greg-wilkes/index.html', 3],
@@ -43,17 +43,36 @@ test('every How We Help menu points to Trade to Company', () => {
       expectedCounts.delete(file);
     }
     for (const menu of menus) {
-      assert.match(menu, /<a\b[^>]*\shref=["']\/trade-to-company\/["'][^>]*>\s*Trade to Company\s*<\/a>/, file);
-      assert.doesNotMatch(menu, /win-big-clients|Win\s+Big\s+Clients/i, file);
-      if (file === 'win-big-clients/index.html' || file === 'courses/win-big-clients/index.html') {
-        assert.doesNotMatch(menu, /current-menu-(?:ancestor|parent|item)|elementor-item-active|aria-current=["']page["']/i, file);
+      assert.doesNotMatch(menu, /trade-to-company|Trade\s+to\s+Company/i, file);
+      const items = menu.match(/<li\b[^>]*\bmenu-item-5612\b[^>]*>.*?<\/li>/g) || [];
+      assert.equal(items.length, 1, file);
+      const item = items[0];
+      assert.equal(item.match(/href="([^"]+)"/)?.[1], target.url, file);
+      const label = item.match(/>([^<>]+)<\/a>/)?.[1];
+      assert.equal(label?.replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&'), target.label, file);
+      const active = file === target.url.slice(1) + 'index.html';
+      for (const marker of ['current-menu-item', 'elementor-item-active', 'aria-current="page"']) {
+        assert.equal(item.includes(marker), active, file);
+      }
+      for (const marker of ['current-menu-ancestor', 'current-menu-parent']) {
+        assert.equal(menu.split('>')[0].includes(marker), active, file);
       }
     }
   }
   assert.deepEqual([...expectedCounts.keys()], [], 'Missing menu pages');
 });
 
-test('course previews and site search use the page title and description', () => {
+test('changing the menu target moves active styling and preserves other links', () => {
+  const html = read('courses/win-big-clients/index.html');
+  const page = '/courses/win-big-clients/';
+  const away = target.update(html, page, 'Tips & Tools', '/tips/');
+  assert.equal(away.match(/>Tips &amp; Tools<\/a>/g)?.length, 3);
+  assert.doesNotMatch(away, /current-menu-item menu-item-5612|current-menu-ancestor current-menu-parent/);
+  assert.equal(target.update(away, page, 'Tips & Tools', '/tips/'), away);
+  assert.equal(target.update(away, page, target.label, target.url), html);
+});
+
+test('course previews still use the page title and description', () => {
   const head = read('trade-to-company/index.html').split('</head>')[0];
   const metaTags = head.match(/<meta\b[^>]*>/gi) || [];
   const meta = key => {
@@ -79,6 +98,4 @@ test('course previews and site search use the page title and description', () =>
   assert.equal(meta('og:image:height'), '630');
   const photo = fs.statSync(path.join(site, image));
   assert.ok(photo.isFile() && photo.size > 0 && photo.size < 200000);
-  const entries = JSON.parse(read('search-index.json')).filter(row => row.u === '/trade-to-company/');
-  assert.deepEqual(entries, [{ t: title, u: '/trade-to-company/', s: description, k: 'pages' }]);
 });
