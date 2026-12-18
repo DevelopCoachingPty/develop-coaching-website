@@ -25,6 +25,8 @@ const DEFAULTS = {
   // Public checkout closes at 00:00 UK on Wed 13 Jan 2027 (the end of Tue 12 Jan; UK is on GMT then).
   // TTC_CLOSE_AT (Unix seconds) can move it, but never past the internal cut-off (end of Tue 19 Jan).
   closeAt: 1799798400,
+  // Fast-action bonus pack: joins until 23:59:59 UK on Fri 8 Jan 2027 (GMT, so UTC) get 3 bonuses.
+  bonusUntil: 1799452799,
   latestCloseAt: 1800403200,
   holdMinutes: 31, // checkout link lifetime; Stripe's minimum is 30 and expires_at is stamped just before the create call
   reuseHoldSeconds: 15 * 60, // a retry from the same browser (hold token) reuses its checkout if 15+ minutes are left
@@ -69,6 +71,11 @@ function config(env = process.env) {
     soldOut: env.TTC_SOLD_OUT === 'on',
     // A value past the internal cut-off (e.g. milliseconds typed by mistake) is ignored, not capped.
     closeAt: num(env.TTC_CLOSE_AT, DEFAULTS.closeAt) <= DEFAULTS.latestCloseAt ? num(env.TTC_CLOSE_AT, DEFAULTS.closeAt) : DEFAULTS.closeAt,
+    // The bonus deadline can only move EARLIER (never a better deal later); anything else is ignored.
+    bonusUntil: bonusUntilFrom(env.TTC_BONUS_UNTIL),
+    // The terms page's publish date (YYYY-MM-DD), recorded on every checkout. Set at sync when new
+    // terms go live (e.g. the buy-back until 27 Jan 2027); anything invalid or older keeps the default.
+    termsVersion: termsVersionFrom(env.TTC_TERMS_VERSION),
     openAt: num(env.TTC_OPEN_AT, DEFAULTS.openAt),
     workshopPriceId: env.TTC_WORKSHOP_PRICE_ID || null,
     termsUrl: env.TTC_TERMS_URL || DEFAULTS.termsUrl,
@@ -358,6 +365,24 @@ async function resolvePrices(stripe, c, { instalmentAmounts = null } = {}) {
     out.instalments = { amounts, byAmount };
   }
   return out;
+}
+
+/** TTC_TERMS_VERSION: a real calendar date YYYY-MM-DD, from the default to 2027-12-31; otherwise the default. */
+function termsVersionFrom(value) {
+  const v = String(value || '').trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return DEFAULTS.termsVersion;
+  const d = new Date(`${v}T00:00:00Z`);
+  if (Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== v) return DEFAULTS.termsVersion; // e.g. 2027-02-30
+  return v >= DEFAULTS.termsVersion && v <= '2027-12-31' ? v : DEFAULTS.termsVersion; // typo guard: no year 2076
+}
+
+/**
+ * TTC_BONUS_UNTIL: exactly 10 digits of Unix seconds, no later than the default; otherwise the default.
+ * A date typo like 20270108 is ignored (not read as 1970); a valid past time ends the bonus at once.
+ */
+function bonusUntilFrom(value) {
+  const t = /^[1-9]\d{9}$/.test(String(value || '').trim()) ? Number(String(value).trim()) : NaN; // 10 digits, no leading 0
+  return Number.isInteger(t) && t > 0 && t <= DEFAULTS.bonusUntil ? t : DEFAULTS.bonusUntil;
 }
 
 // ---------- places ----------
@@ -787,6 +812,8 @@ async function fulfil(stripe, sessionId, c = config(), opts = {}) {
     const pm = pmId ? await stripe.getOrNull(`/payment_methods/${pmId}`) : null;
     await notify(notificationPayload('purchase_confirmed', c, {
       email, businessName, firstName: firstName || firstNameFrom(m.ttc_first_name), sessionId: s.id, plan: s.metadata.ttc_plan, amountPaidPence: s.amount_total,
+      // Stripe's own creation time of the checkout, never the webhook's arrival, so a late retry keeps the bonus.
+      bonusEligible: Number.isInteger(s.created) && s.created > 0 && s.created <= c.bonusUntil, // malformed: no
       cardLast4: (pm && pm.card && pm.card.last4) || '', instalments: amounts,
     }), c, opts);
     if (!opts.dryRun) await stripe.post(`/customers/${customerId}`, { metadata: { ttc_confirmation_sent: s.id } });
@@ -807,6 +834,8 @@ function notificationPayload(event, c, x) {
     event,
     idempotency_key: `${event}:${x.keyId || x.sessionId}${x.reason ? `:${x.reason}` : ''}`,
     cohort: c.cohort, email: x.email || '', first_name: x.firstName || '', business_name: x.businessName || '',
+    // Welcome email only: "yes" when Stripe created the checkout at or before the bonus deadline.
+    ...(event === 'purchase_confirmed' ? { bonus_eligible: x.bonusEligible === true ? 'yes' : 'no' } : {}),
     seller: c.sellerName, terms_url: c.termsUrl, terms_version: c.termsVersion,
     plan: x.plan || '', reason: x.reason || '',
     amount_paid_gbp: x.amountPaidPence != null ? (x.amountPaidPence / 100).toFixed(2) : '',
@@ -856,29 +885,125 @@ async function buyerOf(stripe, sub) {
 async function stopInstalments(stripe, id, scheduleId, reason, opts = {}) {
   if (opts.dryRun) { (opts.log || console.log)(`WOULD STOP instalments ${id} (${reason})`); return 'dry_run'; }
   const quiet = (e) => { if (e.status !== 400 && e.status !== 404) throw e; };
-  await stripe.post(`/subscriptions/${id}`, { metadata: { ttc_stopped: reason } }).catch(quiet);
+  // Fail closed: if the reason cannot be recorded, stop here so the webhook retries (only a missing
+  // subscription is fine: there is nothing left to charge).
+  await stripe.post(`/subscriptions/${id}`, { metadata: { ttc_stopped: reason } }).catch((e) => { if (e.status !== 404) throw e; });
   try {
     if (scheduleId) await stripe.post(`/subscription_schedules/${scheduleId}/cancel`, { invoice_now: false, prorate: false });
     else await stripe.del(`/subscriptions/${id}`);
-  } catch (e) { quiet(e); }
+  } catch (e) {
+    if (e.status !== 400 && e.status !== 404) throw e;
+    if (e.status === 404 && !scheduleId) return 'stopped'; // the subscription itself is gone
+    // The schedule was refused or not found (released or ended meanwhile): check the subscription itself.
+    const now = await stripe.getOrNull(`/subscriptions/${id}`);
+    if (now && now.status !== 'canceled') {
+      await stripe.del(`/subscriptions/${id}`).catch(quiet);
+      const after = await stripe.getOrNull(`/subscriptions/${id}`);
+      if (after && after.status !== 'canceled') throw e;
+    }
+  }
   return 'stopped';
 }
 
+const SUB_ID = /^sub_[A-Za-z0-9]+$/;
+/** A buy-back only ever touches one named subscription: never an account-wide list (CostTracker shares it). */
+function requireSubId(id) {
+  if (typeof id !== 'string' || !SUB_ID.test(id)) throw new Error('buy-back: refused, not a subscription id');
+  return id;
+}
+const ownInvoice = (inv, subscriptionId) => Boolean(inv && subId(inv.subscription) === subscriptionId);
+/** Short per-item metadata key (max 40 chars), so concurrent webhooks never overwrite each other. */
+const stampKey = (prefix, value) => `${prefix}_${crypto.createHash('sha256').update(String(value)).digest('hex').slice(0, 16)}`;
+
 /**
- * Webhook charge.refunded (fully refunded only). A TTC instalment charge (14-day buy-back): the
- * remaining instalments are stopped and ops told. A workshop ticket: its unused £45 code is revoked.
- * The charge is re-read at our pinned API version (event payloads follow the endpoint's version).
+ * Buy-back: void this plan's open or uncollectible invoices (an old pay link can then never take money)
+ * and switch off automatic charging on its draft invoices (a subscription's draft cannot be deleted).
+ * No idempotency key on /void: Stripe would replay a 400 for 24 hours. A 400 is re-checked: void or
+ * paid since (a payment won the race) is fine and not counted; still open means retry (webhook 500).
+ */
+async function voidOpenInvoices(stripe, subscriptionId, opts = {}) {
+  requireSubId(subscriptionId);
+  const log = opts.log || console.log;
+  let voided = 0;
+  let paused = 0;
+  // Drafts FIRST: one that finalises (draft to open) during this pass is then voided by the open pass below.
+  for (const inv of await stripe.listAll('/invoices', { subscription: subscriptionId, status: 'draft' }, { maxPages: 2 })) {
+    if (!ownInvoice(inv, subscriptionId) || inv.status !== 'draft' || inv.auto_advance === false) continue;
+    if (opts.dryRun) { log(`WOULD POST /v1/invoices/${inv.id} auto_advance=false`); paused += 1; continue; }
+    try {
+      await stripe.post(`/invoices/${inv.id}`, { auto_advance: false });
+      paused += 1;
+    } catch (e) {
+      if (e.status !== 400) throw e;
+      const now = await stripe.get(`/invoices/${inv.id}`);
+      if (now.status === 'draft') throw e; // still a draft that could charge: fail so Stripe retries
+    }
+  }
+  for (const status of ['open', 'uncollectible']) {
+    for (const inv of await stripe.listAll('/invoices', { subscription: subscriptionId, status }, { maxPages: 2 })) {
+      if (!ownInvoice(inv, subscriptionId) || !['open', 'uncollectible'].includes(inv.status)) continue;
+      if (opts.dryRun) { log(`WOULD POST /v1/invoices/${inv.id}/void`); voided += 1; continue; }
+      try {
+        await stripe.post(`/invoices/${inv.id}/void`, {});
+        voided += 1;
+      } catch (e) {
+        if (e.status !== 400) throw e;
+        const now = await stripe.get(`/invoices/${inv.id}`);
+        if (!['void', 'paid'].includes(now.status)) throw e; // still payable: fail so Stripe retries the webhook
+      }
+    }
+  }
+  return { voided, paused };
+}
+
+/**
+ * For ops: "paid N, refunded M, voided K" for one plan, plus every paid instalment still NOT refunded
+ * and every invoice still open, uncollectible or draft.
+ */
+async function buybackTally(stripe, subscriptionId) {
+  requireSubId(subscriptionId);
+  const invoices = (await stripe.listAll('/invoices', { subscription: subscriptionId }, { maxPages: 2 })).filter((i) => ownInvoice(i, subscriptionId));
+  const paid = invoices.filter((i) => i.status === 'paid' && i.amount_paid > 0);
+  const notRefunded = [];
+  for (const inv of paid) {
+    const ch = inv.charge ? await stripe.getOrNull(`/charges/${subId(inv.charge)}`) : null;
+    if (!(ch && (ch.refunded === true || ch.amount_refunded >= ch.amount))) notRefunded.push(inv);
+  }
+  const voided = invoices.filter((i) => i.status === 'void').length;
+  const left = invoices.filter((i) => ['open', 'uncollectible', 'draft'].includes(i.status));
+  const day = (t) => new Date(t * 1000).toISOString().slice(0, 10);
+  const paidOn = (i) => (i.status_transitions && i.status_transitions.paid_at) || i.created;
+  let text = `paid ${paid.length}, refunded ${paid.length - notRefunded.length}, voided ${voided}.`;
+  text += notRefunded.length
+    ? ` STILL NOT REFUNDED: ${notRefunded.map((i) => `${pounds(i.amount_paid)} paid ${day(paidOn(i))} (${i.id})`).join('; ')}. Refund ${notRefunded.length > 1 ? 'these' : 'it'} in full too.`
+    : ' Every paid instalment is refunded.';
+  if (left.length) text += ` INVOICE STILL OPEN OR DRAFT: ${left.map((i) => `${pounds(i.amount_due)} (${i.id}, ${i.status})`).join('; ')}. Check it in the Dashboard: it must not be paid; void it if it is open.`;
+  return { paid: paid.length, refunded: paid.length - notRefunded.length, voided, notRefunded: notRefunded.length, left: left.length, text };
+}
+
+/**
+ * Webhook charge.refunded. A TTC instalment charge refunded IN FULL is a buy-back (until the end of
+ * Wed 27 Jan 2027): the first one stops the remaining payments; every pass voids open invoices and
+ * pauses drafts; each full refund then tells ops once ("paid N, refunded M, voided K", anything still
+ * not refunded or still open). A plan cancelled by hand first is handled the same way. Only a held
+ * duplicate (stopped for another reason) and a completed plan with nothing open stay quiet.
+ * A partial refund changes nothing but says so plainly, once. A workshop ticket: its unused £45 code
+ * is revoked. The charge is re-read at our pinned API version (event payloads follow the endpoint's).
  */
 async function onChargeRefunded(stripe, chargeSnap, c, workshopPriceId, opts = {}) {
   if (!chargeSnap || !chargeSnap.id) return 'ignored';
   const charge = await stripe.get(`/charges/${chargeSnap.id}`);
   if (!charge.refunded) {
-    // A partial refund never stops a plan; on a TTC instalment, ops is told so nobody assumes it did.
+    // A partial refund never stops a plan; on a live TTC plan, ops is told once so nobody assumes it did.
     if (charge.amount_refunded > 0 && charge.invoice) {
       const pinv = await stripe.get(`/invoices/${subId(charge.invoice)}`);
       const psub = pinv.subscription ? await stripe.getOrNull(`/subscriptions/${subId(pinv.subscription)}`) : null;
       if (isTtcInstalments(psub, c)) {
-        await notify(notificationPayload('needs_attention', c, { ...(await buyerOf(stripe, psub)), keyId: `${charge.id}-${charge.amount_refunded}`, reason: 'partial_refund_no_change', amountPaidPence: charge.amount_refunded, plan: 'monthly' }), c, opts);
+        if (psub.status === 'canceled') return 'partial_refund_ended_plan'; // nothing left to run: no warning
+        const k = stampKey('ttc_pr', `${charge.id}:${charge.amount_refunded}`);
+        if (psub.metadata[k]) return 'partial_refund_alerted';
+        await notify(notificationPayload('needs_attention', c, { ...(await buyerOf(stripe, psub)), keyId: `${charge.id}-${charge.amount_refunded}`, reason: 'partial_refund_no_change', amountPaidPence: charge.amount_refunded, plan: 'monthly', details: 'partial refund: plan NOT stopped, remaining payments may still run. For a buy-back, refund every paid payment in full.' }), c, opts);
+        if (!opts.dryRun) await stripe.post(`/subscriptions/${psub.id}`, { metadata: { [k]: String(Math.floor(Date.now() / 1000)) } });
         return 'partial_refund_alerted';
       }
     }
@@ -888,10 +1013,29 @@ async function onChargeRefunded(stripe, chargeSnap, c, workshopPriceId, opts = {
     const inv = await stripe.get(`/invoices/${subId(charge.invoice)}`);
     const sub = inv.subscription ? await stripe.getOrNull(`/subscriptions/${subId(inv.subscription)}`) : null;
     if (isTtcInstalments(sub, c)) {
-      if (sub.status === 'canceled') return 'already_stopped';
-      await stopInstalments(stripe, sub.id, subId(sub.schedule), 'refund', opts);
-      await notify(notificationPayload('needs_attention', c, { ...(await buyerOf(stripe, sub)), keyId: charge.id, reason: 'buyback_refund', amountPaidPence: charge.amount, plan: 'monthly' }), c, opts);
-      return 'instalments_stopped';
+      requireSubId(sub.id);
+      // A held duplicate (stopped for another reason) is refunded by design: nothing to tell.
+      if (sub.metadata.ttc_stopped && sub.metadata.ttc_stopped !== 'refund') return 'already_stopped';
+      const firstStop = sub.status !== 'canceled';
+      if (!firstStop && !sub.metadata.ttc_stopped) {
+        // Cancelled another way: a completed plan with nothing open stays quiet (a goodwill refund later).
+        const expected = String(sub.metadata.ttc_instalments || '').split(',').filter(Boolean).length || c.instalmentCount;
+        const all = (await stripe.listAll('/invoices', { subscription: sub.id }, { maxPages: 2 })).filter((i) => ownInvoice(i, sub.id));
+        const paidCount = all.filter((i) => i.status === 'paid' && i.amount_paid > 0).length;
+        if (paidCount >= expected && !all.some((i) => ['open', 'uncollectible', 'draft'].includes(i.status))) return 'already_stopped';
+        // From here it is a buy-back: record that first, so a retry after a racing payment still alerts ops.
+        if (!opts.dryRun) await stripe.post(`/subscriptions/${sub.id}`, { metadata: { ttc_stopped: 'refund' } });
+      }
+      if (firstStop) await stopInstalments(stripe, sub.id, subId(sub.schedule), 'refund', opts);
+      await voidOpenInvoices(stripe, sub.id, opts); // every pass, so a failed or racing earlier pass is finished
+      const k = stampKey('ttc_bb', charge.id); // one key per refunded charge: no lost update between webhooks
+      if (!sub.metadata[k]) {
+        const tally = await buybackTally(stripe, sub.id);
+        await notify(notificationPayload('needs_attention', c, { ...(await buyerOf(stripe, sub)), keyId: charge.id, reason: 'buyback_refund', amountPaidPence: charge.amount, plan: 'monthly', paidCount: tally.paid, details: tally.text }), c, opts);
+        // Stamped after the alert (a failed send is retried); a cancelled subscription still takes metadata.
+        if (!opts.dryRun) await stripe.post(`/subscriptions/${sub.id}`, { metadata: { [k]: String(Math.floor(Date.now() / 1000)) } });
+      }
+      return firstStop ? 'instalments_stopped' : 'already_stopped';
     }
   }
   const pi = subId(charge.payment_intent);
@@ -1023,5 +1167,5 @@ module.exports = {
   ensureCustomer, findTtcCustomers, creditCode, workshopCredit, grantWorkshopCredit, revokeWorkshopCredit, grantCreditsFromWorkshopSales, workshopBuyers, redactSecrets,
   verifyTurnstile, TURNSTILE_TEST_PASS, TURNSTILE_TEST_FAIL, holdToken, checkHoldToken, startCheckout,
   fulfil, verifySignature, normEmail, validEmail, cleanBusinessName,
-  salesClosed, hostKeyProblem, stopInstalments, onInvoicePaymentFailed, onInstalmentsEnded, dailyCheck, notificationPayload, notify, onChargeRefunded,
+  salesClosed, hostKeyProblem, stopInstalments, voidOpenInvoices, buybackTally, onInvoicePaymentFailed, onInstalmentsEnded, dailyCheck, notificationPayload, notify, onChargeRefunded,
 };

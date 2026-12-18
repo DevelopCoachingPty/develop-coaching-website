@@ -6,8 +6,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- TRADE TO COMPANY WELCOME (THANK-YOU) PAGE. noindex,nofollow, kept out of the sitemap,
-         search index and navigation. Copy: ttc-welcome-copy-v1 (17 Dec update), part 1. Layout and styles
-         match /trade-to-company/. Stripe redirects buyers here with
+         search index and navigation. Layout and styles match /trade-to-company/. Stripe redirects buyers here with
          ?plan=full|monthly&session_id=cs_... and the Purchase events only fire with a session_id. -->
     <meta name="robots" content="noindex,nofollow">
     <title>You're in | Trade to Company | Develop Coaching</title>
@@ -551,7 +550,7 @@
   .proof-note { text-align: center; color: var(--muted); font-size: 0.86rem; margin: 2rem 0 0; }
   /* Members' WhatsApp wins wall */
   /* Members' wins: one WhatsApp-style chat. Beige wallpaper with our own builder
-     doodles, white message bubbles, dark text (Greg, 24 Nov 2026). */
+     doodles, white message bubbles, dark text */
   #wins { background-color: #efeae2; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' fill='none' stroke='%23e2d9cc' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 44h36M26 44a14 14 0 0 1 28 0M40 30v-5'/%3E%3Cpath d='M120 26l22 22M134 20l14 14-8 8-14-14zM124 44l-18 18'/%3E%3Crect x='170' y='70' width='30' height='14' rx='2'/%3E%3Crect x='154' y='88' width='30' height='14' rx='2'/%3E%3Crect x='186' y='88' width='24' height='14' rx='2'/%3E%3Cpath d='M30 130l20-18 20 18M36 126v24h28v-24M46 150v-12h8v12'/%3E%3Cpath d='M112 118h30v30h-30zM118 118v8M126 118v5M134 118v8'/%3E%3Cpath d='M176 150l24 24M172 146a8 8 0 1 0 8 8'/%3E%3Cpath d='M70 190h40M76 190v-14h28v14M84 176v-8h12v8'/%3E%3Ccircle cx='160' cy='200' r='4'/%3E%3Ccircle cx='96' cy='84' r='3'/%3E%3Cpath d='M14 90l10 10M24 90l-10 10M196 24l10 10M206 24l-10 10'/%3E%3C/svg%3E"); background-size: 220px 220px; }
   #wins .section-head h2 { color: #111b21; }
   #wins .section-head p, #wins .proof-note { color: #54656f; }
@@ -572,7 +571,7 @@
   .review-shot img { display: block; width: 100%; height: auto; }
   #reviews .proof-note a { color: var(--gold-dark); font-weight: 600; }
 
-        /* ---------- v5 layout (Greg, 9 Dec 2026) ---------- */
+        /* ---------- v5 layout ---------- */
         .hero-when { font-size: 1.1rem; color: rgba(255,255,255,0.92); margin: 0 auto 6px; max-width: 760px; }
         .hero-countdown { font-size: 1.5rem; margin: 14px 0 22px; }
         .narrow-copy { max-width: 820px; }
@@ -607,7 +606,7 @@
         .guarantee-section .guarantee-box { margin: 0 auto; }
         .faq-section.grey-faq { background: var(--light-grey); }
         .faq-section.grey-faq details { background: var(--white); }
-        /* ---------- v6 (issue 239, Greg sign-off) ---------- */
+        /* ---------- v6 ---------- */
         .signup-bar .signup-text span.sep { color: rgba(255,255,255,0.45); margin: 0 10px; }
         .signup-bar .signup-text { margin-bottom: 0; flex-wrap: wrap; }
         .signup-bar .signup-text > span, .signup-bar .signup-text > strong { white-space: nowrap; }
@@ -751,6 +750,8 @@
         .bring-list li { margin-bottom: 6px; padding-left: 4px; }
         .step-card a { color: var(--blue); font-weight: 600; }
         .step-card a.cta-button { color: var(--grey); font-weight: 700; }
+        .step-card .bring-list + p { margin-top: 14px; } /* a paragraph after a list keeps the card's paragraph spacing */
+        .steps .bonus-note { margin: 0 0 24px; } /* the after-deadline bonus line, spaced like the cards */
         .about-section .about-grid h2 { margin: 6px 0 10px; line-height: 1.25; }
         @media (max-width: 700px) {
             .step-card { padding: 26px 20px; }
@@ -853,6 +854,24 @@ if (window.TTC_PURCHASE) {
             </div>
         </div>
 
+        <!-- Fast-action bonus pack, below the confirmation and the diary dates. Both parts are hidden here; the
+             script below shows the bonus card when this page is viewed by the bonus deadline (buyers land here
+             straight after paying) and the one neutral line after it. -->
+        <div class="step-card" id="ttcBonus" hidden>
+            <div class="step-head"><h2>Your three early bonuses are included</h2></div>
+            <p>Because you joined by 11.59pm UK on Friday 8 January, I am including all three of these alongside your 12 weeks:</p>
+            <ul class="bring-list">
+                <li><strong>My personal video review of your website and social pages:</strong> I will look through your website and social pages and send you a recorded video with the fixes to make first, delivered in the week of 18 January 2027 in time for Week 2 (Trust-First Brand Upgrade) once you send your links by Friday 15 January.</li>
+                <li><strong>A free seat for your business partner or office person:</strong> Bring one extra person from your same business into every live session and the WhatsApp group free, with their own access to the recordings and a user seat on your CostTracker Pro.</li>
+                <li><strong>A guest seat at three private Develop Mastermind sessions:</strong> Listen in at three of my private Develop Mastermind sessions to see how £1m to £5m building firms run things now (for the buyer only). The Mastermind itself is for bigger builders, so this is a guest seat to listen in and see what's ahead. I will email you five dates once confirmed and you pick any three. A missed session is not replaced.</li>
+            </ul>
+            <p><strong>One thing to do next:</strong> Fill in this short form by Friday 15 January 2027 with your website and social links, plus your business partner or office person's name and email:</p>
+            <div class="step-cta">
+                <a href="https://link.flow-build.com/widget/form/kdGZA1WmSdpZlp2xQKas" class="cta-button" data-bonus-form>Fill in the bonus form</a>
+            </div>
+        </div>
+        <p class="bonus-note" id="ttcBonusAfter" hidden>If you joined by 11.59pm UK on Friday 8 January, your bonus details and form link are in your welcome email.</p>
+
         <div class="step-card">
             <div class="step-head"><span class="step-num">2</span><h2>Join the WhatsApp group</h2></div>
             <p>We'll send you the WhatsApp group link before Week 1, so you are connected before we kick off.</p>
@@ -920,6 +939,43 @@ if (window.TTC_PURCHASE) {
   var note = document.getElementById('renewalNote');
   if (note && plan === 'full') note.hidden = true;
   if (note && plan === 'monthly') note.querySelector('[data-renewal-prefix]').remove();
+
+  // Fast-action bonus clock, the same rule as the course page: the bonus runs through 23:59:59 UK on
+  // the deadline second inclusive (now < (bonusUntil + 1) seconds), matching the server's
+  // created <= bonusUntil. bonusUntil comes from the checkout settings, else the fixed deadline. "Now" is
+  // the server's clock (the settings reply's Date header); hidden until that is known, and the device clock
+  // is used only if the request fails, has no usable Date, or takes more than 3 seconds.
+  // The bonus card shows when this page is viewed by then; after it, one neutral line points to the welcome
+  // email instead (the email decides from the Stripe purchase time). Both stay hidden until the time is known.
+  (function () {
+    var el = document.getElementById('ttcBonus'), after = document.getElementById('ttcBonusAfter');
+    if (!el) return;
+    var BONUS_UNTIL = 1799452799; // 23:59:59 UK, Friday 8 January 2027
+    var SHOW_WHILE_OPEN = true;
+    var until = BONUS_UNTIL, skew = null, timer = null;
+    function apply() {
+      var left = (until + 1) * 1000 - (Date.now() + (skew || 0)); // open through 23:59:59 inclusive
+      el.hidden = SHOW_WHILE_OPEN ? left <= 0 : left > 0;
+      if (after) after.hidden = !el.hidden;
+      clearTimeout(timer); // a page left open across the deadline switches by itself
+      if (left > 0 && left < 2147483647) timer = setTimeout(apply, left);
+    }
+    window.addEventListener('pageshow', function (e) { if (e.persisted && skew !== null) apply(); }); // back from another page
+    var slow = setTimeout(function () { if (skew === null) { skew = 0; apply(); } }, 3000);
+    fetch('/api/ttc-checkout/', { headers: { 'Accept': 'application/json' } }).then(function (r) {
+      var t = Date.parse(r.headers.get('Date') || '');
+      skew = isFinite(t) && t > 0 ? t - Date.now() : 0; // no usable Date: the device clock
+      clearTimeout(slow);
+      return (r.ok ? r.json() : Promise.resolve(null)).catch(function () { return null; });
+    }).then(function (cfg) {
+      if (cfg && typeof cfg.bonusUntil === 'number' && isFinite(cfg.bonusUntil)) until = cfg.bonusUntil;
+      apply();
+    }).catch(function () {
+      clearTimeout(slow);
+      if (skew === null) skew = 0; // request failed: the device clock decides
+      apply();
+    });
+  })();
 
 })();
 </script>

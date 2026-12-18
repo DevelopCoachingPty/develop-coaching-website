@@ -4,7 +4,7 @@
 <script src="/dc-consent.js" data-dc-consent></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <!-- TRADE TO COMPANY COURSE PAGE (v8 design, signed off 17 Dec). Not for search: noindex,nofollow, kept
+  <!-- TRADE TO COMPANY COURSE PAGE. Not for search: noindex,nofollow, kept
        out of the sitemap, search index and navigation. The join form posts to /api/ttc-checkout/; its
        settings are at the top of the join script near the bottom of this file. -->
   <meta name="robots" content="noindex,nofollow">
@@ -1173,7 +1173,7 @@
     }
     .tool-aa-check svg { width: 13px; height: 13px; }
 
-    /* 7. DATES AND PRICE + JOIN FORM + SIDE-BY-SIDE 14-DAY BUY-BACK */
+    /* 7. DATES AND PRICE + JOIN FORM + SIDE-BY-SIDE BUY-BACK */
     .join-panel {
       max-width: 780px;
       margin: 0 auto;
@@ -1358,7 +1358,7 @@
       --ico-fill: rgba(0, 105, 177, 0.14);
     }
 
-    /* Continue to payment + 14-day buy-back right beside it */
+    /* Continue to payment + buy-back right beside it */
     .join-action-band {
       display: grid;
       grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
@@ -1382,7 +1382,7 @@
       color: var(--ink);
     }
     .join-buyback strong { color: var(--ink-strong); }
-    .join-buyback a { font-weight: 700; }
+    .join-buyback a { font-weight: 700; white-space: nowrap; } /* the address never breaks at "develop-" */
 
     .join-mock-msg {
       margin-top: 12px;
@@ -1402,6 +1402,38 @@
       border-top: 1px solid var(--line);
       text-align: center;
     }
+
+    /* Fast-action bonus box: hidden in the HTML, shown by the script only before the bonus deadline */
+    .bonus-box {
+      max-width: 780px;
+      margin: 0 auto 34px;
+      background: var(--gold-tint);
+      border: 1px solid var(--gold-border);
+      border-top: 4px solid var(--gold);
+      border-radius: var(--radius-lg);
+      padding: 20px 28px;
+    }
+    .bonus-box h3 {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 1.2rem;
+      line-height: 1.25;
+      color: var(--ink-strong);
+      margin-bottom: 4px;
+    }
+    .bonus-box > p { font-size: 0.95rem; line-height: 1.45; color: var(--ink); margin-bottom: 12px; }
+    .bonus-list { list-style: none; display: grid; gap: 8px; }
+    .bonus-list li {
+      background: var(--paper);
+      border: 1px solid #efd57d;
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-size: 0.95rem;
+      line-height: 1.4;
+      color: var(--ink);
+    }
+    .bonus-list strong { display: block; color: var(--ink-strong); }
+    .bonus-box > p:last-child { margin: 12px 0 0; }
 
     /* 8. ABOUT GREG */
     .about-card {
@@ -2007,6 +2039,7 @@
 
       /* Phone Join Form: 14px plan detail, 16px form inputs, compact above-the-fold layout */
       .join-panel { padding: 16px 13px; }
+      .bonus-box { padding: 14px 13px; margin-bottom: 28px; }
       .join-legend { font-size: 1rem; margin-bottom: 10px; text-align: left; }
       .price-cards { grid-template-columns: 1fr; gap: 9px; }
       .price-card {
@@ -2036,7 +2069,7 @@
       .join-card-note { font-size: 13.5px; margin-bottom: 12px; line-height: 1.38; }
       .join-action-band { gap: 10px; }
       .join-buyback { padding: 10px 11px; gap: 10px; }
-      .join-buyback-seal { width: 46px; height: 46px; }
+      .join-buyback-seal { width: 58px; height: 58px; } /* "JAN" reads at about 9px */
       .join-buyback p { font-size: 13.5px; line-height: 1.38; }
       .talk-first-row { margin-top: 12px; padding-top: 10px; }
 
@@ -2724,13 +2757,26 @@
       </div>
     </section>
 
-    <!-- 7. DATES AND PRICE + JOIN FORM + 14-DAY BUY-BACK -->
+    <!-- 7. DATES AND PRICE + JOIN FORM + BUY-BACK -->
     <section class="section" id="price">
       <div class="container">
         <div class="sec-head sec-head-center">
           <h2>Dates and price</h2>
           <p class="sec-lead">This is the only live run with Greg.</p>
         </div>
+
+        <!-- Fast-action bonus pack. Hidden here so no-JS and late visitors never see it; the join script
+             shows it only until bonusUntil from /api/ttc-checkout/ (or the fixed deadline in the script). -->
+        <aside class="bonus-box" id="ttcBonus" aria-labelledby="ttcBonusTitle" hidden>
+          <h3 id="ttcBonusTitle">Three bonuses if you join by Friday 8 January</h3>
+          <p>Join by 11.59pm UK on Friday 8 January 2027 and these three are included at the same price, including anyone who joined earlier. It goes by the time your payment goes through.</p>
+          <ul class="bonus-list">
+            <li><strong>My personal video review of your website and social pages</strong> I will look through your website and social pages and send you a recorded video with the fixes to make first, delivered in the week of 18 January in time for Week 2 (Trust-First Brand Upgrade) once you send your links by Friday 15 January.</li>
+            <li><strong>A free seat for your business partner or office person</strong> One extra person from your same business joins all 12 live weeks and the WhatsApp group free, with their own access to the recordings and a user seat on your CostTracker Pro.</li>
+            <li><strong>A guest seat at three private Develop Mastermind sessions</strong> Listen in at three of my private Develop Mastermind sessions to see how £1m to £5m building firms run things now (for the buyer only). The Mastermind itself is for bigger builders, so this is a guest seat to listen in and see what's ahead. I will offer five dates once confirmed and you pick any three. A missed session is not replaced.</li>
+          </ul>
+          <p>After 11.59pm UK on Friday 8 January these bonuses end for good. The price stays the same until Tuesday 12 January at 11.30pm UK with no later discount, and your £45 still comes off if you came to the workshop.</p>
+        </aside>
 
         <form class="join-panel" id="join" novalidate>
           <fieldset class="join-fieldset">
@@ -2791,14 +2837,14 @@
           <div class="join-action-band">
             <button type="submit" class="btn-primary join-submit" id="joinSubmit" data-pay>Continue to payment</button>
             <div class="join-buyback">
-              <svg class="join-buyback-seal" viewBox="0 0 120 120" role="img" aria-label="14-day buy-back guarantee seal">
+              <svg class="join-buyback-seal" viewBox="0 0 120 120" role="img" aria-label="Buy-back guarantee until 27 January seal">
                 <circle cx="60" cy="60" r="56" fill="#fdce36"/>
                 <circle cx="60" cy="60" r="49" fill="none" stroke="#222123" stroke-width="2.5" stroke-dasharray="4 3"/>
                 <circle cx="60" cy="60" r="35" fill="#222123"/>
-                <text x="60" y="57" text-anchor="middle" font-family="Archivo, Arial, sans-serif" font-size="24" font-weight="900" fill="#fdce36">14</text>
-                <text x="60" y="75" text-anchor="middle" font-family="Archivo, Arial, sans-serif" font-size="11" font-weight="800" letter-spacing="1.2" fill="#ffffff">DAYS</text>
+                <text x="60" y="58" text-anchor="middle" font-family="Archivo, Arial, sans-serif" font-size="28" font-weight="900" fill="#fdce36">27</text>
+                <text x="60" y="80" text-anchor="middle" font-family="Archivo, Arial, sans-serif" font-size="19" font-weight="800" letter-spacing="1" fill="#ffffff">JAN</text>
               </svg>
-              <p><strong>14-day buy-back from joining.</strong> If you decide Trade to Company isn't for you within 14 days of joining, email <a href="mailto:hello@develop-coaching.com">hello@develop-coaching.com</a> and we will refund every penny you have paid.</p>
+              <p><strong>Buy-back until Wednesday 27 January.</strong> Come to the first two live sessions and see for yourself. If it is not for you, for any reason, email <a href="mailto:hello@develop-coaching.com">hello@develop-coaching.com</a> by 11.59pm UK on Wednesday 27 January 2027 and we refund every penny you have paid.</p>
             </div>
           </div>
           <p class="join-mock-msg" id="joinMsg" role="status" aria-live="polite" hidden></p>
@@ -3055,7 +3101,7 @@
             <details class="faq-item">
               <summary><span>What if I join and realise it isn't for me?</span><span class="faq-toggle" aria-hidden="true">+</span></summary>
               <div class="faq-answer">
-                <p>You are covered by our 14-day buy-back guarantee from the date you join. If it isn't for you within those 14 days, email <a href="mailto:hello@develop-coaching.com">hello@develop-coaching.com</a> and we will refund every penny you have paid.</p>
+                <p>You are covered by our buy-back until Wednesday 27 January. Come to the first two live sessions and see for yourself. If it is not for you, for any reason, email <a href="mailto:hello@develop-coaching.com">hello@develop-coaching.com</a> by 11.59pm UK on Wednesday 27 January 2027 and we refund every penny you have paid.</p>
               </div>
             </details>
           </div>
@@ -3069,7 +3115,7 @@
         <div class="final-cta-inner">
           <h2>Enrol by Tuesday 12 January</h2>
           <p class="final-cta-body">Live online Wednesdays with Greg Wilkes start 13 January 2027 (7.30pm to 9.00pm UK), and every session is recorded for 12 months. This is the only live run with Greg.</p>
-          <p class="final-cta-price">£2,495 in full (£2,450 if you came to the workshop) or 3 x £900 (£855 first, then two payments of £900 if you came to the workshop), backed by our 14-day buy-back.</p>
+          <p class="final-cta-price">£2,495 in full (£2,450 if you came to the workshop) or 3 x £900 (£855 first, then two payments of £900 if you came to the workshop), backed by our buy-back until Wednesday 27 January.</p>
           <div class="cta-stack cta-stack-center">
             <a class="btn-primary" href="#join">Join Trade to Company</a>
             <p class="call-sub-line">Still have a question first? <a href="https://link.flow-build.com/widget/booking/nlKVAdk1pdMWdpbRiwq5" target="_blank" rel="noopener">Book a 30-minute call</a></p>
@@ -3255,10 +3301,64 @@
       }
       radios.forEach(function(r) { r.addEventListener('change', function() { selectPlan(r.value); }); });
 
+      // Fast-action bonus box. One cut-off rule on every page: the bonus runs through 23:59:59 UK on the
+      // deadline second inclusive (now < (bonusUntil + 1) seconds), the same as the server's
+      // created <= bonusUntil. bonusUntil comes from the settings (so it can end early without a deploy),
+      // else the fixed deadline below. "Now" is the server's clock (the settings reply's Date header); the
+      // box stays hidden until that is known, and the device clock is used only if the request fails, has
+      // no usable Date, or takes more than 3 seconds. Off for good once enrolment closes.
+      var BONUS_UNTIL = 1799452799; // 23:59:59 UK, Friday 8 January 2027
+      var bonusBox = document.getElementById('ttcBonus'), bonusTimer = null, clockSkew = 0, clockKnown = false, bonusFromConfig = false, bonusCfg = null, bonusApplied = false;
+      function useServerClock(r) {
+        var t = Date.parse((r && r.headers && r.headers.get('Date')) || '');
+        clockSkew = isFinite(t) && t > 0 ? t - Date.now() : 0; // no usable Date: the device clock
+        clockKnown = true;
+      }
+      function applyBonus(cfg) {
+        if (!bonusBox) return;
+        bonusApplied = true;
+        if (cfg) { bonusFromConfig = true; bonusCfg = cfg; }
+        var until = cfg && typeof cfg.bonusUntil === 'number' && isFinite(cfg.bonusUntil) ? cfg.bonusUntil : BONUS_UNTIL;
+        var left = (until + 1) * 1000 - (Date.now() + clockSkew);
+        var on = left > 0 && !closedNow && !(cfg && cfg.closed === true);
+        var form = document.getElementById('join');
+        var formTop = on && bonusBox.hidden && form ? form.getBoundingClientRect().top : null;
+        bonusBox.hidden = !on;
+        if (formTop !== null) keepPlace(form, formTop);
+        clearTimeout(bonusTimer); // a page left open past the deadline drops the box by itself (checked again then)
+        if (on && left < 2147483647) bonusTimer = setTimeout(function() { applyBonus(bonusCfg); }, left);
+      }
+      // Showing the box above the form must not push the form away from a reader already looking at it.
+      // Browsers with scroll anchoring keep it in place themselves (no shift). Without it (Safari): move
+      // back by the shift, and if the reader came on a link to the form or below it (#join, #price) and
+      // hasn't scrolled themselves, land on that target again once the page's smooth jump has settled,
+      // since that jump still aims at the old spot.
+      var readerScrolled = false;
+      ['wheel', 'touchstart', 'keydown'].forEach(function(ev) { window.addEventListener(ev, function() { readerScrolled = true; }, { passive: true, once: true }); });
+      function keepPlace(form, formTop) {
+        var shift = form.getBoundingClientRect().top - formTop;
+        if (shift <= 0) return;
+        if (formTop < window.innerHeight) window.scrollTo({ top: window.pageYOffset + shift, behavior: 'instant' }); // not the page's smooth scroll
+        var target = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+        if (readerScrolled || !target || !(bonusBox.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING)) return;
+        var lastY = -1, still = 0, stopAt = performance.now() + 3000;
+        (function settle() {
+          if (readerScrolled || performance.now() > stopAt) return;
+          still = window.pageYOffset === lastY ? still + 1 : 0;
+          lastY = window.pageYOffset;
+          if (still < 5) { requestAnimationFrame(settle); return; }
+          target.scrollIntoView({ behavior: 'instant', block: 'start' });
+        })();
+      }
+      // Slow or failing settings: nothing decided after 3 seconds (a retry may still be under way), so decide
+      // now on the fixed deadline, with the server's clock if any reply carried it, else the device clock.
+      setTimeout(function() { if (!bonusApplied) applyBonus(null); }, 3000);
+
       // Closed state: the price cards stay as information; the form controls go and the message shows.
       var closedNow = false;
       function setClosed(on, text) {
         closedNow = on;
+        if (on && bonusBox) { clearTimeout(bonusTimer); bonusBox.hidden = true; }
         [].forEach.call(form.querySelectorAll('[data-pay]'), function(el) { el.hidden = on; });
         radios.forEach(function(r) { r.disabled = on; });
         if (on) { authWrap.hidden = true; say(MESSAGES.closed); } // the page's own wording (the only live run)
@@ -3295,6 +3395,7 @@
       // say so plainly and leave the call link, instead of a button that leads nowhere.
       function settingsFailed() {
         configReady = true;
+        if (!bonusFromConfig) applyBonus(null); // settings never came: fixed deadline (server clock if it answered)
         if (closedNow) return;
         [].forEach.call(form.querySelectorAll('[data-pay]'), function(el) { el.hidden = true; });
         authWrap.hidden = true;
@@ -3305,6 +3406,7 @@
       var settingsDown = false;
       function applySettings(cfg) {
         configReady = true;
+        applyBonus(cfg && typeof cfg === 'object' ? cfg : null);
         if (!cfg || typeof cfg !== 'object') throw new Error('settings');
         if (cfg.closed === true) { setClosed(true); return; } // enrolment closed: no form on load
         if (cfg.cardNotice && typeof cfg.cardNotice.text === 'string') cardNote.textContent = cfg.cardNotice.text;
@@ -3337,7 +3439,8 @@
       }
       function loadSettings(attempt) {
         fetch(CHECKOUT.endpoint, { headers: { 'Accept': 'application/json' } }).then(function(r) {
-          if (!r.ok) throw new Error('settings ' + r.status);
+          useServerClock(r);
+          if (!r.ok) throw new Error('settings ' + r.status); // a retry follows: no eager fallback, so a passing error can't flash the box
           return r.json();
         }).then(applySettings).catch(function() {
           if (attempt < 1) { setTimeout(function() { loadSettings(attempt + 1); }, 2500); return; }
@@ -3424,7 +3527,11 @@
 
       // Coming back from Stripe with the back button restores the page as it was left: make the form
       // usable again and get a fresh Turnstile token.
-      window.addEventListener('pageshow', function(e) { if (e.persisted) { busy(false); say(''); resetCheck(); } });
+      window.addEventListener('pageshow', function(e) {
+        if (!e.persisted) return;
+        busy(false); say(''); resetCheck();
+        if (bonusApplied || clockKnown || bonusFromConfig) applyBonus(bonusCfg); // the deadline may have passed while away (e.g. at Stripe)
+      });
     })();
 
     // Graceful fallback if any proof image fails to load

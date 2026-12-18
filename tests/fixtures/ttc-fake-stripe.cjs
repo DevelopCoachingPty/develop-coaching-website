@@ -167,8 +167,15 @@ function createFake({ start = 1_799_000_000 } = {}) { // 3 Jan 2027, before the 
     }],
     ['GET', /^\/charges$/, (m, q) => list(Object.values(db.charges).filter((x) => !q.payment_intent || x.payment_intent === q.payment_intent), q)],
     ['GET', /^\/charges\/([^/]+)$/, (m) => db.charges[m[1]] || err(404, 'No such charge')],
+    ['POST', /^\/invoices\/([^/]+)\/void$/, (m) => {
+      const x = db.invoices[m[1]];
+      if (!x) return err(404, 'No such invoice');
+      if (!['open', 'uncollectible'].includes(x.status)) return err(400, `You can only void open or uncollectible invoices (this one is ${x.status})`);
+      x.status = 'void'; x.next_payment_attempt = null;
+      return x;
+    }],
     ['GET', /^\/invoices\/([^/]+)$/, (m) => db.invoices[m[1]] || err(404, 'No such invoice')],
-    ['POST', /^\/invoices\/([^/]+)$/, (m, b) => { const x = db.invoices[m[1]]; if (!x) return err(404, 'No such invoice'); if (b.metadata) x.metadata = mergeMeta(x.metadata, b.metadata); return x; }],
+    ['POST', /^\/invoices\/([^/]+)$/, (m, b) => { const x = db.invoices[m[1]]; if (!x) return err(404, 'No such invoice'); if (b.metadata) x.metadata = mergeMeta(x.metadata, b.metadata); if (b.auto_advance !== undefined) x.auto_advance = b.auto_advance === true || b.auto_advance === 'true'; return x; }],
     ['POST', /^\/payment_intents\/([^/]+)$/, (m, b) => { const x = db.payment_intents[m[1]]; if (!x) return err(404, 'No such payment intent'); if (b.metadata) x.metadata = mergeMeta(x.metadata, b.metadata); return x; }],
     ['GET', /^\/invoices$/, (m, q) => list(Object.values(db.invoices).filter((x) => (!q.subscription || x.subscription === q.subscription) && (!q.status || x.status === q.status)), q)],
     ['GET', /^\/payment_methods\/([^/]+)$/, (m) => db.payment_methods[m[1]] || err(404, 'No such payment method')],
@@ -303,6 +310,7 @@ function createFake({ start = 1_799_000_000 } = {}) { // 3 Jan 2027, before the 
   function payInvoice(subId, amount) {
     const sub = db.subscriptions[subId];
     const inv = { id: id('in'), object: 'invoice', created: tick(), subscription: subId, customer: sub.customer, status: 'paid', amount_due: amount, amount_paid: amount, attempt_count: 1, hosted_invoice_url: null, next_payment_attempt: null };
+    inv.status_transitions = { paid_at: inv.created };
     const ch = { id: id('ch'), object: 'charge', amount, payment_intent: null, invoice: inv.id, refunded: false, customer: sub.customer };
     inv.charge = ch.id;
     db.invoices[inv.id] = inv;
