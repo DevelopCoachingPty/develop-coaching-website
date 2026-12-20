@@ -16,6 +16,7 @@ from pathlib import Path
 # Match full paths so a valid page such as /testimonial/ is never mistaken for
 # a test page by a broad prefix check.
 EXCLUDED_PATHS = {
+    "/trade-to-company/",
     "/trades-pipeline-diagnostic/",
     "/how-to-use-social-media-for-construction-business/",
     "/blog_2/",
