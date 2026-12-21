@@ -1,51 +1,38 @@
 {
   "slug": "time-in-construction",
   "pillar": "Deliver",
-  "title": "Managing Time in Construction: Seven Practical Fixes",
-  "meta_description": "How to manage time in construction: what poor scheduling actually costs, and seven practical fixes from planning and technology through to resource allocation.",
-  "h1": "Managing Time in Construction: Seven Practical Fixes",
-  "hero_subtitle": "A practical guide to stopping delays eating the margin you priced for.",
+  "title": "Time Management in Construction | Keep Jobs on Schedule",
+  "meta_description": "Time management in construction starts with the next handover. Use a weekly plan to check lead times, book trades and spot delays before they cost you.",
+  "h1": "Time Management in Construction Projects",
+  "hero_subtitle": "Plan the next handover, check lead times and spot clashes across your sites.",
   "intro": {
-    "answer": "Every delay and every overrun eats directly into profit. Time management in construction is not an admin problem, it is the difference between the margin you quoted and the margin you keep.",
-    "image": {
-      "src": "/wp-content/uploads/2021/12/tools-down-scaled-1.jpg",
-      "alt": "Tools down on site while a construction project waits",
-      "width": 1387,
-      "height": 924
-    },
-    "roadmap": "This guide covers what poor time management actually costs a construction business, then seven fixes: planning properly, using technology, communicating clearly, managing risk before it lands, allocating resources, monitoring and adjusting, and not forgetting the people doing the work."
+    "answer": "Time management in construction means working back from handover to decide what each trade needs before it can start. Agree the sequence with your site manager, set dates for drawings and deliveries, then check progress each week so you can deal with delays before the next crew arrives.",
+    "roadmap": "Take the next trade due on site. If they turned up tomorrow morning, could they get straight to work? Use the answer to build your plan for the week."
   },
   "briefing": {
     "eyebrow": "Programme site briefing",
-    "title": "Delays Are a Planning Problem, Not a Pace Problem",
-    "intro": "When a job runs late the instinct is to push harder on site. Almost always the cause is upstream: a programme that was optimistic, a risk nobody owned, or resources committed to two places at once. Working faster does not fix any of those.",
+    "title": "Will the next trade be able to start?",
+    "intro": "Suppose the plasterers are booked for Monday. The electrician has finished downstairs, but the client still needs to agree the socket positions upstairs.",
     "panels": [
       {
-        "heading": "What does poor time management actually cost?",
+        "heading": "What can you hand over?",
         "paragraphs": [
-          "More than missed deadlines. It costs the margin on the job, the credibility with the client, and the availability of the team for the next project you have already priced.",
-          "It also compounds. One programme slipping pushes the next start date, which is why a single bad job can affect a whole quarter."
+          "Ask the site manager to walk each room with the electrician. Mark where first fix is complete and which areas still need work or checks before anyone closes up the walls.",
+          "The plasterer needs to know how much space will be ready and whether it’s enough to keep the gang busy."
         ]
       },
       {
-        "heading": "The seven fixes, in order of impact",
-        "paragraphs": [
-          "The first four prevent problems. The last three catch the ones that get through."
-        ],
+        "heading": "Before you confirm Monday",
         "steps": [
-          "Plan properly, with a realistic programme rather than an optimistic one.",
-          "Use the technology that removes manual tracking.",
-          "Communicate clearly, so nobody is waiting on information.",
-          "Manage risks proactively, with an owner for each one.",
-          "Optimise resource allocation, so people are not committed twice.",
-          "Monitor and adjust while the job is running, not at the end.",
-          "Remember the human factor. Tired teams make expensive mistakes."
+          "Mark the rooms ready for plastering on the plan.",
+          "Give the client a deadline for the outstanding decision.",
+          "Confirm the sequence and access with both trades."
         ]
       }
     ],
     "review": {
-      "label": "Review weekly",
-      "text": "Programme against actual, on every live job. A week's slippage spotted in week two is recoverable. The same slippage found at handover is a loss and a difficult conversation."
+      "label": "If upstairs slips",
+      "text": "Agree what the plasterers can finish downstairs and when they can return. Check how that return visit affects the decorators."
     },
     "cta": {
       "text": "Explore the Deliver pillar resources",
@@ -57,11 +44,11 @@
   },
   "brief_before_heading": "What does poor time management cost you?",
   "intro_replaces_paragraphs": 3,
-  "date_modified": "2026-08-31T00:00:00+10:00",
+  "date_modified": "2026-12-22T07:00:00+11:00",
   "text_replacements": [
     {
-      "find": "Your resources—your team, your equipment, your materials—are the lifeblood",
-      "replace": "Your resources, your team, your equipment and your materials, are the lifeblood"
+      "find": "Your resources, your team, your equipment and your materials, are the lifeblood of the programme. Check what the delay will tie up on this site and what you’ve already promised elsewhere.",
+      "replace": "Check which crews, plant and materials the delay will tie up and when you need them on the next site."
     }
   ]
 }
