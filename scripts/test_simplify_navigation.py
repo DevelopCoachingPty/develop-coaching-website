@@ -41,6 +41,18 @@ class SimplifyNavigationTests(unittest.TestCase):
         self.assertIn("grid-template-columns: minmax(0, 1fr) auto", result)
         self.assertEqual(simplify_main_navigation(result), result)
 
+    def test_product_links_before_a_submenu_are_not_duplicated(self):
+        menu = (
+            '<ul class="elementor-nav-menu">'
+            '<li class="menu-item-software"><a href="/software/">Software</a></li>'
+            '<li class="menu-item-tools"><a href="https://tools.develop-coaching.com">'
+            'Free Tools</a></li>'
+            '<li>How We Help<ul class="sub-menu"><li>Coaching</li></ul></li>'
+            '<li class="menu-item-16753"><a href="/5-pillars-free-trainings/">'
+            'Five Pillars</a></li></ul>'
+        )
+        self.assertEqual(simplify_main_navigation(menu), menu)
+
     def test_replaces_home_only_when_the_logo_links_home(self):
         menu = (
             '<ul><li class="menu-item-9180"><a href="/">Home</a></li>'

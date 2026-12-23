@@ -74,9 +74,11 @@ def add_priority_home_links(html: str, relative_path: str) -> str:
         return html
     links_anchor = '<div class="dc-site-footer__links">'
     if 'href="/blog/"' not in html:
+        tools_link = '<a href="https://tools.develop-coaching.com">Free Tools</a>'
+        anchor = tools_link if tools_link in html else links_anchor
         html = html.replace(
-            links_anchor,
-            links_anchor + '\n      <a href="/blog/">Blog</a>',
+            anchor,
+            anchor + '\n      <a href="/blog/">Blog</a>',
             1,
         )
     terms_anchor = '<a href="/corporate-structure-notice/">Corporate Structure Notice</a>'

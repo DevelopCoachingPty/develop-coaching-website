@@ -115,12 +115,21 @@ class ModerniseFooterTests(unittest.TestCase):
         self.assertIn('aria-label="Develop Coaching home"', footer_module.FOOTER)
         self.assertIn('/wp-content/uploads/2022/11/Screenshot-2022-08-15-at-11.07-1.svg', footer_module.FOOTER)
 
+    def test_home_blog_link_falls_back_to_footer_without_tools(self):
+        links = '<div class="dc-site-footer__links"></div>'
+        result = footer_module.add_priority_home_links(links, "index.html")
+        self.assertIn('<a href="/blog/">Blog</a></div>', result)
+
     def test_priority_links_are_scoped_to_the_home_page(self):
         home = modernise_footer(LEGACY.replace("BODY_CLASSES", "home"), "index.html")
         internal = modernise_footer(
             LEGACY.replace("BODY_CLASSES", "page"), "contact/index.html"
         )
         self.assertNotIn('href="/trades-pipeline-diagnostic/"', home)
+        self.assertLess(
+            home.index('href="https://tools.develop-coaching.com"'),
+            home.index('href="/blog/"'),
+        )
         for href in ("/blog/", "/terms-conditions/"):
             self.assertIn(f'href="{href}"', home)
             self.assertNotIn(f'href="{href}"', internal)

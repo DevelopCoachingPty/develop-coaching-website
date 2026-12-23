@@ -160,7 +160,11 @@ def _ensure_product_links(html: str) -> str:
         re.I,
     ):
         start = match.start()
-        menu = html[html.rfind("<ul", 0, start):start]
+        # A nested submenu can follow existing product links.
+        menu_start = html.rfind('class="elementor-nav-menu"', pos, start)
+        if menu_start == -1:
+            menu_start = html.rfind("<ul", pos, start)
+        menu = html[menu_start:start]
         tabindex = ' tabindex="-1"' if 'tabindex="-1"' in match.group(0) else ""
         out.append(html[pos:start])
         if "menu-item-software" not in menu:

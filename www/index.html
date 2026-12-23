@@ -456,7 +456,9 @@ body.home .elementor-4222 .elementor-element.elementor-element-ed4ad77 img {
 .dc-tools__inner > div > p { text-wrap: balance; }
 .dc-tools h2 { font-size: clamp(36px, 3.5vw, 48px); line-height: 1.04; font-weight: 700; text-wrap: balance; margin-bottom: 16px; }
 .dc-tools ul { grid-area: 1 / 2 / 3; padding: 0; list-style: none; font-size: 18px; }
-.dc-tools li { display: flex; gap: 20px; align-items: center; }
+.dc-tools li a { display: flex; gap: 20px; align-items: center; color: inherit; text-decoration: none; }
+.dc-tools li a h3 { text-decoration: underline 1px rgb(255 255 255 / 55%); text-underline-offset: 4px; }
+.dc-tools li a:hover h3, .dc-tools li a:focus-visible h3 { text-decoration: underline 2px #fdce36; }
 .dc-tools li + li { border-top: 1px solid rgb(255 255 255 / 35%); padding-top: 18px; margin-top: 18px; }
 .dc-tools svg { width: 44px; flex: none; fill: none; stroke: #fdce36; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .dc-tools h3 { font-weight: 700; font-size: 23px; line-height: 1.2; margin-bottom: 4px; }
@@ -472,13 +474,13 @@ body.home .elementor-4222 .elementor-element.elementor-element-ed4ad77 img {
   text-decoration: none;
 }
 .dc-tools__action a:hover { background: #fff; color: #0069b1; }
-.dc-tools__action a:focus-visible { outline: 3px solid #fff; outline-offset: 5px; }
+.dc-tools a:focus-visible { outline: 3px solid #fff; outline-offset: 5px; }
 .dc-tools__action p { margin-top: 14px; font-size: 16px; }
 @media (max-width: 767px) {
   .dc-tools { font-size: 18px; }
   .dc-tools__inner { grid-template-columns: 1fr; max-width: 480px; }
   .dc-tools ul { grid-area: auto; font-size: 16px; }
-  .dc-tools li { gap: 14px; }
+  .dc-tools li a { gap: 14px; }
   .dc-tools svg { width: 36px; }
   .dc-tools h3 { font-size: 20px; }
   .dc-tools__action { text-align: center; }
@@ -651,25 +653,31 @@ CONSTRUCTION COMPANY<br></h2>				</div>
     </div>
     <ul>
       <li>
-        <svg aria-hidden="true" viewBox="0 0 48 48">
-          <rect x="8" y="3" width="32" height="42" rx="4"/>
-          <path d="M14 10h20v8H14zM15 25h2m6 0h2m6 0h2m-18 6h2m6 0h2m7 0v6m-17 0h2m6 0h2"/>
-        </svg>
-        <div><h3>Margin check</h3><p>Find the mark-up you need to hit your profit target.</p></div>
+        <a href="https://tools.develop-coaching.com/margin-check">
+          <svg aria-hidden="true" viewBox="0 0 48 48">
+            <rect x="8" y="3" width="32" height="42" rx="4"/>
+            <path d="M14 10h20v8H14zM15 25h2m6 0h2m6 0h2m-18 6h2m6 0h2m7 0v6m-17 0h2m6 0h2"/>
+          </svg>
+          <div><h3>Margin check</h3><p>Find the mark-up you need to hit your profit target.</p></div>
+        </a>
       </li>
       <li>
-        <svg aria-hidden="true" viewBox="0 0 48 48">
-          <path d="M24 43H7V5h29v14M13 13h17M13 20h12M13 27h6"/>
-          <circle cx="34" cy="33" r="11"/><path d="m29 33 3 3 7-7"/>
-        </svg>
-        <div><h3>Quote checker</h3><p>Spot vague allowances and exclusions you’ve missed.</p></div>
+        <a href="https://tools.develop-coaching.com/quote-check">
+          <svg aria-hidden="true" viewBox="0 0 48 48">
+            <path d="M24 43H7V5h29v14M13 13h17M13 20h12M13 27h6"/>
+            <circle cx="34" cy="33" r="11"/><path d="m29 33 3 3 7-7"/>
+          </svg>
+          <div><h3>Quote checker</h3><p>Spot vague allowances and exclusions you’ve missed.</p></div>
+        </a>
       </li>
       <li>
-        <svg aria-hidden="true" viewBox="0 0 48 48">
-          <path d="M22 42H6V4h21l9 9v6M27 4v10h9M12 15h8m-8 7h10m-10 7h5"/>
-          <circle cx="31" cy="31" r="9"/><path d="m38 38 7 7"/>
-        </svg>
-        <div><h3>Contract reading guide</h3><p>Find the payment and retention clauses before you sign.</p></div>
+        <a href="https://tools.develop-coaching.com/contract-check">
+          <svg aria-hidden="true" viewBox="0 0 48 48">
+            <path d="M22 42H6V4h21l9 9v6M27 4v10h9M12 15h8m-8 7h10m-10 7h5"/>
+            <circle cx="31" cy="31" r="9"/><path d="m38 38 7 7"/>
+          </svg>
+          <div><h3>Contract reading guide</h3><p>Find the payment and retention clauses before you sign.</p></div>
+        </a>
       </li>
     </ul>
     <div class="dc-tools__action">
