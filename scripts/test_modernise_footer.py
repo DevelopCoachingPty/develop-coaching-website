@@ -22,6 +22,7 @@ class ModerniseFooterTests(unittest.TestCase):
         self.assertIn('class="dc-book-award"', result)
         self.assertIn('data-dc-modern-footer', result)
         self.assertIn("Best Construction Training Company 2024", result)
+        self.assertEqual(result.count('href="https://tools.develop-coaching.com">Free Tools</a>'), 1)
         self.assertNotIn("Old footer", result)
 
     def test_mastermind_page_gets_current_shared_footer_without_book_award(self):

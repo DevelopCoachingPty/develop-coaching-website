@@ -52,6 +52,7 @@ FOOTER = """<footer id="site-footer" class="dc-site-footer" data-dc-modern-foote
       <img src="/wp-content/uploads/2022/11/Screenshot-2022-08-15-at-11.07-1.svg" alt="Develop Coaching" loading="lazy">
     </a>
     <div class="dc-site-footer__links">
+      <a href="https://tools.develop-coaching.com">Free Tools</a>
       <a href="mailto:hello@develop-coaching.com">hello@develop-coaching.com</a>
       <a href="https://www.facebook.com/developcoach/" target="_blank" rel="noopener">Facebook</a>
       <a href="https://www.linkedin.com/company/developcoaching/" target="_blank" rel="noopener">LinkedIn</a>

@@ -9,11 +9,16 @@ from pathlib import Path
 REMOVED_MENU_IDS = ("menu-item-7952", "menu-item-9177", "menu-item-14446")
 FREE_TRAININGS_MENU_ID = "menu-item-16753"
 MY_STORY_MENU_ID = "menu-item-9176"
-SOFTWARE_MENU_CLASS = "menu-item-software"
+HOME_MENU_ID = "menu-item-9180"
 SOFTWARE_ITEM = (
     '<li class="menu-item menu-item-type-custom menu-item-object-custom '
     'menu-item-software"><a href="/software/" class="elementor-item"{tabindex}>'
     "Software</a></li>"
+)
+TOOLS_ITEM = (
+    '<li class="menu-item menu-item-type-custom menu-item-object-custom '
+    'menu-item-tools"><a href="https://tools.develop-coaching.com" '
+    'class="elementor-item"{tabindex}>Free Tools</a></li>'
 )
 NAVIGATION_STYLE = """<style id="dc-simplified-navigation">
 @media (min-width: 1025px) {
@@ -49,6 +54,14 @@ NAVIGATION_STYLE = """<style id="dc-simplified-navigation">
     align-self: center;
     width: auto !important;
     margin-left: 18px !important;
+  }
+}
+@media (min-width: 1025px) and (max-width: 1279px) {
+  .elementor-nav-menu--main {
+    --e-nav-menu-horizontal-menu-item-margin: 0px;
+  }
+  .elementor-nav-menu--main .elementor-nav-menu > li > a.elementor-item {
+    padding-inline: clamp(6px, 4vw - 35px, 13px) !important;
   }
 }
 @media (max-width: 767px) {
@@ -113,14 +126,14 @@ def _remove_menu_items(html: str, menu_id: str) -> str:
     return html
 
 
-def _rename_menu_item(html: str, menu_id: str, old_label: str, new_label: str) -> str:
+def _rename_menu_item(html: str, menu_id: str, old_label_pattern: str, new_label: str) -> str:
     offset = 0
     while match := _menu_item_start(html, menu_id, offset):
         start = offset + match.start()
         end = _menu_item_end(html, start)
         item = html[start:end]
         updated, count = re.subn(
-            rf">\s*{re.escape(old_label)}\s*</a>",
+            rf">\s*{old_label_pattern}\s*</a>",
             f">{new_label}</a>",
             item,
             count=1,
@@ -131,15 +144,14 @@ def _rename_menu_item(html: str, menu_id: str, old_label: str, new_label: str) -
         ):
             updated = item
         elif count != 1:
-            raise ValueError(f"Could not rename the {old_label} menu item")
+            raise ValueError(f"Could not rename the {old_label_pattern} menu item")
         html = html[:start] + updated + html[end:]
         offset = start + len(updated)
     return html
 
 
-def _ensure_software_item(html: str) -> str:
-    """Keep a Software link before Free Resources in every copy of the menu
-    (desktop and mobile dropdown). Idempotent: menus that already have it are left alone."""
+def _ensure_product_links(html: str) -> str:
+    """Keep Software and Free Tools beside Five Pillars in each menu copy."""
     out = []
     pos = 0
     for match in re.finditer(
@@ -148,13 +160,13 @@ def _ensure_software_item(html: str) -> str:
         re.I,
     ):
         start = match.start()
-        # Look back to the start of this menu's <ul> for an existing Software item.
-        ul_start = html.rfind("<ul", 0, start)
-        if SOFTWARE_MENU_CLASS in html[ul_start:start]:
-            continue
+        menu = html[html.rfind("<ul", 0, start):start]
         tabindex = ' tabindex="-1"' if 'tabindex="-1"' in match.group(0) else ""
         out.append(html[pos:start])
-        out.append(SOFTWARE_ITEM.format(tabindex=tabindex))
+        if "menu-item-software" not in menu:
+            out.append(SOFTWARE_ITEM.format(tabindex=tabindex))
+        if "menu-item-tools" not in menu:
+            out.append(TOOLS_ITEM.format(tabindex=tabindex))
         pos = start
     out.append(html[pos:])
     return "".join(out)
@@ -164,11 +176,14 @@ def simplify_main_navigation(html: str) -> str:
     """Remove outdated top-level items without deleting their destination pages."""
     for menu_id in REMOVED_MENU_IDS:
         html = _remove_menu_items(html, menu_id)
+    # The linked logo already goes home. Standalone menus still need Home.
+    if re.search(r'elementor-element-f54cf12\b[^>]*>\s*<a href="/">', html):
+        html = _remove_menu_items(html, HOME_MENU_ID)
     html = _rename_menu_item(
-        html, FREE_TRAININGS_MENU_ID, "Free Trainings", "Free Resources"
+        html, FREE_TRAININGS_MENU_ID, "Free (?:Trainings|Resources)", "Five Pillars"
     )
     html = _rename_menu_item(html, MY_STORY_MENU_ID, "My Story", "About Greg")
-    html = _ensure_software_item(html)
+    html = _ensure_product_links(html)
     style_pattern = re.compile(
         r'<style id="dc-simplified-navigation">.*?</style>', re.S | re.I
     )

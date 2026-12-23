@@ -30,12 +30,32 @@ class SimplifyNavigationTests(unittest.TestCase):
         self.assertNotIn(">Trades<", result)
         self.assertNotIn(">Blog<", result)
         self.assertNotIn(">Podcast<", result)
-        self.assertEqual(result.count(">Free Resources<"), 2)
+        self.assertEqual(result.count(">Five Pillars<"), 2)
+        self.assertEqual(result.count('href="/5-pillars-free-trainings/"'), 2)
+        self.assertEqual(result.count('href="https://tools.develop-coaching.com"'), 2)
+        self.assertEqual(result.count('tabindex="-1">Free Tools</a>'), 1)
         self.assertEqual(result.count(">About Greg<"), 2)
         self.assertEqual(result.count("/schedule-a-call/"), 1)
         self.assertIn(">Contact<", result)
         self.assertEqual(result.count('id="dc-simplified-navigation"'), 1)
         self.assertIn("grid-template-columns: minmax(0, 1fr) auto", result)
+        self.assertEqual(simplify_main_navigation(result), result)
+
+    def test_replaces_home_only_when_the_logo_links_home(self):
+        menu = (
+            '<ul><li class="menu-item-9180"><a href="/">Home</a></li>'
+            '<li class="menu-item-software"><a href="/software/">Software</a></li>'
+            '<li class="menu-item-16753"><a href="/5-pillars-free-trainings/">'
+            'Free Resources</a></li></ul>'
+        )
+        self.assertIn(">Home</a>", simplify_main_navigation(menu))
+        logo = '<div class="elementor-element-f54cf12"><a href="/">Logo</a></div>'
+        result = simplify_main_navigation(logo + menu)
+        self.assertNotIn(">Home</a>", result)
+        self.assertIn(logo, result)
+        self.assertEqual(result.count(">Software</a>"), 1)
+        self.assertEqual(result.count(">Free Tools</a>"), 1)
+        self.assertIn('href="/5-pillars-free-trainings/">Five Pillars</a>', result)
         self.assertEqual(simplify_main_navigation(result), result)
 
     def test_leaves_podcast_and_blog_content_links_untouched(self):
