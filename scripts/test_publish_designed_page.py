@@ -193,7 +193,8 @@ def main() -> None:
         "main site navigation present",
         'class="elementor elementor-4222 elementor-location-header"' in html
         and 'class="dc2-nav__links"' not in html
-        and "Free Resources" in html
+        and "Five Pillars" in html
+        and "Free Tools" in html
         and "Client Wins" in html
         and "About Greg" in html,
     )

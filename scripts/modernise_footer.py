@@ -52,6 +52,7 @@ FOOTER = """<footer id="site-footer" class="dc-site-footer" data-dc-modern-foote
       <img src="/wp-content/uploads/2022/11/Screenshot-2022-08-15-at-11.07-1.svg" alt="Develop Coaching" loading="lazy">
     </a>
     <div class="dc-site-footer__links">
+      <a href="https://tools.develop-coaching.com">Free Tools</a>
       <a href="mailto:hello@develop-coaching.com">hello@develop-coaching.com</a>
       <a href="https://www.facebook.com/developcoach/" target="_blank" rel="noopener">Facebook</a>
       <a href="https://www.linkedin.com/company/developcoaching/" target="_blank" rel="noopener">LinkedIn</a>
@@ -73,9 +74,11 @@ def add_priority_home_links(html: str, relative_path: str) -> str:
         return html
     links_anchor = '<div class="dc-site-footer__links">'
     if 'href="/blog/"' not in html:
+        tools_link = '<a href="https://tools.develop-coaching.com">Free Tools</a>'
+        anchor = tools_link if tools_link in html else links_anchor
         html = html.replace(
-            links_anchor,
-            links_anchor + '\n      <a href="/blog/">Blog</a>',
+            anchor,
+            anchor + '\n      <a href="/blog/">Blog</a>',
             1,
         )
     terms_anchor = '<a href="/corporate-structure-notice/">Corporate Structure Notice</a>'
