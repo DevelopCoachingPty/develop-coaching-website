@@ -1,51 +1,35 @@
 {
   "slug": "how-to-get-into-property-development",
   "pillar": "Plan",
-  "title": "How to Get Into Property Development From Construction",
-  "meta_description": "How to move from construction into property development: the seven stages, how to control a site without buying it, and the mistake that ends most developers.",
-  "h1": "How to Get Into Property Development From Construction",
+  "title": "How to Get Into Property Development as a UK Builder",
+  "meta_description": "How UK builders move into residential property development without draining contracting cash flow: SPV setup, appraisal maths and seven clear stages.",
+  "h1": "How to Get Into Property Development From Construction in the UK",
   "hero_subtitle": "A practical guide for contractors thinking about moving into development.",
   "intro": {
-    "answer": "The build is the part you already know. Sourcing, appraising and planning are where development is won or lost, and all three happen long before anyone is on site.",
+    "answer": "Established UK builders get into residential property development safely by starting with one to three units inside a separate SPV limited company, keeping contracting cash flow ring-fenced, and pricing their own build at full commercial rates. Run a conservative residual appraisal before offering on land, and close sourcing, planning, funding, construction and exit one stage at a time.",
     "image": {
       "src": "/wp-content/uploads/2021/09/builders.jpg",
       "alt": "A residential development under construction",
       "width": 1920,
       "height": 1271
     },
-    "roadmap": "This guide is drawn from a conversation with Bryn Little, whose family business has been in land and development for three generations. It covers the seven stages of a development, which one is hardest, how to control a site without buying it outright, the risks in joint ventures, and the single mistake that ends most developers."
+    "roadmap": "This guide covers the seven stages of a development, a worked appraisal with real numbers, how much money you actually need, how to control a site without buying it outright, the risks in joint ventures, and the one mistake that ends more developers than any other."
   },
   "briefing": {
     "eyebrow": "Development site briefing",
     "title": "Scaling Too Fast Is What Ends Developers",
-    "intro": "Asked what stops developers succeeding long term, Bryn Little did not hesitate. It is not planning, funding or the market. It is scaling up too quickly, and he has watched it happen repeatedly, both in his own acquisition business and among the SME developers his family consults with.",
+    "intro": "Asked what stops developers succeeding long term, Bryn Little did not hesitate.",
     "panels": [
       {
         "heading": "What does scaling too fast actually look like?",
         "paragraphs": [
-          "Someone is already involved in property. They have a portfolio, or they are doing refurbishments, or small schemes. Then they jump straight to a twenty unit development.",
-          "The step is too big. The systems, the funding and the experience have not grown with the ambition, and the scheme exposes all three at once."
-        ]
-      },
-      {
-        "heading": "The seven stages, one gate at a time",
-        "paragraphs": [
-          "Bryn's business works through these in order, closing each one before opening the next."
-        ],
-        "steps": [
-          "Sourcing opportunities.",
-          "Appraising them, and working out whether they are viable.",
-          "Securing the site.",
-          "Planning.",
-          "Funding.",
-          "Construction.",
-          "Exit."
+          "The systems, the funding and the experience have not grown with the ambition."
         ]
       }
     ],
     "review": {
       "label": "Worth knowing",
-      "text": "Bryn's own family business moved gradually, starting with one or two units and a small conversion while the contracting work carried on. The hardest stage, he says, is always the one you are facing next."
+      "text": "Bryn's own family business moved gradually, starting with one or two units and a small conversion while the contracting work carried on."
     },
     "cta": {
       "text": "Explore the Plan pillar resources",
@@ -54,5 +38,5 @@
   },
   "brief_before_heading": "What Are the Seven Stages of a Development?",
   "intro_replaces_paragraphs": 1,
-  "date_modified": "2026-09-02T00:00:00+10:00"
+  "date_modified": "2026-12-24T07:00:00+11:00"
 }
