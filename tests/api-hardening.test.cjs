@@ -93,7 +93,9 @@ test('M2 a workshop refund after its £45 credit was spent on the course tells o
   assert.equal(alert.reason, 'workshop_refund_credit_used');
   assert.equal(alert.email, 'double@example.com');
   assert.equal(alert.amount_paid_gbp, '45.00');
-  await deliver('charge.refunded', { id: charge.id });
+  const again = await deliver('charge.refunded', { id: charge.id });
+  assert.equal(again.status, 200, 'not a silent failure that Stripe would keep retrying');
+  assert.equal(again.body.outcome, 'credit_already_used');
   assert.equal(fake.notifications.length, 1, 'a redelivery sends nothing more');
 });
 
@@ -122,6 +124,27 @@ test('M3 the 3-payment limit is attached even if the pay-in-full price was archi
   await assert.rejects(ttc.startCheckout(stripe, { email: 'new@example.com', businessName: 'New Co', plan: 'full', attemptId: crypto.randomUUID(), clock: fake.now }, c), /prices missing/);
 });
 
+test('M3 archiving the monthly price after the limit is attached never breaks the daily check', async () => {
+  const { fake, stripe, c, sent, notifier, join } = await world();
+  const live = await join('running@example.com', 'monthly');
+  const ended = await join('finished@example.com', 'monthly');
+  for (const s of [live, ended]) await ttc.fulfil(stripe, s.id, c, { notifier });
+  fake.endSubscription(ended.subscription);
+  for (const p of Object.values(fake.db.prices)) if (p.lookup_key === ttc.instalmentLookupKey(c, 90000)) p.active = false;
+  sent.length = 0;
+  const r = await ttc.dailyCheck(stripe, c, { notifier });
+  assert.equal(r.checked, 2);
+  assert.deepEqual(r.errors, []);
+  assert.deepEqual(sent, [], 'no false alert every morning');
+  // A plan that still needs its limit is never passed over quietly.
+  fake.db.prices[Object.keys(fake.db.prices).find((id) => fake.db.prices[id].lookup_key === ttc.instalmentLookupKey(c, 90000))].active = true;
+  const late = await join('late@example.com', 'monthly');
+  for (const p of Object.values(fake.db.prices)) if (p.lookup_key === ttc.instalmentLookupKey(c, 90000)) p.active = false;
+  await assert.rejects(ttc.fulfil(stripe, late.id, c, { notifier }), /instalment price missing/);
+  assert.deepEqual((await ttc.dailyCheck(stripe, c, { notifier })).unscheduledFixed, [late.id]);
+  assert.deepEqual(sent.map((x) => x.reason), ['daily_check']);
+});
+
 // ---------------- Abuse limits ----------------
 
 test('A1 failed bot checks never use up a real buyer\'s email allowance', async () => {
@@ -148,6 +171,20 @@ test('A1 failed bot checks never use up a real buyer\'s email allowance', async 
   handler._reset();
 });
 
+test('A1 an email that is not text is refused with a 400, never a crash', async () => {
+  const handler = require('../www/api/ttc-checkout');
+  handler._reset();
+  await withEnv({ STRIPE_TTC_SECRET_KEY: 'sk_test_fake', TTC_SIGNING_SECRET: SIGNING, TTC_TURNSTILE_SECRET: ttc.TURNSTILE_TEST_PASS }, async () => {
+    for (const email of [{ toString: 1 }, { toString: 1, valueOf: 1 }, ['a@example.com'], 42, true, null]) {
+      const res = fakeRes();
+      await handler({ method: 'POST', headers: { host: PREVIEW }, body: { email, businessName: 'Test Co', plan: 'full', attemptId: crypto.randomUUID(), turnstileToken: 'XXXX' } }, res);
+      assert.equal(res.code, 400, JSON.stringify(email));
+      assert.equal(res.body.status, 'invalid');
+    }
+  });
+  handler._reset();
+});
+
 test('A2 the limiter keeps a bounded history per id and still makes the same decisions', () => {
   const { createLimiter } = require('../www/api/_lib/rate-limit');
   const rules = [[60, 6], [3600, 30]];
@@ -155,12 +192,28 @@ test('A2 the limiter keeps a bounded history per id and still makes the same dec
   // The reference: unbounded history, the straightforward definition of the rules.
   const all = [];
   const reference = (now) => { all.push(now); return rules.some(([sec, max]) => all.filter((t) => now - t < sec * 1000).length > max); };
+  // Bursts a fraction of a second apart, over a minute between bursts. Four rounds start clean (an
+  // hour later), then four in a row overlap, so old hits expire while newer ones still count: keeping the
+  // wrong end of the history gives a wrong answer there. Both rules must switch on and off, and the
+  // history cap must really be reached.
   let now = 1_800_000_000_000;
-  for (let i = 0; i < 4000; i += 1) {
-    now += [50, 900, 11_000, 125_000, 700_000][(i * 7 + (i >> 5)) % 5];
-    assert.equal(limiter.limited('one', now), reference(now), `request ${i}`);
-    assert.ok(limiter.size('one') <= 31);
+  const seen = { refused: 0, allowed: 0, hourRuleOnly: 0, atCap: 0 };
+  for (let round = 0; round < 80; round += 1) {
+    now += round % 8 < 4 ? 3_650_000 : 1_500_000;
+    for (let burst = 0; burst < 14; burst += 1) {
+      now += 65_000;
+      for (let i = 0; i < [2, 5, 9, 3, 12][(burst + round) % 5]; i += 1) {
+        now += 100 + ((i * 37) % 200);
+        const refused = limiter.limited('one', now);
+        assert.equal(refused, reference(now), `round ${round}, burst ${burst}, request ${i}`);
+        assert.ok(limiter.size('one') <= 31);
+        seen[refused ? 'refused' : 'allowed'] += 1;
+        if (refused && i < 6) seen.hourRuleOnly += 1; // six or fewer this minute: only the hourly rule can refuse
+        if (limiter.size('one') === 31) seen.atCap += 1;
+      }
+    }
   }
+  assert.ok(Object.values(seen).every((n) => n > 500), `not exercised enough: ${JSON.stringify(seen)}`);
   for (const id of ['two', 'three', 'four']) limiter.limited(id, now);
   assert.equal(limiter.size('one'), 0, 'the oldest id is dropped past maxIds');
   assert.equal(limiter.limited('', now), false);

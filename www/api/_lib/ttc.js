@@ -144,7 +144,7 @@ function safeEqual(a, b) {
 }
 
 const hmac = (secret, text) => crypto.createHmac('sha256', secret).update(text).digest('base64url');
-const normEmail = (e) => String(e || '').trim().toLowerCase();
+const normEmail = (e) => (typeof e === 'string' ? e.trim().toLowerCase() : ''); // JSON input can be any type
 
 /**
  * Business name from the join form: trimmed, inner spaces collapsed, 2 to 100 characters of plain text
@@ -709,8 +709,7 @@ async function fulfil(stripe, sessionId, c = config(), opts = {}) {
   if (!isPaid(s)) return { sessionId, outcome: 'ignored_unpaid' };
   const customerId = typeof s.customer === 'string' ? s.customer : s.customer.id;
   const amounts = s.mode === 'subscription' ? String(s.metadata.ttc_instalments || '').split(',').filter(Boolean).map(Number) : null;
-  if (s.mode === 'subscription' && !(amounts && amounts.length)) throw new Error('instalment checkout without its payment plan');
-  const instalments = amounts ? await resolveInstalments(stripe, c, amounts) : null;
+  if (amounts && !(amounts.length && amounts.every((a) => Number.isInteger(a) && a > 0))) throw new Error('instalment checkout without its payment plan');
   const email = sessionEmail(s);
   const result = { sessionId, customer: customerId, plan: s.metadata.ttc_plan, outcome: 'fulfilled' };
 
@@ -728,6 +727,9 @@ async function fulfil(stripe, sessionId, c = config(), opts = {}) {
     if (subLive && scheduleId) {
       const sched = await stripe.get(`/subscription_schedules/${scheduleId}`);
       if (!(sched.metadata && sched.metadata.ttc_role === 'course_instalments') && !['canceled', 'completed', 'released'].includes(sched.status)) {
+        // Prices are looked up only when the limit still has to be written, so archiving them after sales
+        // close never breaks the daily check for plans that already have it.
+        const instalments = await resolveInstalments(stripe, c, amounts);
         const limit = {
           end_behavior: 'cancel', proration_behavior: 'none',
           metadata: { ttc_cohort: c.cohort, ttc_role: 'course_instalments' },
