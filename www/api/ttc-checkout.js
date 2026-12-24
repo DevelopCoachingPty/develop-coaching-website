@@ -7,12 +7,12 @@
 //                             the card notice and the 3-payment tick wording (exact text and id).
 // Drops into develop-coaching-website/www/api/ next to the old workshop checkout.
 const ttc = require('./_lib/ttc');
-const { createLimiter, clientIp } = require('./_lib/rate-limit');
+const { createLimiter, clientIp, network } = require('./_lib/rate-limit');
 
 // Best effort, per serverless instance (see _lib/rate-limit.js). Turnstile is the main bot check, and a
 // Vercel firewall rate-limit rule on /api/ttc-checkout/ is the outer wall.
 const limiters = {
-  ip: createLimiter([[60, 6], [3600, 30]]), // 6 a minute, 30 an hour per IP
+  ip: createLimiter([[60, 6], [3600, 30]]), // 6 a minute, 30 an hour per visitor
   email: createLimiter([[600, 5], [3600, 10]]), // 5 in 10 minutes, 10 an hour per email address
 };
 const limited = (kind, id, now) => limiters[kind].limited(id, now);
@@ -49,7 +49,7 @@ async function handler(req, res) {
   const allowedOrigins = c.allowedHosts.map((h) => `${/^(localhost|127\.)/.test(h) ? 'http' : 'https'}://${h}`);
   if (req.headers.origin && !allowedOrigins.includes(req.headers.origin)) return res.status(403).json({ error: 'Invalid origin' });
   const ip = clientIp(req);
-  if (limited('ip', ip)) return res.status(429).json(TOO_MANY);
+  if (limited('ip', network(ip))) return res.status(429).json(TOO_MANY);
   let body;
   try {
     const raw = typeof req.body === 'string' ? req.body : JSON.stringify(req.body || {});
