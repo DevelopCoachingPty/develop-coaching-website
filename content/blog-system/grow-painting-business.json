@@ -1,19 +1,19 @@
 {
   "slug": "grow-painting-business",
   "pillar": "Scale",
-  "title": "How to Grow a Painting and Decorating Business",
-  "meta_description": "How to grow a painting business: pick a niche and own it, build a portfolio that sells, use social proof, and keep clients so repeat work does the growing.",
-  "h1": "How to Grow a Painting and Decorating Business",
+  "title": "How to Grow Your Painting Business: UK Contractor Guide",
+  "meta_description": "How to grow your painting business past domestic day rates: win commercial contracts, price by m2 output, build tender packs, and run site squads.",
+  "h1": "How to Grow Your Painting and Decorating Business",
   "hero_subtitle": "A practical guide for decorators working every hour with a bank balance that will not move.",
   "intro": {
-    "answer": "A full diary with thin margins is not growth, it is burnout on a ladder. The decorators who scale past £300k and £500k share one habit: they treat the business like a business rather than a day-rate hustle.",
+    "answer": "To grow a painting and decorating business beyond a full diary with thin margins, tighten your niche and move into repeatable commercial contracts alongside high-value residential work. Build a main-contractor tender pack, price packages by measured square-metre output instead of guesswork day rates, and install working-foreman squads so you focus on pipeline and profit.",
     "image": {
       "src": "/wp-content/uploads/2026/01/Grow-painting-business.webp",
       "alt": "Painting and decorating team working in a residential room",
       "width": 1024,
       "height": 1024
     },
-    "roadmap": "This guide covers five moves: picking a niche and owning it, building a visual portfolio that sells, using social proof, investing in efficiency rather than more hours, and keeping clients so repeat work does the growing for you."
+    "roadmap": "Here’s how to grow a painting business the smart way, with better clients, stronger branding, and smoother delivery that adds real profit to every brushstroke."
   },
   "briefing": {
     "eyebrow": "Decorating growth site briefing",
@@ -50,24 +50,11 @@
       "href": "/5-pillars-free-trainings/scale/"
     }
   },
-  "heading_rewrites": {
-    "You can’t grow painting business if you’re forever chasing quotes and juggling jobs. Growth comes from systems, not chaos.": "Growth Comes From Systems, Not Chaos"
-  },
-  "brief_before_heading": "Growth Comes From Systems, Not Chaos",
+  "brief_before_heading": "Moving From Domestic Decorating Into Repeatable Commercial Painting Contracts",
   "related_service": {
     "text": "Explore decorating business coaching",
     "href": "/decorating-business-coach/"
   },
   "intro_replaces_paragraphs": 4,
-  "date_modified": "2026-08-31T00:00:00+10:00",
-  "text_replacements": [
-    {
-      "find": "five pillars — Plan, Attract, Convert, Deliver, and Scale — this fits under",
-      "replace": "five pillars: Plan, Attract, Convert, Deliver and Scale. This fits under"
-    },
-    {
-      "find": "#EcoPaint — tag your area",
-      "replace": "#EcoPaint. Tag your area"
-    }
-  ]
+  "date_modified": "2026-12-25T07:00:00+11:00"
 }

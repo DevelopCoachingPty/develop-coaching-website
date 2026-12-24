@@ -1,19 +1,19 @@
 {
   "slug": "how-to-stop-wasting-time-on-quotes",
   "pillar": "Convert",
-  "title": "How to Stop Wasting Time on Quotes",
-  "meta_description": "How to stop wasting time on quotes: standardise the request, use the right tools, set response standards, and evaluate every quote the same way.",
-  "h1": "How to Stop Wasting Time on Quotes",
+  "title": "How to Stop Wasting Time on Construction Quotes: 5 Steps",
+  "meta_description": "Stop wasting hours on construction quotes that go nowhere. Use this 5-step pre-quote filter to qualify enquiries, cut errors, and speed up bookings.",
+  "h1": "How to Stop Wasting Time on Construction Quotes",
   "hero_subtitle": "A practical guide to getting your estimating hours back without losing work.",
   "intro": {
-    "answer": "Construction professionals spend around 15 hours a week preparing quotes. That is almost two full working days, and most of it is spent on requests that were never going to convert.",
+    "answer": "To stop wasting time on construction quotes, qualify every enquiry on a 10-minute phone call before visiting site. Confirm a realistic budget ballpark, check drawings and decision-makers, use a paid pre-construction agreement on complex schemes, and present finished quotes live in a booked meeting rather than emailing figures out and hoping.",
     "image": {
       "src": "/wp-content/uploads/2019/06/Wasting-time-on-quotes.webp",
       "alt": "A builder buried in paperwork preparing construction quotes",
       "width": 1024,
       "height": 1024
     },
-    "roadmap": "This guide covers four changes: streamlining how quote requests arrive, using technology to manage them, setting communication standards so the back and forth stops, and evaluating quotes with a method rather than a feeling."
+    "roadmap": "This guide covers streamlining how quote requests arrive, using technology to manage them, and setting communication standards so the back and forth stops."
   },
   "briefing": {
     "eyebrow": "Estimating site briefing",
@@ -49,12 +49,9 @@
       "href": "/5-pillars-free-trainings/convert/"
     }
   },
-  "heading_rewrites": {
-    "Streamline Your Quote Request Process": "How do you streamline the quote request process?"
-  },
-  "brief_before_heading": "How do you streamline the quote request process?",
+  "brief_before_heading": "A Five-Step Pre-Quote Qualification Filter That Cuts Wasted Site Visits and Speeds Up Bookings",
   "intro_replaces_paragraphs": 4,
-  "date_modified": "2026-08-31T00:00:00+10:00",
+  "date_modified": "2026-12-25T07:00:00+11:00",
   "text_replacements": [
     {
       "find": "src=\"/wp-content/uploads/2024/08/Rectangle-175.webp\" alt=\"\"",
