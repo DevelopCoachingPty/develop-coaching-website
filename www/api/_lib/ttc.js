@@ -343,28 +343,29 @@ function instalmentPlan(c) {
   return { amounts, distinct: [...new Set(amounts)] };
 }
 
-/**
- * opts.instalmentAmounts: resolve these instalment prices whatever the current switch says
- * (fulfilment reads them from the paid checkout, so a later config change cannot strand a buyer).
- */
-async function resolvePrices(stripe, c, { instalmentAmounts = null } = {}) {
+/** Everything a new checkout needs, or an error (never a checkout on a missing or changed price). */
+async function resolvePrices(stripe, c) {
   const full = await priceByLookup(stripe, c.fullLookupKey);
   const ok = full && full.unit_amount === c.fullPence && full.currency === 'gbp' && full.type === 'one_time';
   if (!ok) throw new Error('TTC prices missing or not as expected');
-  const out = { full, instalments: null };
-  const amounts = instalmentAmounts || (c.instalmentsEnabled ? instalmentPlan(c).amounts : null);
-  if (amounts) {
-    const byAmount = {};
-    for (const amount of new Set(amounts)) {
-      const p = await priceByLookup(stripe, instalmentLookupKey(c, amount));
-      if (!recurringGbp(p, amount, 'month')) throw new Error('TTC instalment price missing');
-      // On the 3-payment product, or Checkout would not show "3 payments only" (re-run setup.js).
-      if ((p.product && p.product.id) !== c.instalmentProductId && p.product !== c.instalmentProductId) throw new Error('TTC instalment price is not on the 3-payment product');
-      byAmount[amount] = p;
-    }
-    out.instalments = { amounts, byAmount };
+  return { full, instalments: c.instalmentsEnabled ? await resolveInstalments(stripe, c, instalmentPlan(c).amounts) : null };
+}
+
+/**
+ * The monthly prices for these amounts. Fulfilment passes the amounts from the paid checkout, so a later
+ * config change cannot strand a buyer, and needs no other price: an archived pay-in-full price must never
+ * stop the 3-payment limit being attached.
+ */
+async function resolveInstalments(stripe, c, amounts) {
+  const byAmount = {};
+  for (const amount of new Set(amounts)) {
+    const p = await priceByLookup(stripe, instalmentLookupKey(c, amount));
+    if (!recurringGbp(p, amount, 'month')) throw new Error('TTC instalment price missing');
+    // On the 3-payment product, or Checkout would not show "3 payments only" (re-run setup.js).
+    if ((p.product && p.product.id) !== c.instalmentProductId && p.product !== c.instalmentProductId) throw new Error('TTC instalment price is not on the 3-payment product');
+    byAmount[amount] = p;
   }
-  return out;
+  return { amounts, byAmount };
 }
 
 /** TTC_TERMS_VERSION: a real calendar date YYYY-MM-DD, from the default to 2027-12-31; otherwise the default. */
@@ -483,20 +484,26 @@ async function grantWorkshopCredit(stripe, email, c, source = 'manual', opts = {
   return { email, customerId: customer.id, code, created: true };
 }
 
-/** Workshop refunded: switch off any unused £45 code for that email. */
+/**
+ * Workshop refunded: switch off any unused £45 code for that email. `used` lists codes already spent on a
+ * course payment (nothing to switch off: ops decides).
+ */
 async function revokeWorkshopCredit(stripe, email, c) {
   email = normEmail(email);
   if (!validEmail(email)) throw new Error('invalid email');
   let revoked = 0;
+  const used = [];
   for (const cus of await findTtcCustomers(stripe, email, c)) {
-    const res = await stripe.get('/promotion_codes', { customer: cus.id, coupon: c.couponId, active: 'true', limit: 10 });
+    // Not only active codes: Stripe switches a code off once it is fully redeemed.
+    const res = await stripe.get('/promotion_codes', { customer: cus.id, coupon: c.couponId, limit: 100 });
     for (const p of res.data) {
-      if (p.times_redeemed >= (p.max_redemptions || 1)) continue;
+      if (p.times_redeemed >= (p.max_redemptions || 1)) { used.push(p); continue; }
+      if (!p.active) continue;
       await stripe.post(`/promotion_codes/${p.id}`, { active: false, metadata: { revoked: 'workshop_refund' } });
       revoked += 1;
     }
   }
-  return { email, revoked };
+  return { email, revoked, used };
 }
 
 const sessionEmail = (s) => (s.customer_details && s.customer_details.email) || s.customer_email || '';
@@ -703,7 +710,7 @@ async function fulfil(stripe, sessionId, c = config(), opts = {}) {
   const customerId = typeof s.customer === 'string' ? s.customer : s.customer.id;
   const amounts = s.mode === 'subscription' ? String(s.metadata.ttc_instalments || '').split(',').filter(Boolean).map(Number) : null;
   if (s.mode === 'subscription' && !(amounts && amounts.length)) throw new Error('instalment checkout without its payment plan');
-  const prices = await resolvePrices(stripe, c, { instalmentAmounts: amounts });
+  const instalments = amounts ? await resolveInstalments(stripe, c, amounts) : null;
   const email = sessionEmail(s);
   const result = { sessionId, customer: customerId, plan: s.metadata.ttc_plan, outcome: 'fulfilled' };
 
@@ -724,7 +731,7 @@ async function fulfil(stripe, sessionId, c = config(), opts = {}) {
         const limit = {
           end_behavior: 'cancel', proration_behavior: 'none',
           metadata: { ttc_cohort: c.cohort, ttc_role: 'course_instalments' },
-          phases: schedulePhases(prices.instalments, sched.phases[0].start_date, c),
+          phases: schedulePhases(instalments, sched.phases[0].start_date, c),
         };
         if (opts.dryRun) (opts.log || console.log)(`WOULD POST /v1/subscription_schedules/${scheduleId} (3-payment limit)`);
         else await stripe.post(`/subscription_schedules/${scheduleId}`, limit, `ttc-sched-update-${scheduleId}`);
@@ -988,7 +995,8 @@ async function buybackTally(stripe, subscriptionId) {
  * not refunded or still open). A plan cancelled by hand first is handled the same way. Only a held
  * duplicate (stopped for another reason) and a completed plan with nothing open stay quiet.
  * A partial refund changes nothing but says so plainly, once. A workshop ticket: its unused £45 code
- * is revoked. The charge is re-read at our pinned API version (event payloads follow the endpoint's).
+ * is revoked; if that code was already spent on the course, ops is told once (the buyer has the £45 twice).
+ * The charge is re-read at our pinned API version (event payloads follow the endpoint's).
  */
 async function onChargeRefunded(stripe, chargeSnap, c, workshopPriceId, opts = {}) {
   if (!chargeSnap || !chargeSnap.id) return 'ignored';
@@ -1044,7 +1052,15 @@ async function onChargeRefunded(stripe, chargeSnap, c, workshopPriceId, opts = {
   const s = res.data[0];
   if (!s || !hasPrice(s, workshopPriceId) || !sessionEmail(s)) return 'ignored';
   const r = await revokeWorkshopCredit(stripe, sessionEmail(s), c);
-  return r.revoked ? 'credit_revoked' : 'no_unused_credit';
+  if (r.revoked) return 'credit_revoked';
+  if (!r.used.length) return 'no_unused_credit';
+  const spent = r.used[0];
+  const k = stampKey('ttc_wr', charge.id); // once per refunded ticket, stamped after the alert so a failed send is retried
+  if (!(spent.metadata && spent.metadata[k])) {
+    await notify(notificationPayload('needs_attention', c, { email: r.email, keyId: charge.id, reason: 'workshop_refund_credit_used', amountPaidPence: charge.amount, details: `workshop ticket refunded, but its ${pounds(c.creditPence)} credit was already used on a course payment. Check whether the course payment was refunded too; nothing has been changed automatically.` }), c, opts);
+    if (!opts.dryRun) await stripe.post(`/promotion_codes/${spent.id}`, { metadata: { [k]: String(Math.floor(Date.now() / 1000)) } });
+  }
+  return 'credit_already_used';
 }
 
 /**
@@ -1164,7 +1180,7 @@ module.exports = {
   splitPence, instalmentPlan, instalmentLookupKey, schedulePhases, priceByLookup, cleanAttribution,
   instalmentLine, instalmentLimit, instalmentConsent, consentMetadata, textMetadata, firstNameFrom,
   resolvePrices, placeState, ttcSessions, isPaid, isTtcCustomer, expireQuietly,
-  ensureCustomer, findTtcCustomers, creditCode, workshopCredit, grantWorkshopCredit, revokeWorkshopCredit, grantCreditsFromWorkshopSales, workshopBuyers, redactSecrets,
+  ensureCustomer, findTtcCustomers, creditCode, workshopCredit, grantWorkshopCredit, revokeWorkshopCredit, grantCreditsFromWorkshopSales, workshopBuyers, fullyRefunded, redactSecrets,
   verifyTurnstile, TURNSTILE_TEST_PASS, TURNSTILE_TEST_FAIL, holdToken, checkHoldToken, startCheckout,
   fulfil, verifySignature, normEmail, validEmail, cleanBusinessName,
   salesClosed, hostKeyProblem, stopInstalments, voidOpenInvoices, buybackTally, onInvoicePaymentFailed, onInstalmentsEnded, dailyCheck, notificationPayload, notify, onChargeRefunded,
