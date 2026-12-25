@@ -46,3 +46,29 @@ test('the homepage tools section points to the live tools and Monday jobs', () =
   assert.doesNotMatch(section, /ChatGPT|Claude/i);
   validSchema('index.html');
 });
+
+test('Sam and Nathan are never given the £1.4M figure', () => {
+  const figure = /1\.4\s*(m\b|mn\b|million)/i;
+  const page = read('sam-and-nathan-testimonial/index.html');
+  // Drop drawing data, where 1.4 is only a coordinate.
+  assert.doesNotMatch(page.replace(/<svg[\s\S]*?<\/svg>/gi, ''), figure);
+  assert.ok(page.includes('"We wanted to do larger scale projects more, and make more money"'));
+  validSchema('sam-and-nathan-testimonial/index.html');
+
+  // On shared pages, check the story card or FAQ around each mention.
+  let mentions = 0;
+  for (const file of files.filter(name => name.endsWith('.html') && !name.startsWith('sam-and-nathan'))) {
+    const text = read(file);
+    for (const match of text.matchAll(/Sam (?:and|&amp;|&#038;|&) Nathan/gi)) {
+      mentions += 1;
+      const before = text.slice(0, match.index);
+      const after = text.slice(match.index);
+      const from = Math.max(before.lastIndexOf('<article'), before.lastIndexOf('<details'),
+        before.lastIndexOf('<button'), before.lastIndexOf('"@type"'), match.index - 1500);
+      const ends = ['</article>', '</details>', '</button>', '"@type"'].map(tag => after.indexOf(tag)).filter(n => n > 0);
+      const card = text.slice(from, match.index + Math.min(1500, ...ends));
+      assert.doesNotMatch(card, figure, file);
+    }
+  }
+  assert.ok(mentions > 0);
+});
