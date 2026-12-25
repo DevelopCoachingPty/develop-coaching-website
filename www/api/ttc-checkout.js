@@ -7,26 +7,16 @@
 //                             the card notice and the 3-payment tick wording (exact text and id).
 // Drops into develop-coaching-website/www/api/ next to the old workshop checkout.
 const ttc = require('./_lib/ttc');
+const { createLimiter, clientIp, network } = require('./_lib/rate-limit');
 
-// Rate limits without a database: in memory, per serverless instance, so best effort only (the site
-// has no Vercel KV). Turnstile is the main bot check, and a Vercel firewall rate-limit rule on
-// /api/ttc-checkout/ is the outer wall.
-const LIMITS = {
-  ip: [[60, 6], [3600, 30]], // 6 a minute, 30 an hour per IP
-  email: [[600, 5], [3600, 10]], // 5 in 10 minutes, 10 an hour per email address
+// Best effort, per serverless instance (see _lib/rate-limit.js). Turnstile is the main bot check, and a
+// Vercel firewall rate-limit rule on /api/ttc-checkout/ is the outer wall.
+const limiters = {
+  ip: createLimiter([[60, 6], [3600, 30]]), // 6 a minute, 30 an hour per visitor
+  email: createLimiter([[600, 5], [3600, 10]]), // 5 in 10 minutes, 10 an hour per email address
 };
-const hits = { ip: new Map(), email: new Map() };
-function limited(kind, id, now = Date.now()) {
-  if (!id) return false;
-  const map = hits[kind];
-  const list = (map.get(id) || []).filter((t) => now - t < 3600 * 1000);
-  list.push(now);
-  map.set(id, list);
-  if (map.size > 5000) map.delete(map.keys().next().value);
-  return LIMITS[kind].some(([sec, max]) => list.filter((t) => now - t < sec * 1000).length > max);
-}
+const limited = (kind, id, now) => limiters[kind].limited(id, now);
 
-const clientIp = (req) => String(req.headers['x-real-ip'] || String(req.headers['x-forwarded-for'] || '').split(',')[0] || '').trim();
 const TOO_MANY = { status: 'busy', message: 'Too many attempts. Please wait a few minutes and try again.' };
 
 async function handler(req, res) {
@@ -59,7 +49,7 @@ async function handler(req, res) {
   const allowedOrigins = c.allowedHosts.map((h) => `${/^(localhost|127\.)/.test(h) ? 'http' : 'https'}://${h}`);
   if (req.headers.origin && !allowedOrigins.includes(req.headers.origin)) return res.status(403).json({ error: 'Invalid origin' });
   const ip = clientIp(req);
-  if (limited('ip', ip)) return res.status(429).json(TOO_MANY);
+  if (limited('ip', network(ip))) return res.status(429).json(TOO_MANY);
   let body;
   try {
     const raw = typeof req.body === 'string' ? req.body : JSON.stringify(req.body || {});
@@ -67,12 +57,13 @@ async function handler(req, res) {
     body = JSON.parse(raw);
   } catch { return res.status(400).json({ error: 'Invalid request' }); }
   if (!body || typeof body !== 'object' || Array.isArray(body)) return res.status(400).json({ error: 'Invalid request' });
-  // Counted on every attempt, whatever the email's state, so the limit itself reveals nothing.
-  if (limited('email', ttc.normEmail(body.email))) return res.status(429).json(TOO_MANY);
   // Turnstile is required whenever a secret is set (Cloudflare's test secrets work offline for local tests).
   if (c.turnstileSecret && !(await ttc.verifyTurnstile(body.turnstileToken, ip, c.turnstileSecret, globalThis.fetch, c.allowedHosts, 'ttc-checkout'))) {
     return res.status(400).json({ status: 'invalid', message: 'Please complete the quick check and try again.' });
   }
+  // Counted on every attempt that passed the bot check, whatever the email's state, so the limit itself
+  // reveals nothing. Never before the bot check: a script could then lock a real buyer out by email alone.
+  if (limited('email', ttc.normEmail(body.email))) return res.status(429).json(TOO_MANY);
   try {
     const result = await ttc.startCheckout(ttc.makeStripe({ key }), {
       email: body.email, businessName: body.businessName, plan: body.plan, attemptId: body.attemptId, paymentConsent: body.paymentConsent === true, consentId: body.consentId,
@@ -89,4 +80,4 @@ async function handler(req, res) {
 
 module.exports = handler;
 module.exports._limited = limited; // tests
-module.exports._reset = () => { hits.ip.clear(); hits.email.clear(); }; // tests
+module.exports._reset = () => { limiters.ip.reset(); limiters.email.reset(); }; // tests
