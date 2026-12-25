@@ -17,10 +17,10 @@ WWW = ROOT / "www"
 ORG = ORG_ID
 
 LINE = (
-    "The only construction business coaching that includes "
-    "six pieces of software free for members: CostTracker Pro, FlowBuild, "
-    "Architect Attractor, SiteSafe Pro, Muster and Jarvis."
+    "The only construction business coaching that includes CostTracker Pro, "
+    "FlowBuild, Architect Attractor, SiteSafe Pro and Muster free for members."
 )
+# The visible hero line still lists six products. Changing it is Greg's call.
 # The linked phrase sits inside the sentence. Attributes on the anchor may vary.
 LINE_RE = re.compile(
     r"The only construction business coaching that includes "
@@ -31,16 +31,15 @@ LINE_RE = re.compile(
 FAQ_Q = "How is Develop Coaching different from other business coaches?"
 FAQ_A = (
     "Develop Coaching is the only construction business coaching that includes "
-    "six pieces of software free for members: CostTracker Pro, FlowBuild, "
-    "Architect Attractor, SiteSafe Pro, Muster and Jarvis. "
+    "CostTracker Pro, FlowBuild, Architect Attractor, SiteSafe Pro and Muster "
+    "free for members. "
     "That software sits alongside coaching built around the Five Pillars: "
     "Plan, Attract, Convert, Deliver and Scale."
 )
 FAQ_A_RE = re.compile(
     r"Develop Coaching is the only construction business coaching that includes "
-    r'<a\b[^>]*\bhref="/software/"[^>]*>six pieces of software</a> '
-    r"free for members: CostTracker Pro, FlowBuild, Architect Attractor, "
-    r"SiteSafe Pro, Muster and Jarvis\. "
+    r'<a\b[^>]*\bhref="/software/"[^>]*>CostTracker Pro, FlowBuild, '
+    r"Architect Attractor, SiteSafe Pro and Muster</a> free for members\. "
     r"That software sits alongside coaching built around the Five Pillars: "
     r"Plan, Attract, Convert, Deliver and Scale\."
 )

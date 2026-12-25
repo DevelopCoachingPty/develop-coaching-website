@@ -1,5 +1,6 @@
 """Software pages state that every product is free for Develop Coaching members,
 and carry SoftwareApplication JSON-LD that matches the prices rendered on the page.
+Jarvis keeps its visible page but is left out of the JSON-LD.
 
 Run from the repo root: python3 -m unittest scripts.test_software_membership
 """
@@ -18,8 +19,8 @@ MEMBERSHIP = "/courses/mastermind-course/"
 
 FAQ_Q = "Is the software free for Develop Coaching members?"
 FAQ_A = (
-    "Yes. CostTracker Pro, FlowBuild, Architect Attractor, SiteSafe Pro, Muster and Jarvis "
-    "are included free with Develop Coaching membership. Architect Attractor is UK only. "
+    "Yes. CostTracker Pro, FlowBuild, Architect Attractor, SiteSafe Pro, Muster and the AI "
+    "office assistant are included free with Develop Coaching membership. Architect Attractor is UK only. "
     "SiteSafe Pro is not yet available in Australia. Not a member? Use the pricing on this page."
 )
 
@@ -63,6 +64,14 @@ PRODUCTS = {
         "price_key": "jv",
         "note": "Jarvis is included free with Develop Coaching membership.",
     },
+}
+# Visible on the site, deliberately absent from structured data.
+NOT_IN_SCHEMA = {"jarvis"}
+SCHEMA_PRODUCTS = {k: v for k, v in PRODUCTS.items() if k not in NOT_IN_SCHEMA}
+# Each product's own site, where it has one.
+SAME_AS = {
+    "costtracker-pro": "https://costtrackerpro.develop-coaching.com/",
+    "architect-attractor": "https://leads.develop-coaching.com/free-monday-jobs",
 }
 
 
@@ -135,13 +144,20 @@ class SoftwareMembershipCopy(unittest.TestCase):
 
 
 class SoftwareSchema(unittest.TestCase):
+    def test_products_left_out_of_schema_have_no_application_node(self):
+        for slug in NOT_IN_SCHEMA:
+            html = load(SOFTWARE / slug / "index.html")
+            types = [node["@type"] for node in jsonld_nodes(html)]
+            self.assertNotIn("SoftwareApplication", types)
+            self.assertEqual(install(html, path=SOFTWARE / slug / "index.html"), html)
+
     def test_jsonld_parses_and_matches_visible_uk_monthly_prices(self):
         hub = load(SOFTWARE / "index.html")
         hub_nodes = jsonld_nodes(hub)
         item_list = next(node for node in hub_nodes if node["@type"] == "ItemList")
-        self.assertEqual(item_list["numberOfItems"], 6)
+        self.assertEqual(item_list["numberOfItems"], 5)
         listed = {el["item"]["url"]: el for el in item_list["itemListElement"]}
-        self.assertEqual(len(listed), 6)
+        self.assertEqual(len(listed), 5)
 
         faq = next(node for node in hub_nodes if node["@type"] == "FAQPage")
         first = faq["mainEntity"][0]
@@ -149,7 +165,7 @@ class SoftwareSchema(unittest.TestCase):
         self.assertEqual(first["acceptedAnswer"]["text"], FAQ_A)
         self.assertNotIn("aggregateRating", json.dumps(hub_nodes))
 
-        for position, (slug, spec) in enumerate(PRODUCTS.items(), start=1):
+        for position, (slug, spec) in enumerate(SCHEMA_PRODUCTS.items(), start=1):
             with self.subTest(slug=slug):
                 html = load(SOFTWARE / slug / "index.html")
                 nodes = jsonld_nodes(html)
@@ -160,6 +176,8 @@ class SoftwareSchema(unittest.TestCase):
                 self.assertEqual(app["name"], spec["name"])
                 self.assertEqual(app["url"], url)
                 self.assertEqual(app["@id"], url + "#software")
+                self.assertEqual(app.get("sameAs"), SAME_AS.get(slug))
+                self.assertEqual(listed[url]["item"].get("sameAs"), SAME_AS.get(slug))
                 self.assertEqual(app["applicationCategory"], "BusinessApplication")
                 self.assertEqual(app["operatingSystem"], "Web")
                 self.assertIn(f">{app['description']}</p>", html)

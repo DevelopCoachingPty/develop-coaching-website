@@ -73,12 +73,13 @@ SAME_AS = [
     "https://www.youtube.com/@Greg.wilkes",
 ]
 
-# Greg confirmed this claim. It is the Organization description so answer
-# engines read it on every page. Reinstalling structured data keeps it.
+# The Organization description answer engines read on every page. It names the
+# products without a count, so it stays true beside the visible "six pieces of
+# software" line until Greg decides on that copy. Reinstalling keeps it.
+# tests/structured-data.test.cjs checks the retired product name stays out.
 ORG_DESCRIPTION = (
-    "The only construction business coaching that includes six pieces of "
-    "software free for members: CostTracker Pro, FlowBuild, Architect Attractor, "
-    "SiteSafe Pro, Muster and Jarvis."
+    "The only construction business coaching that includes CostTracker Pro, "
+    "FlowBuild, Architect Attractor, SiteSafe Pro and Muster free for members."
 )
 
 ORGANIZATION = {
