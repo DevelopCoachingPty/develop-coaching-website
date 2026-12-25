@@ -201,12 +201,12 @@
  },
  {
   "source": "/book-scales-session",
-  "destination": "/book-scale-session/",
+  "destination": "/schedule-a-call/",
   "permanent": true
  },
  {
   "source": "/dtc-call-only",
-  "destination": "/book-scales-session/",
+  "destination": "/schedule-a-call/",
   "permanent": true
  },
  {
@@ -226,7 +226,7 @@
  },
  {
   "source": "/the-build-and-scale-summit",
-  "destination": "/the-build-scale-summit/",
+  "destination": "/5-pillars-free-trainings/",
   "permanent": true
  },
  {
@@ -421,7 +421,7 @@
  },
  {
   "source": "/elementor-13208",
-  "destination": "/new-how-a-va-will-save-you-10-hours-a-week-and-make-you-more-%f0%9f%a4%91/",
+  "destination": "/va/",
   "permanent": true
  },
  {
@@ -1016,7 +1016,7 @@
  },
  {
   "source": "/about-me",
-  "destination": "/about-greg-wilkes",
+  "destination": "/about-greg-wilkes/",
   "permanent": true
  },
  {
@@ -1036,7 +1036,7 @@
  },
  {
   "source": "/home-v2",
-  "destination": "/home-2/",
+  "destination": "/",
   "permanent": true
  },
  {
@@ -1071,7 +1071,7 @@
  },
  {
   "source": "/elementor-3066",
-  "destination": "/15-minute-scale-session/",
+  "destination": "/schedule-a-call/",
   "permanent": true
  },
  {
@@ -1136,252 +1136,252 @@
  },
  {
   "source": "/design-and-technical-drawings",
-  "destination": "/drawings/",
+  "destination": "/design-and-build-contractor/",
   "permanent": true
  },
  {
   "source": "/turn-your-property-into-a-luxurious-home",
-  "destination": "/turn-your-property-into-luxurious-home/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/planning-permission-for-a-loft-conversion",
-  "destination": "/planning-permission-for-loft-conversion/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/home-extension-with-wow-factor-part-1",
-  "destination": "/home-extension-guide-experts-required/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/home-extension-with-wow-factor-part-2",
-  "destination": "/home-extension-guide-planningpermission/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/home-extension-with-wow-factor-part-3",
-  "destination": "/home-extension-guide-extension-types/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/creating-a-home-extension-with-the-wow-factor-part-4-roofs",
-  "destination": "/home-extension-guide-roofs/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/home-extension-with-the-wow-factor-windows-and-doors",
-  "destination": "/home-extension-guide-windows-doors/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/the-home-extension-process",
-  "destination": "/home-extension-guide-the-process/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/creating-home-extension-wow-factor-heating-electric",
-  "destination": "/home-extension-guide-electrics/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/home-extension-with-wow-factor-natural-light",
-  "destination": "/home-extension-guide-natural-light/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/home-extension-with-wow-factor-electrical-light",
-  "destination": "/home-extension-guide-electrical-light/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/home-extension-with-the-wow-factor-part-10-smart-technology",
-  "destination": "/home-extension-guide-smart-technology/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/services/extensions",
-  "destination": "/services/home-extensions/",
+  "destination": "/design-and-build-contractor/",
   "permanent": true
  },
  {
   "source": "/part-7-8-part-guide-ideal-loft-conversion-inspiring-bathroom-design-ideas",
-  "destination": "/inspiring-bathroom-design-ideas/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/part-6-8-part-guide-ideal-loft-conversion-storage",
-  "destination": "/practical-storage-solutions/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/need-additional-space-house-considered-converting-garage",
-  "destination": "/convert-garage-for-additional-space/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/cant-go-can-go-basement-conversions-create-space",
-  "destination": "/basement-conversions-create-space/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/turn-40k-investment-into-260k-roi-within-10-weeks",
-  "destination": "/40k-investment-to-260k-roi-in-10-weeks/",
+  "destination": "/how-to-get-into-property-development/",
   "permanent": true
  },
  {
   "source": "/thinking-getting-new-kitchen-advice-get-started",
-  "destination": "/new-kitchen-advice/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/planning-loft-conversion-things-need-know",
-  "destination": "/planning-loft-conversion-things-to-know/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/planning-house-extension-things-need-know",
-  "destination": "/planning-house-extension-things-to-know/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/creating-space-hide-away-loft-become-retreat",
-  "destination": "/creating-space-loft-can-become-retreat/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/black-friday-sale-starts-now-2-5-discount-off-quote",
-  "destination": "/black-friday-sale-starts-now/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/welcome-jeffery-wilkes-building-contractors-ltd-blog",
-  "destination": "/welcome-to-the-jeffery-and-wilkes-blog/",
+  "destination": "/about-greg-wilkes/",
   "permanent": true
  },
  {
   "source": "/transform-home-save-money-stylish-renovation",
-  "destination": "/transform-home-with-stylish-renovation/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/planning-house-extension-loft-conversion-summer-start-process-now",
-  "destination": "/planning-home-extension-loft-conversion/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/home-renovations-extensions-disabilities",
-  "destination": "/home-renovation-extension-disabilities/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/home-extensions-three-great-ideas-for-your-home-extension",
-  "destination": "/3-great-ideas-for-your-home-extension/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/home-extensions-home-extension-london-earn-fortune-next-year",
-  "destination": "/home-extension-london-earn-a-fortune/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/got-january-blues-weve-got-great-home-improvement-ideas-excite",
-  "destination": "/great-home-improvement-ideas/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/ensure-choosing-right-company-refurbish-home",
-  "destination": "/choosing-right-company-refurbish-home/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/choose-right-refurbishment-service-london",
-  "destination": "/choose-refurbishment-service-london/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/6-compelling-reasons-need-loft-conversion",
-  "destination": "/6-reasons-you-need-a-loft-conversion/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/stylish-home-renovation-london-can-make-house-home",
-  "destination": "/stylish-home-renovation-in-london/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/refurbish-property-give-space-live-breathe-grow",
-  "destination": "/space-to-live-breathe-and-grow/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/extension-bungalow-best-decision-can-make",
-  "destination": "/an-extension-to-your-bungalow/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/5-reasons-ealing-one-best-places-live-london",
-  "destination": "/5-reasons-to-live-in-ealing-london/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/how-can-you-add-the-wow-factor-to-your-home",
-  "destination": "/add-the-wow-factor-to-your-home/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/cant-decide-benefit-home-extension-home-refurbishment",
-  "destination": "/home-extension-or-home-refurbishment/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/how-can-i-fund-the-renovation-for-my-dream-home",
-  "destination": "/how-can-i-fund-my-renovation/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/deciding-which-builder-to-choose-for-your-project-can-be-difficult",
-  "destination": "/choosing-a-builder-can-be-difficult/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/permitted-development-neighbourhood-consultation-scheme",
-  "destination": "/the-neighbourhood-consultation-scheme/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/new-19c-double-storey-extension",
-  "destination": "/19c-double-storey-extension/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/part-5-8-part-guide-ideal-loft-conversion-heating-lighting",
-  "destination": "/heating-and-lighting/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/part-4-of-our-8-part-guide-to-your-ideal-loft-conversion-loft-staircases",
-  "destination": "/loft-staircases/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/part-3-8-part-guide-ideal-loft-conversion-use-natural-light-create-amazing-space",
-  "destination": "/how-to-use-natural-light/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/ideal-loft-conversion-part-2-types-of-loft-conversion",
-  "destination": "/types-of-loft-conversion/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/your-ideal-loft-conversion-part-1-of-our-8-part-guide",
-  "destination": "/your-ideal-loft-conversion/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/part-8-of-our-8-part-guide-to-your-ideal-loft-conversion-latest-technology",
-  "destination": "/using-latest-technology/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
@@ -1391,197 +1391,197 @@
  },
  {
   "source": "/blog/10-jobs-to-protect-your-home-this-winter.html",
-  "destination": "/10-jobs-protect-home-winter/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/blog/are-you-considering-a-new-or-renovated-bathroom.html",
-  "destination": "/considering-new-renovated-bathroom/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/blog/new-design-service.html",
-  "destination": "/new-design-service/",
+  "destination": "/design-and-build-contractor/",
   "permanent": true
  },
  {
   "source": "/blog/new-kitchen-advice.html",
-  "destination": "/thinking-getting-new-kitchen-advice-get-started/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/blog/loft-conversion-need-to-know.html",
-  "destination": "/planning-loft-conversion-things-need-know/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/blog/house-extension-advice.html",
-  "destination": "/planning-house-extension-things-need-know/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/blog/loft-conversion-design-advice.html",
-  "destination": "/ideas-advice-designing-loft-conversion/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/blog/if-you-need-additional-space-in-your-house-have-you-considered-converting-your-garage.html",
-  "destination": "/need-additional-space-house-considered-converting-garage/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/blog/house-extension-benefits.html",
-  "destination": "/can-extend-home-benefits-2/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/blog/home-adaptations-for-those-with-disabilities.html",
-  "destination": "/home-adaptations-disabilities/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/blog/planning-for-summer.html",
-  "destination": "/planning-house-extension-loft-conversion-summer-start-process-now/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/ideas-outside-home-improvements",
-  "destination": "/blog/home-improvements.html",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/blog/help-i-have-no-space-and-cannot-afford-to-move.html",
-  "destination": "/help-no-space-cannot-afford-move/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/blog/top-ten-tips-to-add-value-to-your-home.html",
-  "destination": "/top-ten-tips-add-value-home/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/blog/how-to-add-20-per-cent-to-your-property-price.html",
-  "destination": "/want-add-20-property-price-heres/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/blog/staircases-for-loft-conversions-ideas-to-explore.html",
-  "destination": "/staircases-loft-conversions-ideas-explore/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/blog/turn-your-end-of-year-bonus-into-an-investment.html",
-  "destination": "/turn-end-year-bonus-investment/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/blog/january-blues.html",
-  "destination": "/got-january-blues-weve-got-great-home-improvement-ideas-excite/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/blog/getting-the-builders-in-how-long-is-it-likely-to-take.html",
-  "destination": "/getting-builders-long-likely-take/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/blog/how-to-add-space-to-your-west-london-home.html",
-  "destination": "/cant-go-can-go-basement-conversions-create-space/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/blog/basement-conversions-to-create-more-space.html",
-  "destination": "/cant-go-can-go-basement-conversions-create-space/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/blog/what-to-do-with-your-teenagers-when-they-have-outgrown-your-house.html",
-  "destination": "/teenagers-theyve-outgrown-house/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/blog/getting-roi-from-your-home-extension.html",
-  "destination": "/getting-roi-home-extension/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/blog/5-reasons-ealing-is-one-of-the-best-places-to-live-in-london.html",
-  "destination": "/5-reasons-ealing-one-best-places-live-london/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/blog/how-to-add-wow-factor-with-a-home-extension.html",
-  "destination": "/add-wow-factor-home-extension/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/blog/how-to-create-rooms-that-improve-your-wellbeing.html",
-  "destination": "/create-rooms-improve-wellbeing/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/blog/can-you-have-it-all-creating-space-and-the-wow-factor.html",
-  "destination": "/can-creating-space-wow-factor/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/blog/5-tips-for-adding-style-to-your-loft-conversion.html",
-  "destination": "/5-tips-adding-style-loft-conversion/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/blog/could-your-loft-become-your-retreat.html",
-  "destination": "/creating-space-hide-away-loft-become-retreat/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/blog/cost-of-commuting-vs-extending-your-london-home.html",
-  "destination": "/cost-commuting-vs-extending-london-home/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/blog/how-can-i-extend-my-home-and-what-are-the-benefits.html",
-  "destination": "/can-extend-home-benefits/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/blog/home-renovations-and-extensions-for-those-with-disabilities.html",
-  "destination": "/home-renovations-extensions-disabilities/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/blog/the-benefits-of-a-loft-conversion.html",
-  "destination": "/benefits-loft-conversion/",
+  "destination": "/blog/",
   "permanent": true
  },
  {
   "source": "/blog/we-are-having-a-refurbishment-of-our-own.html",
-  "destination": "/jeffery-wilkes-excited-announce-refurbishment/",
+  "destination": "/about-greg-wilkes/",
   "permanent": true
  },
  {
   "source": "/blog/business-for-good-how-we-re-all-making-a-difference.html",
-  "destination": "/business-good-making-difference/",
+  "destination": "/about-greg-wilkes/",
   "permanent": true
  },
  {
   "source": "/public-sector.php",
-  "destination": "/services/commercial/",
+  "destination": "/design-and-build-contractor/",
   "permanent": true
  },
  {
   "source": "/disabled-adaptations.php",
-  "destination": "/design-and-build/",
+  "destination": "/design-and-build-contractor/",
   "permanent": true
  },
  {
   "source": "/about.html",
-  "destination": "/why-jw/",
+  "destination": "/about-greg-wilkes/",
   "permanent": true
  },
  {
   "source": "/loft-conversions.php",
-  "destination": "/services/loft-conversions/",
+  "destination": "/design-and-build-contractor/",
   "permanent": true
  },
  {
@@ -1591,67 +1591,67 @@
  },
  {
   "source": "/galleries/public-sector.html",
-  "destination": "/portfolio/",
+  "destination": "/about-greg-wilkes/",
   "permanent": true
  },
  {
   "source": "/galleries/extensions.html",
-  "destination": "/portfolio/",
+  "destination": "/about-greg-wilkes/",
   "permanent": true
  },
  {
   "source": "/installation-services/roofing-carpentry.html",
-  "destination": "/design-and-build/",
+  "destination": "/design-and-build-contractor/",
   "permanent": true
  },
  {
   "source": "/installation-services/public-sector.html",
-  "destination": "/services/commercial/",
+  "destination": "/design-and-build-contractor/",
   "permanent": true
  },
  {
   "source": "/plumber.html",
-  "destination": "/design-and-build/",
+  "destination": "/design-and-build-contractor/",
   "permanent": true
  },
  {
   "source": "/installation-services/luxury-bathrooms.html",
-  "destination": "/services/refurbishments/",
+  "destination": "/design-and-build-contractor/",
   "permanent": true
  },
  {
   "source": "/installation-services/kitchens.html",
-  "destination": "/services/refurbishments/",
+  "destination": "/design-and-build-contractor/",
   "permanent": true
  },
  {
   "source": "/electrical-services.html",
-  "destination": "/design-and-build/",
+  "destination": "/design-and-build-contractor/",
   "permanent": true
  },
  {
   "source": "/installation-services/eco-lofts.html",
-  "destination": "/services/loft-conversions/",
+  "destination": "/design-and-build-contractor/",
   "permanent": true
  },
  {
   "source": "/installation-services/disabled-adaptations.html",
-  "destination": "/design-and-build/",
+  "destination": "/design-and-build-contractor/",
   "permanent": true
  },
  {
   "source": "/extensions/planning-permission-faq-s.html",
-  "destination": "/services/home-extensions/",
+  "destination": "/design-and-build-contractor/",
   "permanent": true
  },
  {
   "source": "/about/references-and-testimonials.html",
-  "destination": "/portfolio/",
+  "destination": "/about-greg-wilkes/",
   "permanent": true
  },
  {
   "source": "/galleries/loft-conversions.html",
-  "destination": "/portfolio/",
+  "destination": "/about-greg-wilkes/",
   "permanent": true
  },
  {
@@ -1661,27 +1661,27 @@
  },
  {
   "source": "/luxury-bathrooms.html",
-  "destination": "/services/refurbishments/",
+  "destination": "/design-and-build-contractor/",
   "permanent": true
  },
  {
   "source": "/extensions.html",
-  "destination": "/services/home-extensions/",
+  "destination": "/design-and-build-contractor/",
   "permanent": true
  },
  {
   "source": "/loft-conversions/loft-conversion-faq-s.html",
-  "destination": "/services/loft-conversions/",
+  "destination": "/design-and-build-contractor/",
   "permanent": true
  },
  {
   "source": "/loft-conversions.html",
-  "destination": "/services/loft-conversions",
+  "destination": "/design-and-build-contractor/",
   "permanent": true
  },
  {
   "source": "/www.develop-coaching.com/about-me",
-  "destination": "www.develop-coaching.com/about-greg-wilkes",
+  "destination": "/about-greg-wilkes/",
   "permanent": true
  },
  {
@@ -1691,7 +1691,7 @@
  },
  {
   "source": "/how-to-understand-a-pl-report",
-  "destination": "/profit-and-loss-report/",
+  "destination": "/profit-and-loss-statement-for-small-construction-company/",
   "permanent": true
  },
  {
