@@ -2,6 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 
 const site = path.join(__dirname, '..', 'www');
 const read = file => fs.readFileSync(path.join(site, file), 'utf8');
@@ -71,4 +72,39 @@ test('Sam and Nathan are never given the £1.4M figure', () => {
     }
   }
   assert.ok(mentions > 0);
+});
+
+test('the finished 5 Profit Leaks workshop sells nothing and makes no unsourced claim', () => {
+  const page = read('5-profit-leaks-workshop/index.html');
+  assert.doesNotMatch(page, /13(th)?\s+(of\s+)?August|August\s+13|2026-08-13/i);
+  assert.doesNotMatch(page, /buy\.stripe\.com|Grab Your Spot|countdown/i);
+  assert.doesNotMatch(page, /£350,000|£300,000|£100k|Dominic|remortgag|breaking even/i);
+  assert.match(page, /This workshop has finished/);
+  for (const href of ['/live-workshop-jan/', '/book-a-call/', 'https://tools.develop-coaching.com',
+    'https://leads.develop-coaching.com/free-monday-jobs']) {
+    assert.ok(page.includes(`href="${href}"`), href);
+    if (href.startsWith('/')) assert.ok(fs.existsSync(path.join(site, href, 'index.html')), href);
+  }
+  assert.match(page, /up to 10 local approved residential planning jobs/i);
+  validSchema('5-profit-leaks-workshop/index.html');
+  // The old structured data described a £45 ticket with a refund and a replay.
+  assert.doesNotMatch(page, /"@type":"FAQPage"/);
+});
+
+test('the next live workshop card comes down when the session ends', () => {
+  const page = read('5-profit-leaks-workshop/index.html');
+  const card = page.match(/data-show-until="([^"]+)">([\s\S]*?)<\/div>/);
+  assert.equal(card[1], '2027-01-06T21:00:00Z');
+  assert.match(card[2], /Wednesday 6 January 2027, 7\.30pm UK/);
+  const script = page.match(/<script>(\s*\/\/ Take a dated event down[\s\S]*?)<\/script>/)[1];
+  const hiddenAt = iso => {
+    const el = { hidden: false, getAttribute: () => card[1] };
+    vm.runInNewContext(script, {
+      document: { querySelectorAll: () => [el] },
+      Date: { now: () => Date.parse(iso), parse: Date.parse },
+    });
+    return el.hidden;
+  };
+  assert.equal(hiddenAt('2027-01-06T20:59:59Z'), false);
+  assert.equal(hiddenAt('2027-01-06T21:00:00Z'), true);
 });
