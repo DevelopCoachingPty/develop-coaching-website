@@ -693,7 +693,7 @@ fbq('track', 'ViewContent', {content_name: 'Trade to Company Live LP'});
 <body>
 
 <!-- Sticky top bar (v6): name, date, live countdown, book button. The progress track stays
-     hidden until the live Stripe count reads at least one real ticket (goal 100, not a seat cap). -->
+     hidden until the live Stripe count reads at least 15 real tickets (goal 100, not a seat cap). -->
 <div class="signup-bar" id="signupBar">
     <div class="signup-main">
         <div class="signup-text"><span><span data-programme-name>Trade to Company</span> Live</span><span class="sep">|</span><span>Wed 6 January, 7.30pm UK</span><span class="sep">|</span><strong data-countdown-days>Starts 6 January</strong></div>
@@ -1470,12 +1470,14 @@ fbq('track', 'ViewContent', {content_name: 'Trade to Company Live LP'});
 })();
 </script>
 <script>
-/* Ticket progress bar (hidden until the first real sale) + booking popup. Both read the live ticket count (a number only, no
+/* Ticket progress bar + booking popup. Both stay hidden until SHOW_FROM real tickets are
+   booked, so a near-empty count is never shown. Both read the live ticket count (a number only, no
    names) from the Stripe to Sheet counter. The bar fills towards 100. The popup only runs
-   once real tickets exist, and says "just booked" only when the count goes up while the
+   once SHOW_FROM real tickets exist, and says "just booked" only when the count goes up while the
    page is open. No made-up names or bookings. */
 (function(){
   var GOAL = 100;
+  var SHOW_FROM = 15; // bar and popup stay hidden below this many real tickets
   var COUNT_URL = 'https://script.google.com/macros/s/AKfycbws4yTQd_cn_ivipitjA2tx-Zv6vfWYJscIpieohlGyYzlW-KncmpEWfxA6rCwGPilxWg/exec?count=1';
   var EVENT = 'trade-to-company-live-jan-2027';
   var bar = document.getElementById('signupBar');
@@ -1485,7 +1487,7 @@ fbq('track', 'ViewContent', {content_name: 'Trade to Company Live LP'});
   function setBar(n){
     if (!bar) return;
     var track = bar.querySelector('.signup-track');
-    if (n < 1) { track.hidden = true; bar.classList.remove('has-count'); return; }
+    if (n < SHOW_FROM) { track.hidden = true; bar.classList.remove('has-count'); return; }
     track.hidden = false; bar.classList.add('has-count');
     track.setAttribute('aria-valuenow', Math.min(n, GOAL));
     bar.querySelector('.signup-fill').style.width = Math.min(100, Math.max(4, n / GOAL * 100)) + '%';
@@ -1502,10 +1504,10 @@ fbq('track', 'ViewContent', {content_name: 'Trade to Company Live LP'});
       if (!d || d.event !== EVENT) return;
       var n = parseInt(d.count, 10) || 0;
       setBar(n);
-      if (last !== null && n > last) {
+      if (n >= SHOW_FROM && last !== null && n > last) {
         show('<strong>Someone just booked a seat</strong><small>' + n + ' ' + word(n) + ' booked for 6 January</small>');
-      } else if (n >= 1 && !timer) {
-        // First popup after 20s, then every 45s, while real tickets exist.
+      } else if (n >= SHOW_FROM && !timer) {
+        // First popup after 20s, then every 45s, once SHOW_FROM real tickets exist.
         var msg = function(){ return '<strong>' + last + ' ' + word(last) + ' booked a seat</strong><small>Trade to Company Live, 6 January</small>'; };
         setTimeout(function(){ show(msg()); }, 20000);
         timer = setInterval(function(){ show(msg()); }, 45000);
