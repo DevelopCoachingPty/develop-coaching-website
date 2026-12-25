@@ -74,6 +74,8 @@ async function handleStripeWebhook({ payload, signature, host, env = process.env
       const full = await stripe.get(`/checkout/sessions/${obj.id}`, { expand: ['line_items'] });
       const email = (full.customer_details && full.customer_details.email) || full.customer_email;
       if (price && email && ((full.line_items && full.line_items.data) || []).some((li) => li.price && li.price.id === price)) {
+        // Stripe does not promise event order: a sale delivered (or retried) after its refund gets no credit.
+        if (await ttc.fullyRefunded(stripe, full)) return ok({ outcome: 'ignored_refunded' });
         await ttc.grantWorkshopCredit(stripe, email, c, `workshop_session:${obj.id}`);
         return ok({ outcome: 'credit_granted' });
       }
