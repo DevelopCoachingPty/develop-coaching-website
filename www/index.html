@@ -462,7 +462,7 @@ body.home .elementor-4222 .elementor-element.elementor-element-ed4ad77 img {
 .dc-tools li + li { border-top: 1px solid rgb(255 255 255 / 35%); padding-top: 18px; margin-top: 18px; }
 .dc-tools svg { width: 44px; flex: none; fill: none; stroke: #fdce36; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .dc-tools h3 { font-weight: 700; font-size: 23px; line-height: 1.2; margin-bottom: 4px; }
-.dc-tools__action a {
+.dc-tools__action > a {
   display: inline-block;
   padding: 13px 32px;
   background: #fdce36;
@@ -473,9 +473,11 @@ body.home .elementor-4222 .elementor-element.elementor-element-ed4ad77 img {
   text-transform: uppercase;
   text-decoration: none;
 }
-.dc-tools__action a:hover { background: #fff; color: #0069b1; }
+.dc-tools__action > a:hover { background: #fff; color: #0069b1; }
 .dc-tools a:focus-visible { outline: 3px solid #fff; outline-offset: 5px; }
 .dc-tools__action p { margin-top: 14px; font-size: 16px; }
+.dc-tools__action p a { color: #fff; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.dc-tools__action p a:hover { color: #fdce36; }
 @media (max-width: 767px) {
   .dc-tools { font-size: 18px; }
   .dc-tools__inner { grid-template-columns: 1fr; max-width: 480px; }
@@ -484,7 +486,7 @@ body.home .elementor-4222 .elementor-element.elementor-element-ed4ad77 img {
   .dc-tools svg { width: 36px; }
   .dc-tools h3 { font-size: 20px; }
   .dc-tools__action { text-align: center; }
-  .dc-tools__action a { width: 100%; padding-inline: 12px; }
+  .dc-tools__action > a { width: 100%; padding-inline: 12px; }
 }
 </style>
 </head>
@@ -682,7 +684,7 @@ CONSTRUCTION COMPANY<br></h2>				</div>
     </ul>
     <div class="dc-tools__action">
       <a href="https://tools.develop-coaching.com">See all 24 free tools</a>
-      <p>You can use the tools in ChatGPT and Claude too.</p>
+      <p>Want more jobs to price? <a href="https://leads.develop-coaching.com/free-monday-jobs">Get up to 10 local approved residential planning jobs every Monday, free for 3 months</a>.</p>
     </div>
   </div>
 </section>
