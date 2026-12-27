@@ -1,19 +1,19 @@
 {
   "slug": "grow-carpentry-business",
   "pillar": "Scale",
-  "title": "Grow a Carpentry Business: Six Steps for UK Joiners",
-  "meta_description": "How to grow a carpentry business: stronger pricing, a production system that runs without you, a brand that attracts better clients, and the right partners.",
-  "h1": "Grow a Carpentry Business: Six Steps for UK Joiners",
-  "hero_subtitle": "A practical guide for joinery firms stuck between £300k and £500k.",
+  "title": "How to Grow a Carpentry Business: Margin, Team and Sales",
+  "meta_description": "Practical UK tips to grow a carpentry and joinery business: price for real margin, tighten job costing, hire joiners, and build a steady pipeline.",
+  "h1": "How to Grow a Carpentry and Joinery Business in the UK",
+  "hero_subtitle": "Practical pricing, job costing, hiring, and pipeline systems for UK carpentry and joinery company owners building a profitable firm.",
   "intro": {
-    "answer": "Most carpentry firms sit at £300k to £500k for years, and it is almost never the craftsmanship. The finishes are spot on. What stalls the business is everything around the craft: pricing, branding, scheduling, workflow and hiring.",
+    "answer": "To grow a carpentry business without burning out, price every quote for gross margin and workshop overhead recovery, run post-job costing on labour and materials, standardise workshop-to-site production, hire and supervise joiners around written standards, and build a repeatable pipeline with UK builders, architects, and designers rather than relying on ad-hoc referrals alone.",
     "image": {
       "src": "/wp-content/uploads/2025/12/Joinery-1.png",
       "alt": "A carpentry and joinery workshop producing finished work",
       "width": 1536,
       "height": 1024
     },
-    "roadmap": "This guide covers six moves: pricing like a professional company, building a production system that runs without you, building a brand that attracts high-value clients, partnering with builders and architects, systemising operations, and building a team that multiplies your output."
+    "roadmap": "Growing without burning out needs a simple framework you can repeat, one that reduces chaos and increases margin rather than just adding more work to the same system."
   },
   "briefing": {
     "eyebrow": "Joinery growth site briefing",
@@ -23,8 +23,7 @@
       {
         "heading": "Why do skilled carpentry firms stall?",
         "paragraphs": [
-          "Because outstanding skill and a tight business are different things. Clients rave about the work while the margin quietly disappears into unpriced hours and jobs that overran.",
-          "Growing without burning out needs a simple framework you can repeat, one that reduces chaos and increases margin rather than just adding more work to the same system."
+          "Because outstanding skill and a tight business are different things. Clients rave about the work while the margin quietly disappears into unpriced hours and jobs that overran."
         ]
       },
       {
@@ -33,12 +32,12 @@
           "In order. Each one makes the next one possible."
         ],
         "steps": [
-          "Price like a professional company, not from memory.",
-          "Build a production system that runs without you in it.",
-          "Build a brand that attracts high-value clients.",
-          "Partner with builders, designers and architects.",
-          "Systemise operations so work flows smoothly.",
-          "Build a team that multiplies your output rather than replacing your hours."
+          "Price Carpentry and Joinery Work for Real Margin",
+          "Tighten Quoting and Job Costing on Every Package",
+          "Build a Workshop-to-Site Production Routine",
+          "Hire, Train, and Supervise Joiners Without Chaos",
+          "Build a Repeatable Commercial and Trade Pipeline",
+          "Turn These Habits Into a Scalable Business Plan"
         ]
       }
     ],
@@ -51,15 +50,12 @@
       "href": "/5-pillars-free-trainings/scale/"
     }
   },
-  "heading_rewrites": {
-    "1. Price like a professional carpentry company": "1. How should a carpentry company price?"
-  },
-  "brief_before_heading": "1. How should a carpentry company price?",
+  "brief_before_heading": "Why Skilled Carpentry Businesses Hit a Ceiling",
   "related_service": {
     "text": "Explore carpentry business coaching",
     "href": "/carpentry-business-coach/"
   },
   "intro_replaces_paragraphs": 3,
-  "date_modified": "2026-08-31T00:00:00+10:00",
+  "date_modified": "2026-12-28T07:00:00+11:00",
   "demote_body_h1": true
 }
