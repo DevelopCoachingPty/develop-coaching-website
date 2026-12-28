@@ -15,7 +15,7 @@
 // Stripe events to subscribe: checkout.session.completed, checkout.session.async_payment_succeeded.
 const { verifySignature } = require('./ttc');
 
-const FORWARD_TIMEOUT_MS = 20000; // the counter holds a lock across Sheets, Slack and FlowBuild calls
+const FORWARD_TIMEOUT_MS = 18000; // counter holds a lock across Sheets, Slack, FlowBuild; under Stripe's 20 s
 const EVENTS = new Set(['checkout.session.completed', 'checkout.session.async_payment_succeeded']);
 
 /** True when the checkout is a paid workshop ticket the counter should see. */
@@ -94,7 +94,9 @@ async function handleTicketRelay({ payload, signature, env = process.env, fetch:
     return { status: 502, body: { error: 'retry' } };
   }
   if (result.ok) {
-    console.log('[ticket-relay] forwarded', event.id, session.id, result.why);
+    // 'ignored (not ...' on a ticket sale usually means the counter's workshop settings were not
+    // rolled over (EVENT_ID, PAYMENT_LINK_ID, CREATED_AFTER), so make it stand out in the logs.
+    (result.why.startsWith('ignored') ? console.warn : console.log)('[ticket-relay] forwarded', event.id, session.id, result.why);
     return { status: 200, body: { forwarded: true } };
   }
   console.error('[ticket-relay] counter refused', event.id, session.id, result.why);
