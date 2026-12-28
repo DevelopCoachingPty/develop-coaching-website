@@ -15,7 +15,7 @@
 // Stripe events to subscribe: checkout.session.completed, checkout.session.async_payment_succeeded.
 const { verifySignature } = require('./ttc');
 
-const FORWARD_TIMEOUT_MS = 10000;
+const FORWARD_TIMEOUT_MS = 20000; // the counter holds a lock across Sheets, Slack and FlowBuild calls
 const EVENTS = new Set(['checkout.session.completed', 'checkout.session.async_payment_succeeded']);
 
 /** True when the checkout is a paid workshop ticket the counter should see. */
@@ -27,13 +27,49 @@ function isTicketSale(session, paymentLinkId) {
   return Boolean(meta.event_id || meta.event);
 }
 
+// The counter's doPost replies 'ok' (recorded, or a duplicate it already had) or
+// 'ignored (not ...)' (its own date floor / event filter said no; retrying will not change that).
+// Anything else ('error: ...', 'ignored (wrong event type)', an HTML error page) means the sale
+// was NOT recorded, so Stripe must retry.
+const ECHO_PREFIX = 'https://script.googleusercontent.com/';
+function counterAccepted(text) {
+  const t = String(text || '').trim();
+  return t === 'ok' || t.startsWith('ignored (not ');
+}
+
+/**
+ * POSTs the event to the Apps Script and reads its real answer. Apps Script runs doPost on the
+ * POST, then 302s to a one-time script.googleusercontent.com URL holding doPost's output.
+ * Returns { ok, why } (why is a short, PII-free label for logs).
+ */
+async function forwardToCounter(fetchImpl, counterUrl, body, timeoutMs) {
+  const signal = AbortSignal.timeout(timeoutMs); // one budget for both requests
+  const res = await fetchImpl(counterUrl, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body, redirect: 'manual', signal,
+  });
+  let text;
+  if (res.status === 302) {
+    const location = res.headers.get('location') || '';
+    if (!location.startsWith(ECHO_PREFIX)) return { ok: false, why: 'redirect elsewhere' };
+    const echo = await fetchImpl(location, { method: 'GET', redirect: 'error', signal });
+    if (echo.status !== 200) return { ok: false, why: `echo ${echo.status}` };
+    text = await echo.text();
+  } else if (res.status === 200) {
+    text = await res.text();
+  } else {
+    return { ok: false, why: `status ${res.status}` };
+  }
+  return counterAccepted(text) ? { ok: true, why: String(text).trim().slice(0, 20) } : { ok: false, why: 'counter did not record' };
+}
+
 /** Returns { status, body } for the HTTP wrapper to send. */
 async function handleTicketRelay({ payload, signature, env = process.env, fetch: fetchImpl = fetch, timeoutMs = FORWARD_TIMEOUT_MS }) {
-  const secret = env.STRIPE_TICKET_RELAY_WEBHOOK_SECRET;
-  const counterUrl = env.TICKET_COUNTER_URL;
-  if (!secret || !counterUrl) {
+  const secret = String(env.STRIPE_TICKET_RELAY_WEBHOOK_SECRET || '').trim();
+  const counterUrl = String(env.TICKET_COUNTER_URL || '').trim();
+  const paymentLinkId = String(env.TICKET_PAYMENT_LINK_ID || '').trim();
+  if (!secret || !/^https:\/\//.test(counterUrl)) {
     console.error('[ticket-relay] misconfigured, Stripe will retry:',
-      [!secret && 'STRIPE_TICKET_RELAY_WEBHOOK_SECRET', !counterUrl && 'TICKET_COUNTER_URL'].filter(Boolean).join(', '));
+      [!secret && 'STRIPE_TICKET_RELAY_WEBHOOK_SECRET', !/^https:\/\//.test(counterUrl) && 'TICKET_COUNTER_URL'].filter(Boolean).join(', '));
     return { status: 500, body: { error: 'unavailable' } };
   }
   if (payload === null) return { status: 413, body: { error: 'too large' } };
@@ -43,29 +79,26 @@ async function handleTicketRelay({ payload, signature, env = process.env, fetch:
   try { event = JSON.parse(payload); } catch { return { status: 400, body: { error: 'bad json' } }; }
   if (!event || !EVENTS.has(event.type)) return { status: 200, body: { ignored: true } };
   const session = (event.data && event.data.object) || {};
-  if (!isTicketSale(session, env.TICKET_PAYMENT_LINK_ID)) return { status: 200, body: { ignored: true } };
+  if (!isTicketSale(session, paymentLinkId)) return { status: 200, body: { ignored: true } };
 
-  let res;
+  // The counter only accepts checkout.session.completed. A delayed payment (completed arrives unpaid,
+  // then async_payment_succeeded) is sent as completed so the counter records it. The session object
+  // is unchanged; the signature was checked above on the original bytes.
+  const body = event.type === 'checkout.session.completed' ? payload : JSON.stringify({ ...event, type: 'checkout.session.completed' });
+
+  let result;
   try {
-    // Send the exact bytes Stripe signed. redirect: 'manual' because the Apps Script runs on the
-    // POST and then 302s to a result page we do not need.
-    res = await fetchImpl(counterUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: payload,
-      redirect: 'manual',
-      signal: AbortSignal.timeout(timeoutMs),
-    });
+    result = await forwardToCounter(fetchImpl, counterUrl, body, timeoutMs);
   } catch (e) {
     console.error('[ticket-relay] forward failed', event.id, session.id, e && e.name);
     return { status: 502, body: { error: 'retry' } };
   }
-  if (res.status >= 200 && res.status < 400) {
-    console.log('[ticket-relay] forwarded', event.id, session.id, res.status);
+  if (result.ok) {
+    console.log('[ticket-relay] forwarded', event.id, session.id, result.why);
     return { status: 200, body: { forwarded: true } };
   }
-  console.error('[ticket-relay] counter refused', event.id, session.id, res.status);
+  console.error('[ticket-relay] counter refused', event.id, session.id, result.why);
   return { status: 502, body: { error: 'retry' } };
 }
 
-module.exports = { FORWARD_TIMEOUT_MS, isTicketSale, handleTicketRelay };
+module.exports = { FORWARD_TIMEOUT_MS, ECHO_PREFIX, counterAccepted, isTicketSale, handleTicketRelay };

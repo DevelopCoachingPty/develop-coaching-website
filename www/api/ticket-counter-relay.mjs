@@ -5,6 +5,10 @@
 import core from './_lib/webhook-core.js';
 import relay from './_lib/ticket-relay.js';
 
+// Room for the 20 s forward budget (counter POST + its result page) on top of reading the body.
+// Same form as vsl-application.js (module.exports.config).
+export const config = { maxDuration: 25 };
+
 export async function POST(request) {
   const payload = await core.readCappedText(request);
   const { status, body } = await relay.handleTicketRelay({ payload, signature: request.headers.get('stripe-signature') });
