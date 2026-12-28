@@ -1,88 +1,60 @@
 {
   "slug": "delegation-in-construction",
   "pillar": "Scale",
-  "title": "Delegation in Construction: Build a Self-Running Team",
-  "meta_description": "How delegation in construction works: hire leaders rather than workers, write the SOPs down, hold people accountable, and step out of daily operations.",
-  "h1": "Delegation in Construction: Build a Self-Running Team",
-  "hero_subtitle": "A practical guide to getting the business to run when you are not in it.",
+  "title": "Delegation in Construction: A UK Director's Practical Guide",
+  "meta_description": "Learn how to delegate in a UK construction company without losing standards: what to hand over first, site handovers, and weekly reviews. Read the guide.",
+  "h1": "Delegation in Construction: How UK Directors Stop Being the Bottleneck",
+  "hero_subtitle": "A practical guide for £750k to £5M UK construction directors who want quoting, site decisions, and supplier chasing handled properly without every question landing back on their desk.",
+  "search_snippet": "Effective delegation in construction starts by handing over defined outcomes with clear decision limits rather than dumping loose tasks onto busy site staff.",
   "intro": {
-    "answer": "The problem is not that you are not working hard enough. It is that the business lacks the people and the systems to run smoothly without you, which is why most construction companies stall around £1 million.",
+    "answer": "Effective delegation in construction starts by handing over defined outcomes with clear decision limits rather than dumping loose tasks onto busy site staff. UK directors turning over £750k to £5M remove themselves as the bottleneck by transferring supplier chasing, routine site coordination, and estimating prep first, backed by written handover packs and a structured weekly review.",
     "image": {
       "src": "/wp-content/uploads/2025/05/delegation-in-construction.jpg",
       "alt": "A construction team running a project without the owner on site",
       "width": 1536,
       "height": 1024
     },
-    "roadmap": "This guide covers why construction businesses struggle to run independently, then six steps: hiring leaders, documenting the work, building accountability, delegating without micromanaging, removing yourself gradually, and investing in improvement."
+    "roadmap": "This guide sets out a five-step delegation framework for UK building company directors: deciding what to delegate first at £750k to £5M, setting measurable accountability and site handovers, stopping reverse delegation, running a weekly review rhythm, and testing what holds without you."
   },
   "briefing": {
     "eyebrow": "Delegation site briefing",
-    "title": "Worker Dependent to System Dependent",
-    "intro": "Owners trapped in the day to day rarely got there by choice. It happens because every decision routes through the one person who knows how everything is done, and nothing has ever been written down.",
+    "title": "Hand Over Ownership, Not Just Errands",
+    "intro": "Most UK building company directors do not hoard work because they enjoy 60-hour weeks. They hold onto quoting, site calls, and supplier chasing because the last time they handed a task over without clear standards, it came back half-done and cost them margin.",
     "panels": [
       {
-        "heading": "Why do construction businesses stall at £1 million?",
+        "heading": "Why do £750k to £5M directors stay the bottleneck?",
         "paragraphs": [
-          "Because the owner is still doing everything personally. At that size the volume of decisions outgrows one person, and the business hits a ceiling set by their availability rather than by demand.",
-          "Breaking through means shifting from worker dependent to system dependent. That is a different business, not a busier one."
+          "At £500k you can carry every drawing, supplier quote, and client promise in your head. Once you run three or four live projects simultaneously, every decision waiting on your phone slows sites down and pushes your own estimating into evenings and weekends.",
+          "Real delegation in construction means giving capable people clear authority limits, written handover information, and a weekly scoreboard so they can make good calls without ringing you ten times a day."
         ]
       },
       {
-        "heading": "The six steps",
+        "heading": "Five steps to delegate without losing control",
         "paragraphs": [
-          "Each one removes a reason the business currently needs you in the room."
+          "Work through these in order so standards stay tight whilst your diary opens up."
         ],
         "steps": [
-          "Hire leaders, not just workers.",
-          "Document everything, so the standard exists outside your head.",
-          "Implement leadership accountability, so decisions have owners.",
-          "Delegate properly, which means stopping the micromanaging.",
-          "Remove yourself from daily operations gradually rather than overnight.",
-          "Invest in continuous improvement so it keeps getting better without you."
+          "Decide what to delegate first using a clear £750k to £5M director priority order.",
+          "Set measurable accountability and clear quote-to-site handover packs before work starts.",
+          "Stop reverse delegation so solved problems stay with the person who owns the role.",
+          "Run a weekly review rhythm instead of hovering on site or micromanaging daily tasks.",
+          "Test your delegation with planned time away and tighten whatever still routes back to you."
         ]
       }
     ],
     "review": {
       "label": "The test",
-      "text": "Take a week off and see what breaks. Whatever needed you is the next thing to document, and the list is usually shorter than it feels."
+      "text": "Keep a five-day log of every phone call and message that stops your work. Almost every repeated interruption is a decision limit your team does not know they are allowed to make."
     },
     "cta": {
       "text": "Explore the Scale pillar resources",
       "href": "/5-pillars-free-trainings/scale/"
     }
   },
-  "heading_rewrites": {
-    "Why Construction Businesses Struggle to Run Independently": "Why do construction businesses struggle to run without the owner?",
-    "Step 2: Document Everything—Create Clear SOPs": "Step 2: Document Everything and Create Clear SOPs",
-    "Step 4: Delegate Effectively—Stop Micromanaging": "Step 4: Delegate Effectively and Stop Micromanaging"
-  },
-  "brief_before_heading": "Why do construction businesses struggle to run without the owner?",
-  "intro_replaces_paragraphs": 2,
-  "date_modified": "2026-08-31T00:00:00+10:00",
-  "text_replacements": [
-    {
-      "find": "responsible for—and they handle it",
-      "replace": "responsible for, and they handle it"
-    },
-    {
-      "find": "save you minutes today—but delegating effectively",
-      "replace": "save you minutes today, but delegating effectively"
-    },
-    {
-      "find": "gradual, strategic approach—this is where",
-      "replace": "gradual, strategic approach. This is where"
-    },
-    {
-      "find": "Run a test period—take a day or two off",
-      "replace": "Run a test period. Take a day or two off"
-    },
-    {
-      "find": "chained to your business—finally free to focus",
-      "replace": "chained to your business, finally free to focus"
-    },
-    {
-      "find": "well within reach—powered by smart delegation",
-      "replace": "well within reach, powered by smart delegation"
-    }
-  ]
+  "date_modified": "2026-12-29T07:00:00+11:00",
+  "brief_before_heading": "1. Decide What to Delegate First at £750k to £5M",
+  "article_cta": {
+    "text": "Explore the Develop Mastermind",
+    "href": "/courses/mastermind-course/"
+  }
 }

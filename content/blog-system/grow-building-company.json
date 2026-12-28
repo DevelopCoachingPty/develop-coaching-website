@@ -1,89 +1,62 @@
 {
   "slug": "grow-building-company",
   "pillar": "Scale",
-  "title": "How to Grow a Building Company Without Burning Out",
-  "meta_description": "How to grow a building company without burning out: the systems, marketing, specialisation and leadership shift that take a builder past a stuck turnover.",
-  "h1": "How to Grow a Building Company Without Burning Out",
-  "hero_subtitle": "A practical guide for builders whose diary is full and whose profits are not.",
+  "title": "How to Grow a Building Company Without Extra Admin Bloat",
+  "meta_description": "Grow your UK building company from £750k to £5M without bloating admin overhead: protect gross margin, tighten systems, and win better projects. Read more.",
+  "h1": "How to Grow a Building Company Without Bloating Admin Overhead",
+  "hero_subtitle": "A practical guide for UK building company directors scaling from £750k to £5M who want higher net profit and cleaner systems rather than more office staff and longer hours.",
+  "search_snippet": "Growing a UK building company from £750k to £5M without adding layers of admin staff comes down to raising average project value, protecting gross margin, and standardising commercial workflows before chasing extra turnover.",
   "intro": {
-    "answer": "Staying small feels safe, but it is a trap. Growth is not about working harder, it is about the systems, marketing and team that stop you quoting at night and firefighting all day.",
+    "answer": "Growing a UK building company from £750k to £5M without adding layers of admin staff comes down to raising average project value, protecting gross margin, and standardising commercial workflows before chasing extra turnover. When you run fewer, better-fit projects through repeatable estimating, handover, and invoicing systems, your current team can deliver far more profit without overhead bloat.",
     "image": {
       "src": "/wp-content/uploads/2025/09/grow-building-company.webp",
       "alt": "Construction manager reviewing plans on a building site",
       "width": 1536,
       "height": 1024
     },
-    "roadmap": "This guide covers four shifts: building systems that hold multiple projects, marketing that wins developer work rather than bathrooms, specialising instead of taking everything, and the leadership change from tradesman to business owner."
+    "roadmap": "This guide covers five practical moves to grow a UK building company cleanly: locking down gross margin discipline before chasing turnover, scaling without extra admin staff using lean commercial systems, winning better-fit residential and commercial tenders, building a reliable site management tier, and staging growth against capacity and cash flow."
   },
   "briefing": {
     "eyebrow": "Building company site briefing",
-    "title": "Busy Is Not the Same as Growing",
-    "intro": "One builder was stuck at £750k for years. Exhausted, constantly firefighting, no way forward. Structured project management, a portfolio that showed the best work, and positioning for developer contracts took him past £2m in 18 months. He did not find more hours. He found better ways to run the company.",
+    "title": "Grow Profit First, Not Office Headcount",
+    "intro": "A packed diary at £1M turnover does not automatically turn into a stronger business at £2.5M. If you simply double the number of small jobs you take on, you double the quotes, supplier accounts, snag lists, and office headcount whilst net profit barely moves.",
     "panels": [
       {
-        "heading": "Why does a full diary not turn into profit?",
+        "heading": "Why does scaling turnover often squeeze profit and bloat admin?",
         "paragraphs": [
-          "Because the business is running you rather than the other way round. Quoting at night, managing projects in the day, putting out fires in between, with no capacity left to change any of it.",
-          "That is the difference between running a busy building business and running a profitable one. The work is the same. The structure underneath it is not."
+          "Every small project carries almost the same administrative drag as a project three times its size: enquiries, site visits, quoting, contracts, material orders, invoicing, and snagging. Multiplying small jobs multiplies paperwork faster than it multiplies profit.",
+          "Established UK building directors scale cleanly from £750k to £5M by tightening gross margin first, standardising office workflows, raising average project size, and adding site delivery leadership only where it pays for itself."
         ]
       },
       {
-        "heading": "The four shifts that change it",
+        "heading": "Five moves to grow cleanly from £750k to £5M",
         "paragraphs": [
-          "None of these require you to take on more work. Most of them let you take on less of the wrong sort."
+          "Put these in place in order so higher turnover actually lands in your bank account."
         ],
         "steps": [
-          "Build systems that let multiple projects run without chaos.",
-          "Market properly, so you win developer work instead of small extensions.",
-          "Specialise, and be the expert rather than the generalist.",
-          "Shift from tradesman to business owner, with a management team around you."
+          "Lock down gross margin discipline before chasing extra turnover.",
+          "Scale without extra admin staff by standardising lean commercial and office systems.",
+          "Win better-fit residential and commercial tenders with higher average project values.",
+          "Build a reliable site management tier so delivery quality holds across multiple live projects.",
+          "Stage growth against delivery capacity and 90-day cash flow rather than taking every job offered."
         ]
       }
     ],
     "review": {
       "label": "The measure",
-      "text": "Watch profit rather than turnover. Turnover tells you how busy you were. Only one of those two pays for the freedom you started the business for."
+      "text": "Track net profit per project and admin hours per £100k delivered, not headline turnover alone. Fewer, better-priced projects almost always beat a crowded order book."
     },
     "cta": {
       "text": "Explore the Scale pillar resources",
       "href": "/5-pillars-free-trainings/scale/"
     }
   },
-  "deduplicate_sections": [
-    "Improve Marketing to Grow Building Company"
-  ],
-  "heading_rewrites": {
-    "Build Strong Systems to Grow Building Company": "How do you build systems that hold?"
-  },
-  "brief_before_heading": "How do you build systems that hold?",
-  "intro_replaces_paragraphs": 2,
   "fix_canonical": true,
   "canonical_was": "https://develop-coaching.com/grow-building-business/ (returns 404)",
-  "date_modified": "2026-08-31T00:00:00+10:00",
-  "text_replacements": [
-    {
-      "find": "one job on the go—but try running",
-      "replace": "one job on the go, but try running"
-    },
-    {
-      "find": "It’s not optional—it’s the engine",
-      "replace": "It’s not optional. It’s the engine"
-    },
-    {
-      "find": "doubled turnover and tripled net profit—because clients",
-      "replace": "doubled turnover and tripled net profit, because clients"
-    },
-    {
-      "find": "to lay bricks anymore—it’s to build a business",
-      "replace": "to lay bricks anymore. It’s to build a business"
-    },
-    {
-      "find": "your reputation, and your lifestyle—not just chasing",
-      "replace": "your reputation and your lifestyle, not just chasing"
-    },
-    {
-      "find": "grow through five pillars—Plan, Attract",
-      "replace": "grow through five pillars: Plan, Attract"
-    }
-  ]
+  "date_modified": "2026-12-29T07:00:00+11:00",
+  "brief_before_heading": "1. Lock Down Gross Margin Discipline Before Chasing Turnover",
+  "article_cta": {
+    "text": "Explore business coaching for UK builders",
+    "href": "/business-coaching-for-construction/"
+  }
 }
