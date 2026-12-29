@@ -243,7 +243,13 @@ def fix_graph(graph: list, url) -> list:
             continue
         if kind in {"greg", "wp_author"}:
             if not have_greg:
-                out.append(copy.deepcopy(GREG))
+                person = copy.deepcopy(GREG)
+                # Keep the profile's own details without copying them to article authors.
+                if url in GREG_PAGES and node_id == GREG_ID and kind == "greg":
+                    for field in ("description", "sameAs", "knowsAbout"):
+                        if field in node:
+                            person[field] = copy.deepcopy(node[field])
+                out.append(person)
                 have_greg = True
             continue
         if node_id == ORG_ID and types_of(node):
