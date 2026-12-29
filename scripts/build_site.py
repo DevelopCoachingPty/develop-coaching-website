@@ -244,6 +244,9 @@ CUSTOM_CSS = """<style data-dc-custom>
 }
 </style>"""
 
+# Drop snapshot version markers without removing a shared line's newline.
+LEGACY_GENERATOR_TAG = r'<meta name="generator" content="(?:WordPress|Elementor)\b[^"]*"[ \t]*/?>'
+
 # WordPress emits discovery <link> tags pointing at endpoints that do not exist
 # on a static build. Crawlers and embed tools follow them and collect 404s.
 # Removed deliberately narrowly: each pattern is pinned to the WordPress-only
@@ -254,6 +257,8 @@ CUSTOM_CSS = """<style data-dc-custom>
 # All four already point at dead or irrelevant endpoints on the live site:
 #   /feed/ 410, /comments/feed/ 410, /xmlrpc.php 405, /wp-json/ not migrated.
 LEGACY_DISCOVERY_PATTERNS = [
+    ("WordPress and Elementor generator tags",
+     re.compile(rf'^[ \t]*{LEGACY_GENERATOR_TAG}[ \t]*\r?\n|{LEGACY_GENERATOR_TAG}', re.I | re.M)),
     ("RSS and comments feed links",
      re.compile(r'\s*<link[^>]+type="application/rss\+xml"[^>]*/?>', re.I)),
     ("WordPress REST API discovery",
