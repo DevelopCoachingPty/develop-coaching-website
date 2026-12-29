@@ -1,92 +1,50 @@
 {
   "slug": "construction-tendering",
   "pillar": "Convert",
-  "title": "Construction Tendering: Why You Keep Losing Bids",
-  "meta_description": "Why construction tendering fails: seven root causes that lose bids before the price is even checked, and the fixes that lift your strike rate.",
-  "h1": "Construction Tendering: Why You Keep Losing Bids",
-  "hero_subtitle": "A practical guide to finding where your bids leak value before a contract is signed.",
+  "title": "Construction Tendering: Win Better Bids | Develop Coaching",
+  "meta_description": "Win better construction tenders in the UK and Australia. Use a clear go/no-go filter, tighter scope checks, and post-bid debriefs. Book a Scale Session.",
+  "h1": "Construction Tendering: How UK and Australian Builders Qualify and Win Better Bids",
+  "hero_subtitle": "Win better construction tenders in the UK and Australia.",
+  "search_snippet": "Win better construction tenders in the UK and Australia. Use a clear go/no-go filter, tighter scope checks, and post-bid debriefs. Book a Scale Session.",
   "intro": {
-    "answer": "If your team works flat out and still wins fewer than half its tenders, the problem is not price. Entire bids fail on small technical errors before anyone checks the number.",
+    "answer": "Effective construction tendering starts long before you type a price. UK (£1m to £5m+) and Australian (A$2m to A$10m+) building companies win stronger margins by qualifying tender invitations with a strict go/no-go filter, clarifying drawing gaps early, pricing from live subcontractor rates, presenting clear delivery certainty, and running structured post-bid debriefs.",
     "image": {
       "src": "/wp-content/uploads/2025/07/construction-tendering-1.jpg",
       "alt": "A construction tender being prepared against a deadline",
       "width": 1024,
       "height": 1024
     },
-    "roadmap": "This guide covers the hidden cost of poor tendering, a symptom checker for whether you are bleeding bids, the seven root causes that derail the process, and the fixes that lift a strike rate without joining a race to the bottom."
+    "roadmap": ""
   },
   "briefing": {
     "eyebrow": "Bid process site briefing",
-    "title": "Run Tendering as a Task, Not a Scramble",
-    "intro": "Most builders land only 40 to 50% of the bids they enter. The best organised reach 65% or more, and they are not winning because they are cheaper. They are winning because the process is deliberate rather than a last-minute rush of paperwork.",
+    "title": "Illustrative example (hypothetical): Australian residential builder at A$4.5m turnover",
+    "intro": "Note: The following worked scenario is hypothetical and illustrative only, designed to show how structured tender qualification works in practice.",
     "panels": [
       {
-        "heading": "Why do tenders fail even with a keen price?",
+        "heading": "Consider an Australian custom home and major renovation builder turning over A$4.5m a year.",
         "paragraphs": [
-          "Because most failures happen before the price is read. A vague scope, assumptions nobody wrote down, an incomplete PQQ, or an estimate that was rushed and out of date will end a bid on its own.",
-          "Then there is what gets ignored: social value and ESG are scored, and leaving them thin costs marks that price cannot buy back."
+          "Over one quarter, the firm receives eight tender invitations from local architects and building designers. Previously, the director tried to price all eight, rushing trade quotes in the final 48 hours and losing bids where key exclusions were buried in fine print."
         ]
       },
       {
-        "heading": "The seven root causes to check",
-        "paragraphs": [
-          "Work down this list against your last five bids and the pattern usually shows itself quickly."
-        ],
+        "heading": "Using a go/no-go filter, the director reviews all eight invitations on day one:",
         "steps": [
-          "Vague scope and unrecorded assumptions.",
-          "A price-only mindset.",
-          "Incomplete PQQ and compliance documents.",
-          "Rushed or out of date estimates.",
-          "Ignoring social value and ESG.",
-          "Manual, siloed bid management.",
-          "No post-bid debrief loop, so nothing is learned."
+          "Three tenders are declined politely: Two are six-builder open price shoots with incomplete engineering, and one falls outside the firm's core geographic area and site supervision capacity.",
+          "Five qualified tenders go to estimating: Because estimating hours are now concentrated on five realistic opportunities, the team visits every site, submits written RFIs on structural and wet-area details in week one, obtains fresh quotes from trusted subcontractors, and attaches a clear Prime Cost schedule alongside a milestone programme.",
+          "Structured follow-up and debriefs: After each submission, the director offers a 20-minute walkthrough with the architect and client to explain allowances and build sequencing. After award, the team logs feedback from both wins and losses."
         ]
       }
     ],
     "review": {
-      "label": "The measure",
-      "text": "Track your strike rate honestly, bid by bid, with the reason for each loss. Without that number you are guessing at whether anything you change is working."
+      "label": "",
+      "text": "By bidding fewer, better-qualified tenders with tighter documentation, the builder protects estimating capacity, reduces surprise margin leaks on site, and strengthens trust with the architects most likely to invite them back."
     },
     "cta": {
       "text": "Explore the Convert pillar resources",
       "href": "/5-pillars-free-trainings/convert/"
     }
   },
-  "brief_before_heading": "Tendering Scoreboard 2025 (UK)",
-  "intro_replaces_paragraphs": 1,
-  "date_modified": "2026-08-31T00:00:00+10:00",
-  "heading_rewrites": {
-    "Symptom Checker — Are You Bleeding Bids?": "Symptom Checker: Are You Bleeding Bids?",
-    "Lowest price vs best value—what really wins?": "Lowest price vs best value: what really wins?"
-  },
-  "text_replacements": [
-    {
-      "find": "whole-life savings—faster handover",
-      "replace": "whole-life savings: faster handover"
-    },
-    {
-      "find": "rich with lessons—if you capture",
-      "replace": "rich with lessons, if you capture"
-    },
-    {
-      "find": "pays for itself quickly—three or four",
-      "replace": "pays for itself quickly. Three or four"
-    },
-    {
-      "find": "live cloud folder—renewal alerts on",
-      "replace": "live cloud folder, with renewal alerts on"
-    },
-    {
-      "find": "week of award—win or lose—to refine",
-      "replace": "week of award, win or lose, to refine"
-    },
-    {
-      "find": "social-value evidence—issues that",
-      "replace": "social-value evidence, issues that"
-    },
-    {
-      "find": "value you bring—safer sites",
-      "replace": "value you bring: safer sites"
-    }
-  ]
+  "date_modified": "2026-12-30T07:00:00+11:00",
+  "brief_before_heading": "Close the loop with a post-bid debrief"
 }

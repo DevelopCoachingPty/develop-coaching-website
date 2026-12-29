@@ -1,56 +1,51 @@
 {
   "slug": "getting-off-the-tools",
   "pillar": "Plan",
-  "title": "Getting Off the Tools: A Practical Guide for UK Builders",
-  "meta_description": "A practical handover plan for UK builders: delegate site responsibilities, keep quality and client communication clear, and create time to run your business.",
-  "h1": "Getting Off the Tools: A Practical Guide for UK Builders",
-  "hero_subtitle": "Hand over site responsibilities in stages and create time to lead your building company.",
+  "title": "Step Back From Site Work as a Builder | Develop Coaching",
+  "meta_description": "Move from daily site work to leading your UK or AU building company. Follow our phased handover plan to delegate delivery safely. Book a Scale Session.",
+  "h1": "Stepping Back From Site Work: A Practical Guide for UK and Australian Building Company Directors",
+  "hero_subtitle": "Move from daily site work to leading your UK or AU building company.",
+  "search_snippet": "Move from daily site work to leading your UK or AU building company. Follow our phased handover plan to delegate delivery safely. Book a Scale Session.",
   "intro": {
-    "answer": "Getting off the tools means building a team and a handover process that let you spend less time on manual work and more time running your building company, while keeping suitable oversight of delivery.",
+    "answer": "Stepping back from daily site work means transitioning from hands-on delivery to leading your building company through clear systems and capable site leads. UK (£1m to £5m+) and Australian (A$2m to A$10m+) directors make the shift safely by auditing interruptions, pricing supervision into jobs, handing over one responsibility at a time, and reviewing results.",
     "image": {
       "src": "/wp-content/uploads/2021/12/Getting-off-tools.webp",
       "alt": "A builder putting tools down to focus on running the business",
       "width": 1024,
       "height": 1024
     },
-    "roadmap": "This guide helps UK builders assess readiness, hand over one responsibility, trial protected management time and review what needs to improve before taking the next step."
+    "roadmap": ""
   },
   "briefing": {
     "eyebrow": "Stepping back site briefing",
-    "title": "Test Readiness Before You Step Back",
-    "intro": "Start with one responsibility your team can take on with suitable support. Check capacity, agree decision limits and review the work before expanding the handover.",
+    "title": "Illustrative example (hypothetical): UK residential building company at £1.8m turnover",
+    "intro": "Note: The following worked scenario is hypothetical and illustrative only, designed to show a phased director handover in practice.",
     "panels": [
       {
-        "heading": "How do you know when you are ready to get off the tools?",
+        "heading": "Consider a UK residential extension and refurbishment company turning over £1.8m across three live projects.",
         "paragraphs": [
-          "Check how the work you currently do will be covered, including the time needed for supervision and training. Review the costs and workload before adding commitments.",
-          "Identify a capable person for the defined task. Check their capacity, give them the information they need and agree when to involve you."
+          "The director spent four days a week solving site snags and covering labour gaps, leaving estimating and job costing for late evenings."
         ]
       },
       {
-        "heading": "Plan the handover in this order",
-        "paragraphs": [
-          "A phased transition beats a clean break. Each step should prove itself before the next one starts."
-        ],
+        "heading": "Instead of stepping away overnight, the director runs a four-week phased handover with an experienced senior site supervisor:",
         "steps": [
-          "Name one responsibility and the person taking it on.",
-          "Agree the scope, decision limits, records and escalation route.",
-          "Demonstrate the task and work through it together.",
-          "Trial the handover with suitable oversight.",
-          "Review the result before expanding responsibility."
+          "Defined starting scope: The supervisor takes ownership of weekly material call-offs against the agreed schedule, daily site progress photos, and Friday client update notes on two of the three jobs.",
+          "Clear decision limits: The supervisor can resolve routine sequencing and approve minor consumable purchases up to £500 within budget, while any drawing change, client variation, or delay beyond one day escalates immediately to the director.",
+          "Protected director blocks: The director blocks out Tuesday and Thursday mornings away from site work solely to qualify new enquiries, check live job margins, and review upcoming subcontractor packages.",
+          "Weekly Friday review: Both spend 20 minutes reviewing call-backs, quality snags, and client feedback before agreeing whether to expand the supervisor's scope to the third site."
         ]
       }
     ],
     "review": {
-      "label": "Watch for",
-      "text": "If you keep being called back, record why. Missing information, unclear decisions and overloaded people need different solutions."
+      "label": "",
+      "text": "Within a few weeks, avoidable site calls drop because the supervisor has clear drawings, written authority, and a predictable review rhythm, while the director regains steady commercial control."
     },
     "cta": {
       "text": "Explore the Plan pillar resources",
       "href": "/5-pillars-free-trainings/plan/"
     }
   },
-  "brief_before_heading": "Start with the work that still depends on you",
-  "intro_replaces_paragraphs": 3,
-  "date_modified": "2026-09-14T00:00:00+00:00"
+  "date_modified": "2026-12-30T07:00:00+11:00",
+  "brief_before_heading": "Your first four-week transition review"
 }
