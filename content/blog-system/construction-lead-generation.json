@@ -1,55 +1,41 @@
 {
   "slug": "construction-lead-generation",
   "pillar": "Attract",
-  "title": "Construction Lead Generation for UK Builders",
-  "meta_description": "Attract suitable building projects, qualify enquiries before quoting and track referrals, organic search and campaigns through to booked visits and wins.",
-  "h1": "Construction Lead Generation for UK Builders",
-  "hero_subtitle": "A practical guide for UK builders: attract suitable projects, qualify enquiries and measure what becomes work.",
+  "title": "Construction Lead Generation UK and AU | Develop Coaching",
+  "meta_description": "How UK (£750k to £5m+) and Australian (A$1.5m to A$10m+) building companies win profitable projects without relying on referrals or cheap lead sites.",
+  "h1": "Construction Lead Generation for Established UK and Australian Builders",
+  "hero_subtitle": "Last updated: 31 December 2026 | By Greg Wilkes, Founder of Develop Coaching",
   "intro": {
-    "answer": "Construction lead generation for UK builders means attracting enquiries for projects your team can deliver profitably, then moving suitable prospects through a clear sales process.",
-    "image": {
-      "src": "/wp-content/uploads/2024/04/construction-lead-generation.webp",
-      "alt": "A construction business owner reviewing where its enquiries are coming from",
-      "width": 940,
-      "height": 788
-    },
-    "roadmap": "This guide explains how to define your ideal client, use practical marketing systems, respond consistently, reduce reliance on referrals and track each enquiry through to a qualified opportunity."
+    "answer": "Direct Answer: Established UK and Australian building companies generate reliable leads by running two to three controllable channels alongside referrals: architect and quantity surveyor tender lists, planning-approval outreach, and strong local search proof. Qualify every enquiry on scope, budget, drawings and start window before quoting, then judge each channel by won gross profit rather than enquiry count.",
+    "roadmap": ""
   },
   "briefing": {
-    "eyebrow": "Lead pipeline site briefing",
-    "title": "Reduce Reliance on Referrals and Track Better Leads",
-    "intro": "Referrals are valuable, but they are difficult to predict. If most new work depends on one relationship or word of mouth alone, your pipeline can slow without warning. The aim is not to stop referrals. It is to support them with a repeatable mix of lead sources that you can control and measure.",
+    "eyebrow": "",
+    "title": "Hypothetical Worked Example: Comparing Lead Volume Against Profitable Wins",
+    "intro": "The following figures are a hypothetical worked example for illustration only, showing how raw enquiry count can mislead a £2m (A$4m) building company over a 90-day quarter. Suppose a residential and light-commercial builder tests two channels over 90 days:",
     "panels": [
       {
-        "heading": "How can a construction company reduce reliance on referrals?",
+        "heading": "Channel A (Paid Lead Aggregator):",
         "paragraphs": [
-          "Review where your enquiries came from over the last six to twelve months. Group them by source, such as past clients, professional partners, organic search, paid campaigns, social media and direct outreach.",
-          "If one source supplies most of the pipeline, build one additional channel that reaches your ideal client. Give it a clear owner, a consistent activity and a follow-up process before adding more channels."
+          "Costs £1,800 (A$3,600) across the quarter and generates 30 enquiries. Only 4 fit the firm's target project size (13% qualification rate). The team spends 48 hours on calls, site visits and estimates, wins 1 small renovation worth £85,000 (A$170,000), and finishes at 14% gross margin, producing £11,900 (A$23,800) gross profit."
         ]
       },
       {
-        "heading": "Track the route from enquiry to qualified opportunity",
+        "heading": "Channel B (Outbound Planning-Approval Outreach plus Architect Follow-Up):",
         "paragraphs": [
-          "A lead becomes a qualified opportunity when the project fits your services, location, likely budget and timing, and you can reach the person involved in the decision."
-        ],
-        "steps": [
-          "Record the lead source and date received.",
-          "Log the first response and whether contact was made.",
-          "Mark the enquiry as qualified or not qualified, with a reason.",
-          "Track the consultation or site visit, proposal, and final result."
+          "Costs £1,200 (A$2,400) in print, data and admin time across the quarter and generates 9 enquiries. Six are well-qualified with approved drawings (67% qualification rate). The team spends 34 hours on visits and estimates, wins 2 projects totalling £560,000 (A$1,120,000), and finishes at 22% gross margin, producing £123,200 (A$246,400) gross profit."
         ]
       }
     ],
     "review": {
-      "label": "Review weekly",
-      "text": "Compare enquiries, qualified opportunities, response time, proposals, wins and lost reasons by source. Lead volume alone does not show which marketing produces suitable work."
+      "label": "",
+      "text": "Channel A produced more than three times as many enquiries, yet consumed more estimating time and delivered less than one-tenth of the gross profit. Judging lead generation by qualified opportunities and delivered margin stops you pouring time and money into noisy channels."
     },
     "cta": {
       "text": "Explore the Attract pillar resources",
       "href": "/5-pillars-free-trainings/attract/"
     }
   },
-  "brief_before_heading": "Start with the projects your building company should win",
-  "intro_replaces_paragraphs": 2,
-  "date_modified": "2026-09-14T00:00:00+00:00"
+  "brief_before_heading": "Who is this lead generation approach not for?",
+  "date_modified": "2026-12-31T00:00:00+00:00"
 }
