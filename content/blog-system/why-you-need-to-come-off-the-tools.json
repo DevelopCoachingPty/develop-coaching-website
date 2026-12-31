@@ -1,73 +1,50 @@
 {
   "slug": "why-you-need-to-come-off-the-tools",
   "pillar": "Scale",
-  "title": "Why You Need to Come Off the Tools",
-  "meta_description": "Three reasons to come off the tools in a construction business: your health, your earning ceiling, and what you actually want to be doing in ten years.",
-  "h1": "Why You Need to Come Off the Tools",
-  "hero_subtitle": "A practical look at the three reasons worth taking seriously.",
+  "title": "Why Builders Step Away From Site Labour | Develop Coaching",
+  "meta_description": "Why UK (£750k-£5M) and Australian (A$1.5m-A$10m+) building directors leave daily site labour to run estimating, job costing, site managers, and profit growth.",
+  "h1": "Why Building Company Directors Need to Step Away From Daily Site Labour",
+  "date_modified": "2027-01-01",
+  "hero_subtitle": "Last updated: 1 January 2027\nBy Greg Wilkes, Founder of Develop Coaching",
   "intro": {
-    "answer": "Coming off the tools divides opinion, and that is fair. But whichever camp you sit in, there are three reasons it benefits both the business and the life around it, and only one of them is about money.",
-    "image": {
-      "src": "/wp-content/uploads/2019/05/coming-off-the-tools.jpg",
-      "alt": "A tradesperson deciding whether to come off the tools",
-      "width": 617,
-      "height": 407
-    },
-    "roadmap": "This guide covers the three reasons: your health, your wealth and the ceiling on trading time for money, and yourself. It then covers how to actually step away without the business stalling."
+    "answer": "Direct Answer: Building company directors turning over £750k to £5M (A$1.5m to A$10m+) must step away from daily site labour because routine site work starves estimating, live job costing, site manager oversight, and pipeline growth. Replacing a daily site wage with focused commercial leadership is how established builders protect margins and build a business that runs without bottlenecks.",
+    "roadmap": ""
   },
   "briefing": {
-    "eyebrow": "Coming off the tools briefing",
-    "title": "You Can Only Sell So Many Hours",
-    "intro": "Some love the work, the hands-on part and the people on site. Others cannot stand coming home filthy and tired every night. Which camp you are in changes how the decision feels, but it does not change the arithmetic underneath it.",
+    "eyebrow": "",
+    "title": "Hypothetical Worked Example: Director Site Labour vs Hiring a Dedicated Site Supervisor",
+    "intro": "Note: The following is a hypothetical illustrative example for financial comparison only. It is not a real client case study or a guarantee of results.",
     "panels": [
       {
-        "heading": "Why does staying on the tools cap the business?",
+        "heading": "UK Hypothetical (£1.5M Residential Building Company):",
         "paragraphs": [
-          "Because working on the tools means trading time for money. You can only ever earn a certain hourly or daily rate, and there are only so many hours, so the ceiling is fixed no matter how good you are.",
-          "There is a health argument too. Anyone who has been in the trade a while has either had an accident or knows someone who has, and another ten years on the tools makes that a question of when rather than if."
+          "Current situation: The director spends 30 hours a week doing site labour to avoid hiring a full-time working site supervisor at £52,000 per year (including employer on-costs).",
+          "Hidden margin leak: Because estimating, procurement, and variation sign-off happen late in the evening, the company loses just 4 percentage points of gross margin across £1,500,000 of annual work.",
+          "Lost gross profit = 4% x £1,500,000 = £60,000 per year.",
+          "Year-one baseline recovery (before any growth): Hiring the £52,000 site supervisor and recovering that 4% margin (£60,000) puts the business £8,000 ahead in year one while freeing 30 director hours every week.",
+          "Commercial growth upside: Using those freed hours to price properly and follow up with architects wins just one additional £250,000 project at a 20% gross margin = £50,000 additional gross profit.",
+          "Combined net impact: £60,000 recovered margin + £50,000 new project gross profit = £110,000 total gross profit gain minus £52,000 supervisor salary = £58,000 net gain for the business."
         ]
       },
       {
-        "heading": "How do you actually step away?",
+        "heading": "Australian Hypothetical (A$3.0m Residential Building Company):",
         "paragraphs": [
-          "There is a three step plan that gets most owners there, and it works best gradually."
-        ],
-        "steps": [
-          "Get honest about which parts of the job genuinely need you.",
-          "Build the people and the systems to cover the rest.",
-          "Step back in stages, checking what breaks and fixing that before going further."
+          "Current situation: The director spends 30 hours a week doing site labour to avoid hiring a full-time site supervisor at A$104,000 per year (including superannuation and on-costs).",
+          "Hidden margin leak: Losing 4 percentage points of gross margin across A$3,000,000 of completed work costs A$120,000 per year.",
+          "Year-one baseline recovery (before any growth): Hiring the A$104,000 supervisor and recovering that 4% margin (A$120,000) puts the business A$16,000 ahead before adding a single dollar of extra turnover.",
+          "Commercial growth upside: Winning just one additional A$500,000 project at a 20% gross margin adds A$100,000 in gross profit.",
+          "Combined net impact: A$120,000 recovered margin + A$100,000 new project gross profit = A$220,000 total gross profit gain minus A$104,000 supervisor salary = A$116,000 net gain."
         ]
       }
     ],
     "review": {
-      "label": "Worth asking",
-      "text": "When you left school a trade may have seemed like the only option. That is rarely still true twenty years later, and it is worth deciding what you want the next twenty to look like."
+      "label": "",
+      "text": "Trying to save a site wage by doing physical labour yourself is often the single most expensive decision an established building director makes."
     },
     "cta": {
       "text": "Explore the Scale pillar resources",
       "href": "/5-pillars-free-trainings/scale/"
     }
   },
-  "insert_headings": [
-    {
-      "before": "1) Health If you’ve been in the trade for a while",
-      "text": "1. Your Health"
-    },
-    {
-      "before": "2) Wealth Working on the tools means you are trading time for money",
-      "text": "2. Your Wealth"
-    },
-    {
-      "before": "3) Yourself When you first left school",
-      "text": "3. Yourself"
-    },
-    {
-      "before": "But how is this possible? How can you manage to step away",
-      "text": "How Do You Step Away From the Tools?"
-    }
-  ],
-  "brief_before_heading": "1. Your Health",
-  "intro_replaces_paragraphs": 3,
-  "date_modified": "2026-08-31T00:00:00+10:00",
-  "demote_body_h1": true
+  "brief_before_heading": "How do you step away from daily site labour in stages without standards dropping?"
 }
