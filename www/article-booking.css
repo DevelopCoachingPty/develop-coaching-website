@@ -1,0 +1,32 @@
+/* Keep existing header, sidebar and testimonial booking links easy to tap. */
+a.elementor-button[href*="/schedule-a-call"],
+a.dc-scale-session {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 44px;
+}
+
+a.dc-scale-session[href] {
+  max-width: 100%;
+  padding: 12px 22px;
+  border-radius: 6px;
+  background: #fdce36;
+  color: #192f39;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: none;
+  text-wrap: balance;
+}
+
+a.dc-scale-session:hover {
+  background: #f4bb13;
+}
+
+a.dc-scale-session:focus-visible {
+  outline: 3px solid #192f39;
+  outline-offset: 3px;
+}
